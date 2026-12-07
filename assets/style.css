@@ -401,53 +401,7 @@ a:hover { color: var(--brass); }
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 14px;
-}
-
-.subfilter-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
   margin-bottom: 22px;
-}
-
-.filter-btn.sub {
-  padding: 4px 10px;
-  font-size: 9.5px;
-  letter-spacing: 0.14em;
-  color: var(--stone);
-}
-
-.empty-plate {
-  display: none;
-  padding: 42px 28px;
-  border: 1px dashed var(--hairline-mid);
-  border-radius: var(--radius-card);
-  background: rgba(15, 19, 15, 0.45);
-  text-align: center;
-}
-
-.empty-plate.visible { display: block; }
-
-.empty-plate h3 {
-  margin: 10px 0 8px;
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: 18px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--bone);
-}
-
-.empty-plate p {
-  margin: 0 auto;
-  max-width: 520px;
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 17px;
-  color: var(--sage);
 }
 
 .filters {

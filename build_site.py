@@ -21,11 +21,8 @@ import os
 import shutil
 from typing import Any
 
-import yaml
-
 SITE_DIR = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_CATALOG = "/workspace/vllm-moet/recipes/catalog.json"
-EXTRA_RECIPES_YAML = os.path.join(SITE_DIR, "sources", "extra_recipes.yaml")
 PLATES_JSON = os.path.join(SITE_DIR, "assets", "plates.json")
 
 ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"]
@@ -304,11 +301,11 @@ def render_shell(title: str, desc: str, body: str, *, depth: int = 0, active_nav
   <div class="topbar-inner">
     <a class="brand" href="{prefix}index.html">
       <span class="brand-mark">The Pirate Lab</span>
-      <span class="brand-sub">Silicon Archive</span>
+      <span class="brand-sub">Blackwell Archive</span>
     </a>
     <nav class="nav-links" aria-label="Primary">
       <a href="{prefix}index.html#plates" class="{'active' if active_nav == 'plates' else ''}">Plates</a>
-      <a href="{prefix}index.html#architecture">Architecture</a>
+      <a href="{prefix}index.html#architecture">Black Magic</a>
       <a href="https://github.com/kacper-daftcode/vLLM-Moet" target="_blank" rel="noopener">vLLM-Moet</a>
       <a href="https://blackwellsmatter.com" target="_blank" rel="noopener">Silicon Notes</a>
     </nav>
@@ -358,19 +355,15 @@ def build_index(catalog: dict[str, Any], plates: dict[str, Any]) -> str:
     recipes = catalog["recipes"]
 
     cards_html: list[str] = []
-    p_counts = {"all": len(recipes), "cuda": 0, "mac": 0, "intel": 0}
-    hw_counts = {"4x-pro6000": 0, "8x-pro6000": 0, "rtx-5090": 0, "8x-b300": 0}
+    counts = {"all": len(recipes), "4x-pro6000": 0, "8x-pro6000": 0, "rtx-5090": 0, "8x-b300": 0}
 
     for idx, rec in enumerate(recipes):
         rid = rec["id"]
         meta = RECIPE_META[rid]
-        platform = rec.get("platform", "cuda")
-        p_counts[platform] = p_counts.get(platform, 0) + 1
         hw_g = meta["hw_group"]
-        hw_counts[hw_g] = hw_counts.get(hw_g, 0) + 1
+        counts[hw_g] = counts.get(hw_g, 0) + 1
         roman = ROMAN[idx]
         prompt = build_agent_prompt(rec)
-        plat_tag = {"cuda": "CUDA", "mac": "APPLE SILICON", "intel": "INTEL"}.get(platform, platform.upper())
 
         stats_html = "\n".join(
             f'<div><span class="stat-k">{esc(k)}</span><span class="stat-v">{esc(v)}</span></div>'
@@ -378,10 +371,10 @@ def build_index(catalog: dict[str, Any], plates: dict[str, Any]) -> str:
         )
 
         cards_html.append(f"""
-      <article class="recipe-card" data-platform="{esc(platform)}" data-hw="{esc(hw_g)}">
+      <article class="recipe-card" data-hw="{esc(hw_g)}">
         <div>
           <div class="card-meta">
-            <span class="plate-num">PLATE {roman} &middot; {esc(plat_tag)}</span>
+            <span class="plate-num">PLATE {roman}</span>
             <span class="hw-pill">{esc(rec['hardware'])}</span>
           </div>
           <h3 class="card-title"><a href="recipes/{esc(rid)}.html">{esc(rec['name'])}</a></h3>
@@ -404,12 +397,12 @@ def build_index(catalog: dict[str, Any], plates: dict[str, Any]) -> str:
       <div class="plate-title-group">
         <div class="plate-kicker">SILICON MONOGRAPH &middot; PLATE 00</div>
         <h1 class="plate-title">THE PIRATE LAB</h1>
-        <p class="plate-binomial">Navis nigra &middot; CUDA &middot; Apple Silicon &middot; Intel.</p>
+        <p class="plate-binomial">Navis nigra &middot; sm_120 &amp; sm_103a.</p>
       </div>
       <div class="plate-coords">
         52&deg;13&prime;N &middot; 21&deg;00&prime;E<br>
-        MULTI-SILICON FIELD ARCHIVE<br>
-        CUDA &middot; METAL &middot; INTEL
+        BLACKWELL FIELD STUDY<br>
+        303 CUBINS &middot; 10 PLATES
       </div>
     </div>
 
@@ -418,7 +411,7 @@ def build_index(catalog: dict[str, Any], plates: dict[str, Any]) -> str:
     </div>
 
     <div class="plate-actions">
-      <a class="btn btn-brass" href="#plates">Browse {len(recipes)} Recipe Plates &darr;</a>
+      <a class="btn btn-brass" href="#plates">Browse 10 Recipe Plates &darr;</a>
       <a class="btn" href="https://github.com/kacper-daftcode/vLLM-Moet" target="_blank" rel="noopener">vLLM-Moet Repo</a>
       <a class="btn" href="catalog.json">catalog.json</a>
     </div>
@@ -434,39 +427,24 @@ def build_index(catalog: dict[str, Any], plates: dict[str, Any]) -> str:
   <section class="section" id="plates">
     <div class="section-bar">
       <div>
-        <h2 class="section-title">Field Recipes &mdash; Plates I&ndash;{ROMAN[len(recipes) - 1]}</h2>
+        <h2 class="section-title">Field Recipes &mdash; Plates I&ndash;X</h2>
       </div>
-      <span class="section-note">One prompt per plate across CUDA, Apple Silicon (Metal), and Intel &mdash; paste into Cursor, Claude Code, or Codex.</span>
+      <span class="section-note">Select a plate, copy the agent prompt, point Cursor / Claude Code / Codex at your GPUs.</span>
     </div>
 
     <div class="filter-row">
-      <div class="filters" role="tablist" aria-label="Filter recipes by silicon platform">
-        <button type="button" class="filter-btn active" data-platform-filter="all">All Silicon ({p_counts['all']})</button>
-        <button type="button" class="filter-btn" data-platform-filter="cuda">NVIDIA / CUDA ({p_counts['cuda']})</button>
-        <button type="button" class="filter-btn" data-platform-filter="mac">Apple Silicon / Mac ({p_counts['mac']})</button>
-        <button type="button" class="filter-btn" data-platform-filter="intel">Intel ({p_counts['intel']})</button>
+      <div class="filters" role="tablist" aria-label="Filter recipes by hardware">
+        <button type="button" class="filter-btn active" data-filter="all">All Plates ({counts['all']})</button>
+        <button type="button" class="filter-btn" data-filter="4x-pro6000">4&times; PRO 6000 ({counts['4x-pro6000']})</button>
+        <button type="button" class="filter-btn" data-filter="8x-pro6000">8&times; PRO 6000 ({counts['8x-pro6000']})</button>
+        <button type="button" class="filter-btn" data-filter="rtx-5090">RTX 5090 ({counts['rtx-5090']})</button>
+        <button type="button" class="filter-btn" data-filter="8x-b300">8&times; B300 ({counts['8x-b300']})</button>
       </div>
-      <span class="micro" id="visible-count">{p_counts['all']} plates shown</span>
-    </div>
-
-    <div class="subfilter-row">
-      <div class="filters" aria-label="Filter by hardware profile">
-        <button type="button" class="filter-btn sub active" data-hw-filter="all">All Hardware</button>
-        <button type="button" class="filter-btn sub" data-hw-filter="4x-pro6000">4&times; PRO 6000 ({hw_counts['4x-pro6000']})</button>
-        <button type="button" class="filter-btn sub" data-hw-filter="8x-pro6000">8&times; PRO 6000 ({hw_counts['8x-pro6000']})</button>
-        <button type="button" class="filter-btn sub" data-hw-filter="rtx-5090">RTX 5090 ({hw_counts['rtx-5090']})</button>
-        <button type="button" class="filter-btn sub" data-hw-filter="8x-b300">8&times; B300 ({hw_counts['8x-b300']})</button>
-      </div>
+      <span class="micro" id="visible-count">{counts['all']} plates shown</span>
     </div>
 
     <div class="plate-grid">
       {"".join(cards_html)}
-    </div>
-
-    <div class="empty-plate" id="empty-plate" role="status" aria-live="polite">
-      <div class="micro">SILICON MONOGRAPH &middot; UPCOMING EDITION</div>
-      <h3 id="empty-plate-title">In Field Preparation</h3>
-      <p id="empty-plate-desc"></p>
     </div>
   </section>
 
@@ -474,38 +452,38 @@ def build_index(catalog: dict[str, Any], plates: dict[str, Any]) -> str:
   <section class="section" id="architecture">
     <div class="section-bar">
       <h2 class="section-title">Under the Hood</h2>
-      <span class="section-note">Bare-metal kernels, cross-silicon formats, and agent-native deployment across CUDA, Metal, and Intel.</span>
+      <span class="section-note">What separates these plates from stock vLLM.</span>
     </div>
 
     <div class="pillars-grid">
       <div class="pillar">
-        <div class="pillar-num">01 &middot; Bare-Metal Kernels</div>
-        <h3>Direct SASS, Metal &amp; Low-Level Compute</h3>
-        <p>Hand-scheduled Blackwell SASS via <code>cubit</code> (303 SM120 cubins, <code>HMMA</code>-shadow KV gathers, <code>L2::evict_first</code>, 3-level Hypercube IPC), GPU-first Apple Silicon Metal MoE paths, and bare-metal Intel compute stacks.</p>
+        <div class="pillar-num">01 &middot; Direct Blackwell SASS</div>
+        <h3>303 SM120 Cubins via <code>cubit</code></h3>
+        <p>Hand-scheduled machine code bypassing <code>ptxas</code> compromises: <code>HMMA</code>-shadow KV gathers, warp-specialized 8+8 EXL3 prefill with <code>HMMA Y=1</code>, <code>L2::evict_first</code> decode, and 3-level Hypercube PCIe IPC collectives — 100% strict round-trip verified.</p>
       </div>
       <div class="pillar">
-        <div class="pillar-num">02 &middot; Cross-Silicon Formats</div>
-        <h3><code>trellis-kv</code>, EXL3 &amp; Zero-Stall Offload</h3>
-        <p>4-bit L=12 trellis-coded KV beating QAT NVFP4 by 2.22&times; in KL, progressive EXL3 packs via <code>flying-dutchman</code>, Cold-RAM UVA (1M ctx on one 32 GB GPU), and NUMA-local single-mmap multi-tier KV offload.</p>
+        <div class="pillar-num">02 &middot; Sub-Byte KV &amp; Cold-RAM UVA</div>
+        <h3><code>trellis-kv</code> &amp; Zero-Stall Multi-Tier Offload</h3>
+        <p>4-bit L=12 trellis-coded KV beating QAT NVFP4 by 2.22&times; in KL, Cold-RAM UVA serving 1M context at 258 tok/s on one 32 GB card, 0 &micro;s pre-rotated Trellis-4 MLA on K3.1, and single-mmap PCIe-NUMA offload reclaiming +61.6% host RAM.</p>
       </div>
       <div class="pillar">
         <div class="pillar-num">03 &middot; Bit-Exact Hybrid Execution</div>
-        <h3>Frontier Models on Real Hardware</h3>
-        <p>In-graph GPU+CPU MoE (AVX-512 MXFP4 + <code>io_uring</code> NVMe streaming), unified-memory Apple Silicon execution, and <code>Exl3Arena</code> power-of-2 slabs fitting 500B&ndash;1T+ models where stock engines refuse to start.</p>
+        <h3>In-Graph GPU+CPU MoE &amp; <code>Exl3Arena</code></h3>
+        <p>AVX-512 MXFP4 CPU experts inside captured CUDA graphs (147 tok/s DeepSeek-V4.1 on 4&times; RTX 5090, 0 bit mismatches) and 128 MiB power-of-2 EXL3 slabs putting 753B GLM-5.3 at 750K context on four cards.</p>
       </div>
       <div class="pillar">
         <div class="pillar-num">04 &middot; Agent-First Delivery</div>
         <h3>One Prompt &rarr; Preflight, Pull &amp; Verify</h3>
-        <p>Every plate ships with deterministic runbooks, pre-built images or standalone binaries, unified <code>thepiratelab/*</code> HuggingFace packs, automated host pre-flight checks, and a post-deploy smoke gate.</p>
+        <p>Every plate ships with pre-built public <code>ghcr.io/kacper-daftcode/vllm-moet</code> images, unified <code>thepiratelab/*</code> HuggingFace packs, automated host pre-flight checks, and a post-deploy smoke gate.</p>
       </div>
     </div>
 
     <div class="eco-bar">
-      <a class="eco-chip" href="https://github.com/kacper-daftcode/vLLM-Moet" target="_blank" rel="noopener">vLLM-Moet <span>Blackwell CUDA stacks</span></a>
+      <a class="eco-chip" href="https://github.com/kacper-daftcode/vLLM-Moet" target="_blank" rel="noopener">vLLM-Moet <span>inference stacks</span></a>
       <a class="eco-chip" href="https://github.com/kacper-daftcode/cubit" target="_blank" rel="noopener">cubit <span>SM120/SM103a SASS assembler</span></a>
       <a class="eco-chip" href="https://github.com/kacper-daftcode/blackwell-isa" target="_blank" rel="noopener">blackwell-isa <span>ISA tables</span></a>
-      <a class="eco-chip" href="https://github.com/kacper-daftcode/trellis-kv" target="_blank" rel="noopener">trellis-kv <span>4-bit KV format</span></a>
-      <a class="eco-chip" href="https://github.com/kacper-daftcode/flying-dutchman" target="_blank" rel="noopener">flying-dutchman <span>EXL3 format &amp; ext</span></a>
+      <a class="eco-chip" href="https://github.com/kacper-daftcode/trellis-kv" target="_blank" rel="noopener">trellis-kv <span>4-bit KV spec</span></a>
+      <a class="eco-chip" href="https://github.com/kacper-daftcode/flying-dutchman" target="_blank" rel="noopener">flying-dutchman <span>EXL3 fork</span></a>
       <a class="eco-chip" href="https://github.com/kacper-daftcode/rtx-p2p" target="_blank" rel="noopener">rtx-p2p <span>zero-patch 5090 P2P</span></a>
       <a class="eco-chip" href="https://github.com/kacper-daftcode/mercury" target="_blank" rel="noopener">mercury <span>949 ptxas knobs</span></a>
       <a class="eco-chip" href="https://blackwellsmatter.com" target="_blank" rel="noopener">blackwellsmatter.com <span>silicon notes</span></a>
@@ -513,8 +491,8 @@ def build_index(catalog: dict[str, Any], plates: dict[str, Any]) -> str:
   </section>
 """
     return render_shell(
-        "The Pirate Lab — Multi-Silicon Monograph & Agent Recipes (CUDA · Mac · Intel)",
-        "Bare-metal inference recipes for frontier MoE & dense models across NVIDIA Blackwell (CUDA), Apple Silicon (Metal), and Intel — custom kernels, 4-bit trellis-kv, and one-prompt deployment for AI coding agents.",
+        "The Pirate Lab — Blackwell Silicon Monograph & Agent Recipes",
+        "Bare-metal Blackwell (sm_120 / sm_103a) inference recipes for frontier MoE models — custom SASS, 4-bit trellis-kv, and one-prompt deployment for AI coding agents.",
         body,
         depth=0,
         active_nav="plates",
@@ -670,21 +648,11 @@ def main() -> None:
 
     with open(args.catalog, encoding="utf-8") as fh:
         catalog = json.load(fh)
-    for r in catalog.get("recipes", []):
-        r.setdefault("platform", "cuda")
-    if os.path.exists(EXTRA_RECIPES_YAML):
-        with open(EXTRA_RECIPES_YAML, encoding="utf-8") as fh:
-            extra = yaml.safe_load(fh) or {}
-        for r in extra.get("recipes") or []:
-            r.setdefault("platform", "cuda")
-            catalog["recipes"].append(r)
     with open(PLATES_JSON, encoding="utf-8") as fh:
         plates = json.load(fh)
 
-    # Emit merged multi-silicon catalog.json at site root
-    with open(os.path.join(SITE_DIR, "catalog.json"), "w", encoding="utf-8") as fh:
-        json.dump(catalog, fh, indent=2, ensure_ascii=False)
-        fh.write("\n")
+    # Mirror catalog.json at site root for direct API / blog access
+    shutil.copyfile(args.catalog, os.path.join(SITE_DIR, "catalog.json"))
 
     # Emit index.html
     index_html = build_index(catalog, plates)

@@ -1,16 +1,13 @@
 # thepiratelab.com
 
-Multi-silicon archival monograph & agent-first inference recipe portal across **NVIDIA CUDA
-(Blackwell)**, **Apple Silicon (Metal)**, and **Intel** — powered by
-[`vLLM-Moet`](https://github.com/kacper-daftcode/vLLM-Moet) and companion engines.
+Archival silicon monograph & agent-first recipe portal for [`vLLM-Moet`](https://github.com/kacper-daftcode/vLLM-Moet).
 
 Live site: **https://thepiratelab.com**
 
 ## Architecture
 
 Zero-dependency static HTML/CSS/JS hosted directly on GitHub Pages (`CNAME` + `.nojekyll`),
-generated from multi-platform catalogs (`vLLM-Moet/recipes/catalog.json` +
-`sources/extra_recipes.yaml` for Mac / Apple Silicon and Intel plates):
+generated from `vLLM-Moet`'s single source of truth (`recipes/catalog.json`):
 
 - `gen_ascii_plates.py` — generates the multi-tone shaded ASCII plates (`assets/plates.json`): the
   hero *Flying Dutchman* tall-ship lithograph and per-recipe hardware topology specimens.
