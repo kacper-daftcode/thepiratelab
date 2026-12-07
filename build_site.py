@@ -287,6 +287,11 @@ def render_shell(title: str, desc: str, body: str, *, depth: int = 0, active_nav
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{esc(title)}">
+<meta name="twitter:description" content="{esc(desc)}">
+<meta name="twitter:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
 {FONTS_HEAD}
 <link rel="stylesheet" href="{prefix}assets/style.css">
 </head>
