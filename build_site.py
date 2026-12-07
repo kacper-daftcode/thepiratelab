@@ -301,13 +301,13 @@ def render_shell(title: str, desc: str, body: str, *, depth: int = 0, active_nav
   <div class="topbar-inner">
     <a class="brand" href="{prefix}index.html">
       <span class="brand-mark">The Pirate Lab</span>
-      <span class="brand-sub">Blackwell Archive</span>
+      <span class="brand-sub">Field Archive</span>
     </a>
     <nav class="nav-links" aria-label="Primary">
       <a href="{prefix}index.html#plates" class="{'active' if active_nav == 'plates' else ''}">Plates</a>
       <a href="{prefix}index.html#architecture">Black Magic</a>
-      <a href="https://github.com/kacper-daftcode/vLLM-Moet" target="_blank" rel="noopener">vLLM-Moet</a>
-      <a href="https://blackwellsmatter.com" target="_blank" rel="noopener">Silicon Notes</a>
+      <a href="https://github.com/kacper-daftcode" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://huggingface.co/thepiratelab" target="_blank" rel="noopener">HuggingFace</a>
     </nav>
   </div>
 </header>
@@ -319,11 +319,9 @@ def render_shell(title: str, desc: str, body: str, *, depth: int = 0, active_nav
 <footer class="site-footer">
   <span>THE PIRATE LAB · EDITION 01</span>
   <span>
-    <a href="https://github.com/kacper-daftcode/vLLM-Moet" target="_blank" rel="noopener">GITHUB</a>
+    <a href="https://github.com/kacper-daftcode" target="_blank" rel="noopener">GITHUB</a>
     &nbsp;·&nbsp;
     <a href="https://huggingface.co/thepiratelab" target="_blank" rel="noopener">HUGGINGFACE</a>
-    &nbsp;·&nbsp;
-    <a href="https://blackwellsmatter.com" target="_blank" rel="noopener">BLACKWELLSMATTER</a>
     &nbsp;·&nbsp;
     <a href="{prefix}catalog.json">CATALOG.JSON</a>
   </span>
@@ -397,12 +395,12 @@ def build_index(catalog: dict[str, Any], plates: dict[str, Any]) -> str:
       <div class="plate-title-group">
         <div class="plate-kicker">SILICON MONOGRAPH &middot; PLATE 00</div>
         <h1 class="plate-title">THE PIRATE LAB</h1>
-        <p class="plate-binomial">Navis nigra &middot; sm_120 &amp; sm_103a.</p>
+        <p class="plate-binomial">Navis nigra &middot; Bare-metal inference.</p>
       </div>
       <div class="plate-coords">
         52&deg;13&prime;N &middot; 21&deg;00&prime;E<br>
-        BLACKWELL FIELD STUDY<br>
-        303 CUBINS &middot; 10 PLATES
+        INFERENCE FIELD STUDY<br>
+        {len(recipes)} PLATES &middot; AGENT-READY
       </div>
     </div>
 
@@ -411,8 +409,8 @@ def build_index(catalog: dict[str, Any], plates: dict[str, Any]) -> str:
     </div>
 
     <div class="plate-actions">
-      <a class="btn btn-brass" href="#plates">Browse 10 Recipe Plates &darr;</a>
-      <a class="btn" href="https://github.com/kacper-daftcode/vLLM-Moet" target="_blank" rel="noopener">vLLM-Moet Repo</a>
+      <a class="btn btn-brass" href="#plates">Browse {len(recipes)} Recipe Plates &darr;</a>
+      <a class="btn" href="https://huggingface.co/thepiratelab" target="_blank" rel="noopener">HuggingFace</a>
       <a class="btn" href="catalog.json">catalog.json</a>
     </div>
 
@@ -427,9 +425,9 @@ def build_index(catalog: dict[str, Any], plates: dict[str, Any]) -> str:
   <section class="section" id="plates">
     <div class="section-bar">
       <div>
-        <h2 class="section-title">Field Recipes &mdash; Plates I&ndash;X</h2>
+        <h2 class="section-title">Field Recipes &mdash; Plates I&ndash;{ROMAN[len(recipes) - 1]}</h2>
       </div>
-      <span class="section-note">Select a plate, copy the agent prompt, point Cursor / Claude Code / Codex at your GPUs.</span>
+      <span class="section-note">Select a plate, copy the agent prompt, point Cursor / Claude Code / Codex at your machine.</span>
     </div>
 
     <div class="filter-row">
@@ -452,47 +450,43 @@ def build_index(catalog: dict[str, Any], plates: dict[str, Any]) -> str:
   <section class="section" id="architecture">
     <div class="section-bar">
       <h2 class="section-title">Under the Hood</h2>
-      <span class="section-note">What separates these plates from stock vLLM.</span>
+      <span class="section-note">Bare-metal engineering behind every plate in the archive.</span>
     </div>
 
     <div class="pillars-grid">
       <div class="pillar">
-        <div class="pillar-num">01 &middot; Direct Blackwell SASS</div>
-        <h3>303 SM120 Cubins via <code>cubit</code></h3>
-        <p>Hand-scheduled machine code bypassing <code>ptxas</code> compromises: <code>HMMA</code>-shadow KV gathers, warp-specialized 8+8 EXL3 prefill with <code>HMMA Y=1</code>, <code>L2::evict_first</code> decode, and 3-level Hypercube PCIe IPC collectives — 100% strict round-trip verified.</p>
+        <div class="pillar-num">01 &middot; Bare-Metal Kernels</div>
+        <h3>Hand-Tuned Compute &amp; Memory Paths</h3>
+        <p>Hardware-native kernels, custom memory layouts, and low-overhead collectives bypassing generic compiler compromises &mdash; verified for bit-exactness against reference math.</p>
       </div>
       <div class="pillar">
-        <div class="pillar-num">02 &middot; Sub-Byte KV &amp; Cold-RAM UVA</div>
-        <h3><code>trellis-kv</code> &amp; Zero-Stall Multi-Tier Offload</h3>
-        <p>4-bit L=12 trellis-coded KV beating QAT NVFP4 by 2.22&times; in KL, Cold-RAM UVA serving 1M context at 258 tok/s on one 32 GB card, 0 &micro;s pre-rotated Trellis-4 MLA on K3.1, and single-mmap PCIe-NUMA offload reclaiming +61.6% host RAM.</p>
+        <div class="pillar-num">02 &middot; Sub-Byte Weights &amp; KV Cache</div>
+        <h3>Trellis Quantization &amp; Long Context</h3>
+        <p>4-bit trellis-coded KV caches (<code>trellis-kv</code>), sensitivity-mixed EXL3 weight packs, and zero-stall multi-tier memory offload pushing 512K&ndash;1M context lengths onto local hardware.</p>
       </div>
       <div class="pillar">
-        <div class="pillar-num">03 &middot; Bit-Exact Hybrid Execution</div>
-        <h3>In-Graph GPU+CPU MoE &amp; <code>Exl3Arena</code></h3>
-        <p>AVX-512 MXFP4 CPU experts inside captured CUDA graphs (147 tok/s DeepSeek-V4.1 on 4&times; RTX 5090, 0 bit mismatches) and 128 MiB power-of-2 EXL3 slabs putting 753B GLM-5.3 at 750K context on four cards.</p>
+        <div class="pillar-num">03 &middot; Hybrid Execution &amp; Quality Gates</div>
+        <h3>Frontier Models on Real Machines</h3>
+        <p>Accelerator + host memory scheduling, power-of-2 slab allocators, and strict empirical quality gates (KL divergence, needle-in-a-haystack, math &amp; code evals) before any plate ships.</p>
       </div>
       <div class="pillar">
         <div class="pillar-num">04 &middot; Agent-First Delivery</div>
-        <h3>One Prompt &rarr; Preflight, Pull &amp; Verify</h3>
-        <p>Every plate ships with pre-built public <code>ghcr.io/kacper-daftcode/vllm-moet</code> images, unified <code>thepiratelab/*</code> HuggingFace packs, automated host pre-flight checks, and a post-deploy smoke gate.</p>
+        <h3>One Prompt &rarr; Preflight, Deploy &amp; Verify</h3>
+        <p>Every plate ships with a self-contained agent prompt, unified <code>thepiratelab/*</code> HuggingFace packs, automated hardware pre-flight checks, and a post-deploy verification gate.</p>
       </div>
     </div>
 
     <div class="eco-bar">
-      <a class="eco-chip" href="https://github.com/kacper-daftcode/vLLM-Moet" target="_blank" rel="noopener">vLLM-Moet <span>inference stacks</span></a>
-      <a class="eco-chip" href="https://github.com/kacper-daftcode/cubit" target="_blank" rel="noopener">cubit <span>SM120/SM103a SASS assembler</span></a>
-      <a class="eco-chip" href="https://github.com/kacper-daftcode/blackwell-isa" target="_blank" rel="noopener">blackwell-isa <span>ISA tables</span></a>
-      <a class="eco-chip" href="https://github.com/kacper-daftcode/trellis-kv" target="_blank" rel="noopener">trellis-kv <span>4-bit KV spec</span></a>
-      <a class="eco-chip" href="https://github.com/kacper-daftcode/flying-dutchman" target="_blank" rel="noopener">flying-dutchman <span>EXL3 fork</span></a>
-      <a class="eco-chip" href="https://github.com/kacper-daftcode/rtx-p2p" target="_blank" rel="noopener">rtx-p2p <span>zero-patch 5090 P2P</span></a>
-      <a class="eco-chip" href="https://github.com/kacper-daftcode/mercury" target="_blank" rel="noopener">mercury <span>949 ptxas knobs</span></a>
-      <a class="eco-chip" href="https://blackwellsmatter.com" target="_blank" rel="noopener">blackwellsmatter.com <span>silicon notes</span></a>
+      <a class="eco-chip" href="https://huggingface.co/thepiratelab" target="_blank" rel="noopener">HuggingFace <span>thepiratelab packs</span></a>
+      <a class="eco-chip" href="https://github.com/kacper-daftcode" target="_blank" rel="noopener">GitHub <span>open-source engines</span></a>
+      <a class="eco-chip" href="https://github.com/kacper-daftcode/trellis-kv" target="_blank" rel="noopener">trellis-kv <span>4-bit KV cache spec</span></a>
+      <a class="eco-chip" href="catalog.json">catalog.json <span>machine-readable feed</span></a>
     </div>
   </section>
 """
     return render_shell(
-        "The Pirate Lab — Blackwell Silicon Monograph & Agent Recipes",
-        "Bare-metal Blackwell (sm_120 / sm_103a) inference recipes for frontier MoE models — custom SASS, 4-bit trellis-kv, and one-prompt deployment for AI coding agents.",
+        "The Pirate Lab — Silicon Monograph & Agent Recipes",
+        "Bare-metal inference recipes for frontier models — hand-tuned kernels, sub-byte quantization, and one-prompt deployment for AI coding agents.",
         body,
         depth=0,
         active_nav="plates",

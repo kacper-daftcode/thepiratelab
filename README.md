@@ -1,13 +1,13 @@
 # thepiratelab.com
 
-Archival silicon monograph & agent-first recipe portal for [`vLLM-Moet`](https://github.com/kacper-daftcode/vLLM-Moet).
+Archival silicon monograph & agent-first inference recipe portal for **The Pirate Lab**.
 
 Live site: **https://thepiratelab.com**
 
 ## Architecture
 
 Zero-dependency static HTML/CSS/JS hosted directly on GitHub Pages (`CNAME` + `.nojekyll`),
-generated from `vLLM-Moet`'s single source of truth (`recipes/catalog.json`):
+built from machine-readable recipe catalogs (`recipes/catalog.json`):
 
 - `gen_ascii_plates.py` — generates the multi-tone shaded ASCII plates (`assets/plates.json`): the
   hero *Flying Dutchman* tall-ship lithograph and per-recipe hardware topology specimens.
