@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Pirate Lab — Blackwell Silicon Monograph &amp; Agent Recipes</title>
-<meta name="description" content="Bare-metal Blackwell (sm_120 / sm_103a) inference recipes for frontier MoE models — custom SASS, 4-bit trellis-kv, and one-prompt deployment for AI coding agents.">
-<meta property="og:title" content="The Pirate Lab — Blackwell Silicon Monograph &amp; Agent Recipes">
-<meta property="og:description" content="Bare-metal Blackwell (sm_120 / sm_103a) inference recipes for frontier MoE models — custom SASS, 4-bit trellis-kv, and one-prompt deployment for AI coding agents.">
+<title>The Pirate Lab — Multi-Silicon Monograph &amp; Agent Recipes (CUDA · Mac · Intel)</title>
+<meta name="description" content="Bare-metal inference recipes for frontier MoE &amp; dense models across NVIDIA Blackwell (CUDA), Apple Silicon (Metal), and Intel — custom kernels, 4-bit trellis-kv, and one-prompt deployment for AI coding agents.">
+<meta property="og:title" content="The Pirate Lab — Multi-Silicon Monograph &amp; Agent Recipes (CUDA · Mac · Intel)">
+<meta property="og:description" content="Bare-metal inference recipes for frontier MoE &amp; dense models across NVIDIA Blackwell (CUDA), Apple Silicon (Metal), and Intel — custom kernels, 4-bit trellis-kv, and one-prompt deployment for AI coding agents.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="The Pirate Lab — Blackwell Silicon Monograph &amp; Agent Recipes">
-<meta name="twitter:description" content="Bare-metal Blackwell (sm_120 / sm_103a) inference recipes for frontier MoE models — custom SASS, 4-bit trellis-kv, and one-prompt deployment for AI coding agents.">
+<meta name="twitter:title" content="The Pirate Lab — Multi-Silicon Monograph &amp; Agent Recipes (CUDA · Mac · Intel)">
+<meta name="twitter:description" content="Bare-metal inference recipes for frontier MoE &amp; dense models across NVIDIA Blackwell (CUDA), Apple Silicon (Metal), and Intel — custom kernels, 4-bit trellis-kv, and one-prompt deployment for AI coding agents.">
 <meta name="twitter:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,11 +24,11 @@
   <div class="topbar-inner">
     <a class="brand" href="index.html">
       <span class="brand-mark">The Pirate Lab</span>
-      <span class="brand-sub">Blackwell Archive</span>
+      <span class="brand-sub">Silicon Archive</span>
     </a>
     <nav class="nav-links" aria-label="Primary">
       <a href="index.html#plates" class="active">Plates</a>
-      <a href="index.html#architecture">Black Magic</a>
+      <a href="index.html#architecture">Architecture</a>
       <a href="https://github.com/kacper-daftcode/vLLM-Moet" target="_blank" rel="noopener">vLLM-Moet</a>
       <a href="https://blackwellsmatter.com" target="_blank" rel="noopener">Silicon Notes</a>
     </nav>
@@ -43,12 +43,12 @@
       <div class="plate-title-group">
         <div class="plate-kicker">SILICON MONOGRAPH &middot; PLATE 00</div>
         <h1 class="plate-title">THE PIRATE LAB</h1>
-        <p class="plate-binomial">Navis nigra &middot; sm_120 &amp; sm_103a.</p>
+        <p class="plate-binomial">Navis nigra &middot; CUDA &middot; Apple Silicon &middot; Intel.</p>
       </div>
       <div class="plate-coords">
         52&deg;13&prime;N &middot; 21&deg;00&prime;E<br>
-        BLACKWELL FIELD STUDY<br>
-        303 CUBINS &middot; 10 PLATES
+        MULTI-SILICON FIELD ARCHIVE<br>
+        CUDA &middot; METAL &middot; INTEL
       </div>
     </div>
 
@@ -120,26 +120,35 @@
       <div>
         <h2 class="section-title">Field Recipes &mdash; Plates I&ndash;X</h2>
       </div>
-      <span class="section-note">Select a plate, copy the agent prompt, point Cursor / Claude Code / Codex at your GPUs.</span>
+      <span class="section-note">One prompt per plate across CUDA, Apple Silicon (Metal), and Intel &mdash; paste into Cursor, Claude Code, or Codex.</span>
     </div>
 
     <div class="filter-row">
-      <div class="filters" role="tablist" aria-label="Filter recipes by hardware">
-        <button type="button" class="filter-btn active" data-filter="all">All Plates (10)</button>
-        <button type="button" class="filter-btn" data-filter="4x-pro6000">4&times; PRO 6000 (5)</button>
-        <button type="button" class="filter-btn" data-filter="8x-pro6000">8&times; PRO 6000 (2)</button>
-        <button type="button" class="filter-btn" data-filter="rtx-5090">RTX 5090 (2)</button>
-        <button type="button" class="filter-btn" data-filter="8x-b300">8&times; B300 (1)</button>
+      <div class="filters" role="tablist" aria-label="Filter recipes by silicon platform">
+        <button type="button" class="filter-btn active" data-platform-filter="all">All Silicon (10)</button>
+        <button type="button" class="filter-btn" data-platform-filter="cuda">NVIDIA / CUDA (10)</button>
+        <button type="button" class="filter-btn" data-platform-filter="mac">Apple Silicon / Mac (0)</button>
+        <button type="button" class="filter-btn" data-platform-filter="intel">Intel (0)</button>
       </div>
       <span class="micro" id="visible-count">10 plates shown</span>
     </div>
 
+    <div class="subfilter-row">
+      <div class="filters" aria-label="Filter by hardware profile">
+        <button type="button" class="filter-btn sub active" data-hw-filter="all">All Hardware</button>
+        <button type="button" class="filter-btn sub" data-hw-filter="4x-pro6000">4&times; PRO 6000 (5)</button>
+        <button type="button" class="filter-btn sub" data-hw-filter="8x-pro6000">8&times; PRO 6000 (2)</button>
+        <button type="button" class="filter-btn sub" data-hw-filter="rtx-5090">RTX 5090 (2)</button>
+        <button type="button" class="filter-btn sub" data-hw-filter="8x-b300">8&times; B300 (1)</button>
+      </div>
+    </div>
+
     <div class="plate-grid">
       
-      <article class="recipe-card" data-hw="4x-pro6000">
+      <article class="recipe-card" data-platform="cuda" data-hw="4x-pro6000">
         <div>
           <div class="card-meta">
-            <span class="plate-num">PLATE I</span>
+            <span class="plate-num">PLATE I &middot; CUDA</span>
             <span class="hw-pill">4× RTX PRO 6000 (96 GB)</span>
           </div>
           <h3 class="card-title"><a href="recipes/deepseek-v41-4xpro6000.html">DeepSeek-V4.1-Flash (native)</a></h3>
@@ -160,10 +169,10 @@
           <a class="open-link" href="recipes/deepseek-v41-4xpro6000.html">Open Plate &rarr;</a>
         </div>
       </article>
-      <article class="recipe-card" data-hw="rtx-5090">
+      <article class="recipe-card" data-platform="cuda" data-hw="rtx-5090">
         <div>
           <div class="card-meta">
-            <span class="plate-num">PLATE II</span>
+            <span class="plate-num">PLATE II &middot; CUDA</span>
             <span class="hw-pill">1–4× RTX 5090 (32 GB) / 1–2× PRO 6000</span>
           </div>
           <h3 class="card-title"><a href="recipes/deepseek-v41-hybrid-5090.html">DeepSeek-V4.1-Flash (MoET Hybrid)</a></h3>
@@ -184,10 +193,10 @@
           <a class="open-link" href="recipes/deepseek-v41-hybrid-5090.html">Open Plate &rarr;</a>
         </div>
       </article>
-      <article class="recipe-card" data-hw="4x-pro6000">
+      <article class="recipe-card" data-platform="cuda" data-hw="4x-pro6000">
         <div>
           <div class="card-meta">
-            <span class="plate-num">PLATE III</span>
+            <span class="plate-num">PLATE III &middot; CUDA</span>
             <span class="hw-pill">4× RTX PRO 6000 (96 GB)</span>
           </div>
           <h3 class="card-title"><a href="recipes/glm53-exl3-4xpro6000.html">GLM-5.3 (753B, EXL3 3.08 bpw)</a></h3>
@@ -208,10 +217,10 @@
           <a class="open-link" href="recipes/glm53-exl3-4xpro6000.html">Open Plate &rarr;</a>
         </div>
       </article>
-      <article class="recipe-card" data-hw="8x-pro6000">
+      <article class="recipe-card" data-platform="cuda" data-hw="8x-pro6000">
         <div>
           <div class="card-meta">
-            <span class="plate-num">PLATE IV</span>
+            <span class="plate-num">PLATE IV &middot; CUDA</span>
             <span class="hw-pill">8× RTX PRO 6000 (96 GB)</span>
           </div>
           <h3 class="card-title"><a href="recipes/glm53-exl3-8xpro6000.html">GLM-5.3 (753B, EXL3 3.08 bpw)</a></h3>
@@ -232,10 +241,10 @@
           <a class="open-link" href="recipes/glm53-exl3-8xpro6000.html">Open Plate &rarr;</a>
         </div>
       </article>
-      <article class="recipe-card" data-hw="8x-pro6000">
+      <article class="recipe-card" data-platform="cuda" data-hw="8x-pro6000">
         <div>
           <div class="card-meta">
-            <span class="plate-num">PLATE V</span>
+            <span class="plate-num">PLATE V &middot; CUDA</span>
             <span class="hw-pill">8× RTX PRO 6000 (96 GB, PCIe)</span>
           </div>
           <h3 class="card-title"><a href="recipes/kimi-k31-hybrid-8xpro6000.html">Kimi-K3.1-Pro (Hybrid r18 + DSpark)</a></h3>
@@ -256,10 +265,10 @@
           <a class="open-link" href="recipes/kimi-k31-hybrid-8xpro6000.html">Open Plate &rarr;</a>
         </div>
       </article>
-      <article class="recipe-card" data-hw="rtx-5090">
+      <article class="recipe-card" data-platform="cuda" data-hw="rtx-5090">
         <div>
           <div class="card-meta">
-            <span class="plate-num">PLATE VI</span>
+            <span class="plate-num">PLATE VI &middot; CUDA</span>
             <span class="hw-pill">1× RTX 5090 (32 GB, ≥64 GB RAM)</span>
           </div>
           <h3 class="card-title"><a href="recipes/qwen4-35b-exl3-1x5090.html">Qwen4-35B-A3B (EXL3 5.75 + trellis-kv)</a></h3>
@@ -280,10 +289,10 @@
           <a class="open-link" href="recipes/qwen4-35b-exl3-1x5090.html">Open Plate &rarr;</a>
         </div>
       </article>
-      <article class="recipe-card" data-hw="4x-pro6000">
+      <article class="recipe-card" data-platform="cuda" data-hw="4x-pro6000">
         <div>
           <div class="card-meta">
-            <span class="plate-num">PLATE VII</span>
+            <span class="plate-num">PLATE VII &middot; CUDA</span>
             <span class="hw-pill">4× RTX PRO 6000 (96 GB)</span>
           </div>
           <h3 class="card-title"><a href="recipes/qwen38-flash-4xpro6000.html">Qwen3.8-Flash-Next-FP8 (177B-A6B)</a></h3>
@@ -304,10 +313,10 @@
           <a class="open-link" href="recipes/qwen38-flash-4xpro6000.html">Open Plate &rarr;</a>
         </div>
       </article>
-      <article class="recipe-card" data-hw="4x-pro6000">
+      <article class="recipe-card" data-platform="cuda" data-hw="4x-pro6000">
         <div>
           <div class="card-meta">
-            <span class="plate-num">PLATE VIII</span>
+            <span class="plate-num">PLATE VIII &middot; CUDA</span>
             <span class="hw-pill">4× RTX PRO 6000 (96 GB)</span>
           </div>
           <h3 class="card-title"><a href="recipes/ripple-65b-4xpro6000.html">Ripple-65B Preview (+ DFlash2)</a></h3>
@@ -328,10 +337,10 @@
           <a class="open-link" href="recipes/ripple-65b-4xpro6000.html">Open Plate &rarr;</a>
         </div>
       </article>
-      <article class="recipe-card" data-hw="4x-pro6000">
+      <article class="recipe-card" data-platform="cuda" data-hw="4x-pro6000">
         <div>
           <div class="card-meta">
-            <span class="plate-num">PLATE IX</span>
+            <span class="plate-num">PLATE IX &middot; CUDA</span>
             <span class="hw-pill">4× RTX PRO 6000 (96 GB)</span>
           </div>
           <h3 class="card-title"><a href="recipes/inkling2-4xpro6000.html">Inkling-2-Small (594B MoE)</a></h3>
@@ -352,10 +361,10 @@
           <a class="open-link" href="recipes/inkling2-4xpro6000.html">Open Plate &rarr;</a>
         </div>
       </article>
-      <article class="recipe-card" data-hw="8x-b300">
+      <article class="recipe-card" data-platform="cuda" data-hw="8x-b300">
         <div>
           <div class="card-meta">
-            <span class="plate-num">PLATE X</span>
+            <span class="plate-num">PLATE X &middot; CUDA</span>
             <span class="hw-pill">8× B300 HGX (275 GiB HBM3e)</span>
           </div>
           <h3 class="card-title"><a href="recipes/kimi-k31-8xb300.html">Kimi-K3.1-Pro (+ DSpark)</a></h3>
@@ -377,44 +386,50 @@
         </div>
       </article>
     </div>
+
+    <div class="empty-plate" id="empty-plate" role="status" aria-live="polite">
+      <div class="micro">SILICON MONOGRAPH &middot; UPCOMING EDITION</div>
+      <h3 id="empty-plate-title">In Field Preparation</h3>
+      <p id="empty-plate-desc"></p>
+    </div>
   </section>
 
   <!-- Under the Hood / Ecosystem -->
   <section class="section" id="architecture">
     <div class="section-bar">
       <h2 class="section-title">Under the Hood</h2>
-      <span class="section-note">What separates these plates from stock vLLM.</span>
+      <span class="section-note">Bare-metal kernels, cross-silicon formats, and agent-native deployment across CUDA, Metal, and Intel.</span>
     </div>
 
     <div class="pillars-grid">
       <div class="pillar">
-        <div class="pillar-num">01 &middot; Direct Blackwell SASS</div>
-        <h3>303 SM120 Cubins via <code>cubit</code></h3>
-        <p>Hand-scheduled machine code bypassing <code>ptxas</code> compromises: <code>HMMA</code>-shadow KV gathers, warp-specialized 8+8 EXL3 prefill with <code>HMMA Y=1</code>, <code>L2::evict_first</code> decode, and 3-level Hypercube PCIe IPC collectives — 100% strict round-trip verified.</p>
+        <div class="pillar-num">01 &middot; Bare-Metal Kernels</div>
+        <h3>Direct SASS, Metal &amp; Low-Level Compute</h3>
+        <p>Hand-scheduled Blackwell SASS via <code>cubit</code> (303 SM120 cubins, <code>HMMA</code>-shadow KV gathers, <code>L2::evict_first</code>, 3-level Hypercube IPC), GPU-first Apple Silicon Metal MoE paths, and bare-metal Intel compute stacks.</p>
       </div>
       <div class="pillar">
-        <div class="pillar-num">02 &middot; Sub-Byte KV &amp; Cold-RAM UVA</div>
-        <h3><code>trellis-kv</code> &amp; Zero-Stall Multi-Tier Offload</h3>
-        <p>4-bit L=12 trellis-coded KV beating QAT NVFP4 by 2.22&times; in KL, Cold-RAM UVA serving 1M context at 258 tok/s on one 32 GB card, 0 &micro;s pre-rotated Trellis-4 MLA on K3.1, and single-mmap PCIe-NUMA offload reclaiming +61.6% host RAM.</p>
+        <div class="pillar-num">02 &middot; Cross-Silicon Formats</div>
+        <h3><code>trellis-kv</code>, EXL3 &amp; Zero-Stall Offload</h3>
+        <p>4-bit L=12 trellis-coded KV beating QAT NVFP4 by 2.22&times; in KL, progressive EXL3 packs via <code>flying-dutchman</code>, Cold-RAM UVA (1M ctx on one 32 GB GPU), and NUMA-local single-mmap multi-tier KV offload.</p>
       </div>
       <div class="pillar">
         <div class="pillar-num">03 &middot; Bit-Exact Hybrid Execution</div>
-        <h3>In-Graph GPU+CPU MoE &amp; <code>Exl3Arena</code></h3>
-        <p>AVX-512 MXFP4 CPU experts inside captured CUDA graphs (147 tok/s DeepSeek-V4.1 on 4&times; RTX 5090, 0 bit mismatches) and 128 MiB power-of-2 EXL3 slabs putting 753B GLM-5.3 at 750K context on four cards.</p>
+        <h3>Frontier Models on Real Hardware</h3>
+        <p>In-graph GPU+CPU MoE (AVX-512 MXFP4 + <code>io_uring</code> NVMe streaming), unified-memory Apple Silicon execution, and <code>Exl3Arena</code> power-of-2 slabs fitting 500B&ndash;1T+ models where stock engines refuse to start.</p>
       </div>
       <div class="pillar">
         <div class="pillar-num">04 &middot; Agent-First Delivery</div>
         <h3>One Prompt &rarr; Preflight, Pull &amp; Verify</h3>
-        <p>Every plate ships with pre-built public <code>ghcr.io/kacper-daftcode/vllm-moet</code> images, unified <code>thepiratelab/*</code> HuggingFace packs, automated host pre-flight checks, and a post-deploy smoke gate.</p>
+        <p>Every plate ships with deterministic runbooks, pre-built images or standalone binaries, unified <code>thepiratelab/*</code> HuggingFace packs, automated host pre-flight checks, and a post-deploy smoke gate.</p>
       </div>
     </div>
 
     <div class="eco-bar">
-      <a class="eco-chip" href="https://github.com/kacper-daftcode/vLLM-Moet" target="_blank" rel="noopener">vLLM-Moet <span>inference stacks</span></a>
+      <a class="eco-chip" href="https://github.com/kacper-daftcode/vLLM-Moet" target="_blank" rel="noopener">vLLM-Moet <span>Blackwell CUDA stacks</span></a>
       <a class="eco-chip" href="https://github.com/kacper-daftcode/cubit" target="_blank" rel="noopener">cubit <span>SM120/SM103a SASS assembler</span></a>
       <a class="eco-chip" href="https://github.com/kacper-daftcode/blackwell-isa" target="_blank" rel="noopener">blackwell-isa <span>ISA tables</span></a>
-      <a class="eco-chip" href="https://github.com/kacper-daftcode/trellis-kv" target="_blank" rel="noopener">trellis-kv <span>4-bit KV spec</span></a>
-      <a class="eco-chip" href="https://github.com/kacper-daftcode/flying-dutchman" target="_blank" rel="noopener">flying-dutchman <span>EXL3 fork</span></a>
+      <a class="eco-chip" href="https://github.com/kacper-daftcode/trellis-kv" target="_blank" rel="noopener">trellis-kv <span>4-bit KV format</span></a>
+      <a class="eco-chip" href="https://github.com/kacper-daftcode/flying-dutchman" target="_blank" rel="noopener">flying-dutchman <span>EXL3 format &amp; ext</span></a>
       <a class="eco-chip" href="https://github.com/kacper-daftcode/rtx-p2p" target="_blank" rel="noopener">rtx-p2p <span>zero-patch 5090 P2P</span></a>
       <a class="eco-chip" href="https://github.com/kacper-daftcode/mercury" target="_blank" rel="noopener">mercury <span>949 ptxas knobs</span></a>
       <a class="eco-chip" href="https://blackwellsmatter.com" target="_blank" rel="noopener">blackwellsmatter.com <span>silicon notes</span></a>
