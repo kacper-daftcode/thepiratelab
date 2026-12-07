@@ -349,7 +349,7 @@
         <div class="row-actions">
           <button type="button" class="copy-btn" data-copy-prompt="Deploy Qwen4-35B-A3B (EXL3 5.75 + trellis-kv) on my 1× RTX 5090 (32 GB, ≥64 GB RAM) following the vLLM-Moet recipe `recipes/qwen4-35b-exl3-1x5090.md` from https://github.com/kacper-daftcode/vLLM-Moet.
 1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py qwen4-35b-exl3-1x5090` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
-2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:qwen4-exl3-tkv-r1` (fallback: build `Dockerfile.sm120-qwen4`).
+2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:qwen4-exl3-tkv-r2` (fallback: build `Dockerfile.sm120-qwen4`).
 3. Download `thepiratelab/Qwen4-35B-A3B-EXL3-5.75-d7` from HuggingFace.
 4. Launch `docker/sm120/run-qwen4-5090.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py qwen4-35b-exl3-1x5090 --url &lt;server-url&gt;`."><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for Qwen4-35B-A3B (EXL3 5.75 + trellis-kv) on 1× RTX 5090 (32 GB, ≥64 GB RAM)</span></button>
           <span class="row-arrow" aria-hidden="true"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
@@ -366,7 +366,7 @@
         <div class="row-actions">
           <button type="button" class="copy-btn" data-copy-prompt="Deploy Qwen3.8-Flash-Next-FP8 (177B-A6B) on my 4× RTX PRO 6000 (96 GB) following the vLLM-Moet recipe `recipes/qwen38-flash-4xpro6000.md` from https://github.com/kacper-daftcode/vLLM-Moet.
 1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py qwen38-flash-4xpro6000` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
-2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:qwen38-20073` (fallback: build `Dockerfile.sm120-qwen38`).
+2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:qwen38-20073-r2` (fallback: build `Dockerfile.sm120-qwen38`).
 3. Download `Qwen/Qwen3.8-Flash-Next-FP8` from HuggingFace.
 4. Launch `docker/sm120/run-qwen38.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py qwen38-flash-4xpro6000 --url &lt;server-url&gt;`."><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for Qwen3.8-Flash-Next-FP8 (177B-A6B) on 4× RTX PRO 6000 (96 GB)</span></button>
           <span class="row-arrow" aria-hidden="true"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></span>

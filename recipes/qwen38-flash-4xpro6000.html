@@ -91,7 +91,7 @@
       </div>
       <pre class="prompt-body" id="agent-prompt-text" tabindex="0">Deploy Qwen3.8-Flash-Next-FP8 (177B-A6B) on my 4× RTX PRO 6000 (96 GB) following the vLLM-Moet recipe `recipes/qwen38-flash-4xpro6000.md` from https://github.com/kacper-daftcode/vLLM-Moet.
 1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py qwen38-flash-4xpro6000` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
-2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:qwen38-20073` (fallback: build `Dockerfile.sm120-qwen38`).
+2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:qwen38-20073-r2` (fallback: build `Dockerfile.sm120-qwen38`).
 3. Download `Qwen/Qwen3.8-Flash-Next-FP8` from HuggingFace.
 4. Launch `docker/sm120/run-qwen38.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py qwen38-flash-4xpro6000 --url &lt;server-url&gt;`.</pre>
       <div class="prompt-foot">
@@ -148,7 +148,7 @@
       <h2>Artifact &amp; host manifest</h2>
       <table class="spec-table">
         <tr><th scope="row">Hardware</th><td>4× RTX PRO 6000 (96 GB)</td></tr>
-        <tr><th scope="row">GHCR image</th><td><code>ghcr.io/kacper-daftcode/vllm-moet:qwen38-20073</code></td></tr>
+        <tr><th scope="row">GHCR image</th><td><code>ghcr.io/kacper-daftcode/vllm-moet:qwen38-20073-r2</code></td></tr>
         <tr><th scope="row">Dockerfile</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/Dockerfile.sm120-qwen38" target="_blank" rel="noopener">Dockerfile.sm120-qwen38</a></td></tr>
         <tr><th scope="row">Launcher</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/docker/sm120/run-qwen38.sh" target="_blank" rel="noopener">docker/sm120/run-qwen38.sh</a></td></tr>
         <tr><th scope="row">Hugging Face</th><td><a href="https://huggingface.co/Qwen/Qwen3.8-Flash-Next-FP8" target="_blank" rel="noopener">Qwen/Qwen3.8-Flash-Next-FP8</a> <span class="dim">(180 GB)</span></td></tr>

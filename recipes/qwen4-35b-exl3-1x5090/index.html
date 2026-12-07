@@ -91,7 +91,7 @@
       </div>
       <pre class="prompt-body" id="agent-prompt-text" tabindex="0">Deploy Qwen4-35B-A3B (EXL3 5.75 + trellis-kv) on my 1× RTX 5090 (32 GB, ≥64 GB RAM) following the vLLM-Moet recipe `recipes/qwen4-35b-exl3-1x5090.md` from https://github.com/kacper-daftcode/vLLM-Moet.
 1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py qwen4-35b-exl3-1x5090` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
-2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:qwen4-exl3-tkv-r1` (fallback: build `Dockerfile.sm120-qwen4`).
+2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:qwen4-exl3-tkv-r2` (fallback: build `Dockerfile.sm120-qwen4`).
 3. Download `thepiratelab/Qwen4-35B-A3B-EXL3-5.75-d7` from HuggingFace.
 4. Launch `docker/sm120/run-qwen4-5090.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py qwen4-35b-exl3-1x5090 --url &lt;server-url&gt;`.</pre>
       <div class="prompt-foot">
@@ -148,7 +148,7 @@
       <h2>Artifact &amp; host manifest</h2>
       <table class="spec-table">
         <tr><th scope="row">Hardware</th><td>1× RTX 5090 (32 GB, ≥64 GB RAM)</td></tr>
-        <tr><th scope="row">GHCR image</th><td><code>ghcr.io/kacper-daftcode/vllm-moet:qwen4-exl3-tkv-r1</code></td></tr>
+        <tr><th scope="row">GHCR image</th><td><code>ghcr.io/kacper-daftcode/vllm-moet:qwen4-exl3-tkv-r2</code></td></tr>
         <tr><th scope="row">Dockerfile</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/Dockerfile.sm120-qwen4" target="_blank" rel="noopener">Dockerfile.sm120-qwen4</a></td></tr>
         <tr><th scope="row">Launcher</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/docker/sm120/run-qwen4-5090.sh" target="_blank" rel="noopener">docker/sm120/run-qwen4-5090.sh</a></td></tr>
         <tr><th scope="row">Hugging Face</th><td><a href="https://huggingface.co/thepiratelab/Qwen4-35B-A3B-EXL3-5.75-d7" target="_blank" rel="noopener">thepiratelab/Qwen4-35B-A3B-EXL3-5.75-d7</a> <span class="dim">(68 GB)</span></td></tr>
