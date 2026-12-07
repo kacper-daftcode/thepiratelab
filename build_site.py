@@ -398,11 +398,6 @@ def build_index(catalog: dict[str, Any], plates: dict[str, Any]) -> str:
         <div class="plate-kicker">SILICON MONOGRAPH &middot; PLATE 00</div>
         <h1 class="plate-title">THE PIRATE LAB</h1>
         <p class="plate-binomial">Navis nigra &middot; sm_120 &amp; sm_103a.</p>
-        <p class="plate-lead">
-          Field-verified inference recipes for frontier Mixture-of-Experts models on NVIDIA Blackwell.
-          Hand-scheduled SASS, 4-bit trellis KV, zero-stall offload — packaged as one-prompt runbooks
-          for your coding agent.
-        </p>
       </div>
       <div class="plate-coords">
         52&deg;13&prime;N &middot; 21&deg;00&prime;E<br>
@@ -561,7 +556,7 @@ def build_recipe_page(
   </div>
 
   <!-- Framed Recipe Monograph Hero Box -->
-  <section class="monograph-plate">
+  <section class="monograph-plate recipe-plate">
     <div class="plate-head">
       <div class="plate-title-group">
         <div class="plate-kicker">RECIPE MONOGRAPH &middot; PLATE {roman}</div>
