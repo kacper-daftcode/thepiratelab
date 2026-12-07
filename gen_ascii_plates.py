@@ -1,364 +1,788 @@
 #!/usr/bin/env python3
-"""Generate SILVA-inspired multi-tone archival ASCII plates for thepiratelab.com.
+"""Generate the archival ASCII plates for thepiratelab.com.
 
-Renders crisp, high-contrast shaded nautical & silicon silhouettes with clean
-negative-space separation, directional moonlight shading, material zones
-(bone/sage sails, walnut/bronze hull & masts, warm brass lantern glow, calm
-slate sea reflections, and drifting right-hand particles).
+The hero plate ("The Flying Dutchman") is rendered procedurally:
+
+  1. A three-masted ship is modelled in a 228 x 100 character design space and
+     rasterised into supersampled luminance / material buffers (square pixels,
+     12 x 20 px per character cell) with a painter's algorithm.
+  2. Tonal surfaces (sails, hull, spars) become density-ramp glyphs, thin
+     rigging becomes direction-aware line glyphs (| / \\ _ . - ' "), and the
+     sea, reflections and lantern light are composed at cell level.
+  3. Each plate is emitted as plain text plus a tiny per-cell colour map (PNG),
+     which the site paints through the glyphs with `background-clip: text`.
+
+Everything is deterministic (fixed seeds) and needs only numpy + Pillow.
+
+Usage:
+  python3 gen_ascii_plates.py            # writes assets/plates.json
 """
 from __future__ import annotations
 
+import base64
+import io
 import json
 import math
 import os
 import random
-from typing import Any
+from typing import Any, Callable
 
 import numpy as np
 from PIL import Image, ImageDraw
 
 OUT_DIR = os.path.dirname(os.path.abspath(__file__))
 
-RAMP_SAIL = " .,:;-=+*#%0&@"
-RAMP_WOOD = " .:-=+*I#HM@"
-RAMP_SEA  = " .,-~:;=*"
+# Design space: every coordinate below is expressed in character cells of the
+# full-size plate (column, row). Smaller plates rescale the same scene.
+DESIGN_COLS = 228.0
+DESIGN_ROWS = 100.0
+WATERLINE = 79.0
+
+SX, SY = 12, 20  # supersampling: pixels per character cell (0.6 : 1 aspect)
+
+MAT_SAIL, MAT_WOOD, MAT_RIG, MAT_FLAG, MAT_GLOW, MAT_SEA, MAT_STAR = 1, 2, 3, 4, 5, 6, 7
+
+# Density ramps, ordered by ink coverage measured in IBM Plex Mono.
+RAMP_SAIL = " .:-=+*#%@"
+RAMP_WOOD = " .:-=#HM"
+RAMP_FLAG = " .:;+*x%#"
+PLATEAU_SAIL = "#%&0@"  # near-equal density: texture for the brightest cloth
+
+# Colour ramps: luminance (0..1) -> RGB, piecewise linear.
+COLOR_RAMPS: dict[int, list[tuple[float, tuple[int, int, int]]]] = {
+    MAT_SAIL: [
+        (0.00, (48, 57, 48)),
+        (0.28, (100, 113, 96)),
+        (0.55, (160, 172, 148)),
+        (0.78, (214, 213, 194)),
+        (1.00, (250, 245, 232)),
+    ],
+    MAT_WOOD: [
+        (0.00, (46, 37, 28)),
+        (0.35, (104, 85, 61)),
+        (0.70, (171, 145, 104)),
+        (1.00, (232, 211, 166)),
+    ],
+    MAT_RIG: [(0.00, (52, 59, 51)), (1.00, (152, 160, 143))],
+    MAT_FLAG: [(0.00, (70, 30, 25)), (0.60, (150, 70, 56)), (1.00, (196, 104, 82))],
+    MAT_GLOW: [(0.00, (176, 140, 84)), (1.00, (255, 231, 170))],
+    MAT_SEA: [(0.00, (34, 41, 37)), (0.55, (84, 96, 88)), (1.00, (140, 152, 140))],
+    MAT_STAR: [(0.00, (70, 78, 68)), (1.00, (214, 208, 190))],
+}
 
 
-def _poly(pts: list[tuple[float, float]], sx: float, sy: float) -> list[tuple[float, float]]:
-    return [(x * sx, y * sy) for x, y in pts]
+def ramp_color(mat: int, lum: float) -> tuple[int, int, int]:
+    stops = COLOR_RAMPS[mat]
+    lum = max(0.0, min(1.0, lum))
+    for (l0, c0), (l1, c1) in zip(stops, stops[1:]):
+        if lum <= l1:
+            f = (lum - l0) / max(1e-6, l1 - l0)
+            return tuple(int(round(a + (b - a) * f)) for a, b in zip(c0, c1))  # type: ignore[return-value]
+    return stops[-1][1]
 
 
-def _draw_crescent_sail(
-    dl: ImageDraw.ImageDraw,
-    dm: ImageDraw.ImageDraw,
-    mast_x: float,
-    y_top: float,
-    y_bot: float,
-    w_top: float,
-    w_bot: float,
-    bulge: float,
-    sx: float,
-    sy: float,
-    bright: float = 0.92,
+def smoothstep(e0: float, e1: float, x: np.ndarray) -> np.ndarray:
+    t = np.clip((x - e0) / (e1 - e0), 0.0, 1.0)
+    return t * t * (3.0 - 2.0 * t)
+
+
+class Canvas:
+    """Supersampled painter's-algorithm canvas addressed in design cells."""
+
+    def __init__(self, cols: int, rows: int, seed: int = 7) -> None:
+        self.cols, self.rows = cols, rows
+        self.W, self.H = cols * SX, rows * SY
+        self.kx = cols / DESIGN_COLS * SX  # px per design column
+        self.ky = rows / DESIGN_ROWS * SY  # px per design row
+        self.fill_lum = np.zeros((self.H, self.W), np.float32)
+        self.fill_mat = np.zeros((self.H, self.W), np.uint8)
+        self.line_cov = np.zeros((self.H, self.W), np.float32)
+        self.line_c2 = np.zeros((self.H, self.W), np.float32)  # cos(2*theta)
+        self.line_s2 = np.zeros((self.H, self.W), np.float32)  # sin(2*theta)
+        self.line_lum = np.zeros((self.H, self.W), np.float32)
+        self.line_mat = np.zeros((self.H, self.W), np.uint8)
+        self.rng = np.random.default_rng(seed)
+
+    # -- coordinate helpers -------------------------------------------------
+    def _bbox(self, c0: float, r0: float, c1: float, r1: float) -> tuple[int, int, int, int]:
+        x0 = max(0, int(math.floor(c0 * self.kx)) - 2)
+        y0 = max(0, int(math.floor(r0 * self.ky)) - 2)
+        x1 = min(self.W, int(math.ceil(c1 * self.kx)) + 2)
+        y1 = min(self.H, int(math.ceil(r1 * self.ky)) + 2)
+        return x0, y0, x1, y1
+
+    def _grid(self, bbox: tuple[int, int, int, int]) -> tuple[np.ndarray, np.ndarray]:
+        x0, y0, x1, y1 = bbox
+        xs = (np.arange(x0, x1, dtype=np.float32) + 0.5) / self.kx
+        ys = (np.arange(y0, y1, dtype=np.float32) + 0.5) / self.ky
+        return np.meshgrid(xs, ys)
+
+    def noise(self, shape: tuple[int, int], cells: float) -> np.ndarray:
+        """Smooth value noise in [-1, 1] with features ~`cells` design columns wide."""
+        h, w = shape
+        gw = max(2, int(w / max(1.0, cells * self.kx)) + 2)
+        gh = max(2, int(h / max(1.0, cells * self.kx)) + 2)
+        small = (self.rng.random((gh, gw)) * 255).astype(np.uint8)
+        img = Image.fromarray(small, "L").resize((w, h), Image.BICUBIC)
+        return np.asarray(img, dtype=np.float32) / 127.5 - 1.0
+
+    # -- fills --------------------------------------------------------------
+    def fill(
+        self,
+        box: tuple[float, float, float, float],
+        fn: Callable[[np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray]],
+        mat: int,
+    ) -> None:
+        """Paint `fn(C, R) -> (mask, lum)` evaluated on pixel centres inside `box`."""
+        bbox = self._bbox(*box)
+        x0, y0, x1, y1 = bbox
+        if x1 <= x0 or y1 <= y0:
+            return
+        C, R = self._grid(bbox)
+        mask, lum = fn(C, R)
+        lum = np.clip(lum, 0.0, 1.0).astype(np.float32)
+        self.fill_lum[y0:y1, x0:x1][mask] = lum[mask] if lum.shape == mask.shape else lum
+        self.fill_mat[y0:y1, x0:x1][mask] = mat
+        self.line_cov[y0:y1, x0:x1][mask] = 0.0  # occlude rigging drawn earlier
+
+    def poly_mask(self, pts: list[tuple[float, float]]) -> tuple[tuple[int, int, int, int], np.ndarray]:
+        cs = [p[0] for p in pts]
+        rs = [p[1] for p in pts]
+        bbox = self._bbox(min(cs), min(rs), max(cs), max(rs))
+        x0, y0, x1, y1 = bbox
+        img = Image.new("L", (max(1, x1 - x0), max(1, y1 - y0)), 0)
+        ImageDraw.Draw(img).polygon([(c * self.kx - x0, r * self.ky - y0) for c, r in pts], fill=255)
+        return bbox, np.asarray(img) > 0
+
+    def fill_poly(
+        self,
+        pts: list[tuple[float, float]],
+        mat: int,
+        lum: float | Callable[[np.ndarray, np.ndarray], np.ndarray],
+    ) -> None:
+        bbox, mask = self.poly_mask(pts)
+        x0, y0, x1, y1 = bbox
+        if not mask.any():
+            return
+        if callable(lum):
+            C, R = self._grid(bbox)
+            lum_arr = np.clip(lum(C, R), 0.0, 1.0).astype(np.float32)
+            self.fill_lum[y0:y1, x0:x1][mask] = lum_arr[mask]
+        else:
+            self.fill_lum[y0:y1, x0:x1][mask] = lum
+        self.fill_mat[y0:y1, x0:x1][mask] = mat
+        self.line_cov[y0:y1, x0:x1][mask] = 0.0
+
+    def erase(self, pts: list[tuple[float, float]]) -> None:
+        bbox, mask = self.poly_mask(pts)
+        x0, y0, x1, y1 = bbox
+        self.fill_mat[y0:y1, x0:x1][mask] = 0
+        self.fill_lum[y0:y1, x0:x1][mask] = 0.0
+        self.line_cov[y0:y1, x0:x1][mask] = 0.0
+
+    # -- lines --------------------------------------------------------------
+    def line(
+        self,
+        p0: tuple[float, float],
+        p1: tuple[float, float],
+        width: float = 0.24,
+        mat: int = MAT_RIG,
+        lum: float = 0.5,
+    ) -> None:
+        """Stroke a thin line (width in rows). Lines carry their orientation."""
+        w_px = max(1.0, width * self.ky)
+        pad = w_px / self.kx + 0.5
+        bbox = self._bbox(min(p0[0], p1[0]) - pad, min(p0[1], p1[1]) - pad, max(p0[0], p1[0]) + pad, max(p0[1], p1[1]) + pad)
+        x0, y0, x1, y1 = bbox
+        if x1 <= x0 or y1 <= y0:
+            return
+        img = Image.new("L", (x1 - x0, y1 - y0), 0)
+        a = (p0[0] * self.kx - x0, p0[1] * self.ky - y0)
+        b = (p1[0] * self.kx - x0, p1[1] * self.ky - y0)
+        ImageDraw.Draw(img).line([a, b], fill=255, width=int(round(w_px)))
+        mask = np.asarray(img) > 0
+        theta = math.atan2(-(b[1] - a[1]), b[0] - a[0])
+        self.line_cov[y0:y1, x0:x1][mask] = 1.0
+        self.line_c2[y0:y1, x0:x1][mask] = math.cos(2 * theta)
+        self.line_s2[y0:y1, x0:x1][mask] = math.sin(2 * theta)
+        self.line_lum[y0:y1, x0:x1][mask] = lum
+        self.line_mat[y0:y1, x0:x1][mask] = mat
+
+    def polyline(self, pts: list[tuple[float, float]], **kw: Any) -> None:
+        for a, b in zip(pts, pts[1:]):
+            self.line(a, b, **kw)
+
+
+# ---------------------------------------------------------------------------
+# The ship
+# ---------------------------------------------------------------------------
+
+def sheer(c: np.ndarray | float) -> np.ndarray | float:
+    """Row of the main wale: lowest amidships, sweeping up to stern and bow."""
+    d = (np.asarray(c, dtype=np.float32) - 100.0) / 70.0
+    return 70.0 - np.where(d < 0, 7.0, 4.0) * d * d
+
+
+def _mast(x_base: float, r_base: float, rake: float) -> Callable[[Any], Any]:
+    """Mast centreline: column as a function of row (raked aft towards the top)."""
+    return lambda r: x_base - rake * (r_base - r)
+
+
+def _sail_shade(s: np.ndarray, t: np.ndarray, seams: int, reefs: tuple[float, ...], wrinkle: np.ndarray, bright: float) -> np.ndarray:
+    # Cylinder-like volume: brightest ~64% across, falling into deep shade at the luff.
+    cyl = np.cos((s - 0.64) * 2.5)
+    lum = 0.12 + 0.88 * np.clip(cyl, 0.0, 1.0) ** 1.35
+    lum *= 1.0 - 0.34 * t ** 1.5                               # darker towards the foot
+    lum *= 0.55 + 0.45 * smoothstep(0.0, 0.12, t)              # shadow under the yard
+    lum *= 0.92 + 0.08 * np.sin(np.pi * t)                     # belly
+    if seams:
+        f = (s * seams) % 1.0
+        lum *= 1.0 - 0.22 * np.exp(-(((f - 0.5) / 0.085) ** 2))
+    for tb in reefs:
+        lum *= 1.0 - 0.24 * np.exp(-(((t - tb) / 0.018) ** 2))
+    lum *= 1.0 + 0.07 * wrinkle
+    return lum * bright
+
+
+def square_sail(
+    cv: Canvas,
+    mast: Callable[[Any], Any],
+    r_top: float,
+    r_bot: float,
+    hw_top: float,
+    hw_bot: float,
+    *,
+    off: float = 2.6,
+    bulge: float = 4.0,
+    bright: float = 1.0,
+    seams: int = 8,
+    reefs: tuple[float, ...] = (),
+    roach: float = 1.2,
 ) -> None:
-    """Draw a wind-filled square sail with a crisp concave luff (left) and convex leech (right)."""
-    steps = 24
-    left_pts: list[tuple[float, float]] = []
-    right_pts: list[tuple[float, float]] = []
-    for i in range(steps + 1):
-        t = i / steps
-        arc = math.sin(t * math.pi)
-        w = w_top + (w_bot - w_top) * t
-        # Wind blowing left -> right: left edge curves gently right (concave), right edge billows strongly right
-        xl = mast_x - w * 0.42 + bulge * 0.42 * arc
-        xr = mast_x + w * 0.58 + bulge * 1.15 * arc
-        y = y_top + (y_bot - y_top) * t
-        left_pts.append((xl, y))
-        right_pts.append((xr, y))
+    """A wind-filled square sail seen in profile: hollow luff, full leech, arched foot."""
+    left = mast(r_bot) + off - max(hw_top, hw_bot) - 1.0
+    right = mast(r_top) + off + max(hw_top, hw_bot) + bulge + 1.0
 
-    # Subtle curved foot (bottom edge lifts slightly in the middle for authentic sail shape)
-    poly = left_pts + list(reversed(right_pts))
-    dm.polygon(_poly(poly, sx, sy), fill=1)  # 1 = sail
+    def fn(C: np.ndarray, R: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        t = (R - r_top) / (r_bot - r_top)
+        tc = np.clip(t, 0.0, 1.0)
+        arc = np.sin(np.pi * tc ** 0.85)
+        cx = mast(R) + off
+        hw = hw_top + (hw_bot - hw_top) * tc
+        xl = cx - hw + bulge * 0.42 * arc
+        xr = cx + hw + bulge * arc
+        s = (C - xl) / (xr - xl)
+        sc = np.clip(s, 0.0, 1.0)
+        foot = r_bot - roach * np.sin(np.pi * sc)
+        mask = (t >= 0.0) & (s >= 0.0) & (s <= 1.0) & (R <= foot)
+        wr = cv.noise(C.shape, 5.0)
+        return mask, _sail_shade(sc, tc, seams, reefs, wr, bright)
 
-    # Smooth 3D directional moonlight shading (upper-right highlight, shaded left curl)
-    v_slices = 14
-    h_slices = 16
-    for iy in range(v_slices):
-        t0, t1 = iy / v_slices, (iy + 1) / v_slices
-        a0, a1 = math.sin(t0 * math.pi), math.sin(t1 * math.pi)
-        w0 = w_top + (w_bot - w_top) * t0
-        w1 = w_top + (w_bot - w_top) * t1
-        y0 = y_top + (y_bot - y_top) * t0
-        y1 = y_top + (y_bot - y_top) * t1
-        xl0, xr0 = mast_x - w0 * 0.42 + bulge * 0.42 * a0, mast_x + w0 * 0.58 + bulge * 1.15 * a0
-        xl1, xr1 = mast_x - w1 * 0.42 + bulge * 0.42 * a1, mast_x + w1 * 0.58 + bulge * 1.15 * a1
-        for ix in range(h_slices):
-            u0, u1 = ix / h_slices, (ix + 1) / h_slices
-            um = 0.5 * (u0 + u1)
-            tm = 0.5 * (t0 + t1)
-            # Rich moonlight glow across billowing sail belly (hitting dense # % 0 & on crest, tapering cleanly on left)
-            crest = math.sin(min(1.0, (um ** 0.65)) * math.pi * 0.90) ** 0.55
-            right_bias = 0.36 + 0.64 * (um ** 0.72)
-            top_bias = 0.78 + 0.22 * (1.0 - tm)
-            cloth = 0.94 + 0.06 * math.cos(um * math.pi * 7.0)
-            lum = int(max(60, min(255, 255 * bright * (0.26 + 0.74 * crest * right_bias * top_bias) * cloth)))
-            quad = [
-                (xl0 + (xr0 - xl0) * u0, y0),
-                (xl0 + (xr0 - xl0) * u1, y0),
-                (xl1 + (xr1 - xl1) * u1, y1),
-                (xl1 + (xr1 - xl1) * u0, y1),
-            ]
-            dl.polygon(_poly(quad, sx, sy), fill=lum)
+    cv.fill((left, r_top, right, r_bot), fn, MAT_SAIL)
+    cx = mast(r_top) + off
+    cv.line((cx - hw_top - 1.3, r_top), (cx + hw_top + 1.5, r_top), width=0.62, mat=MAT_WOOD, lum=0.78)
 
 
-def _draw_jib(
-    dl: ImageDraw.ImageDraw,
-    dm: ImageDraw.ImageDraw,
-    apex: tuple[float, float],
+def tri_sail(
+    cv: Canvas,
+    head: tuple[float, float],
     tack: tuple[float, float],
     clew: tuple[float, float],
-    sx: float,
-    sy: float,
-    bright: float = 0.88,
+    *,
+    bright: float = 0.9,
+    hollow: float = 0.20,
 ) -> None:
-    """Draw a crisp triangular foresail (jib) with curved sunlit leech."""
-    pts = [apex, tack, clew]
-    dm.polygon(_poly(pts, sx, sy), fill=1)
-    # Gradient strips from apex-clew (shaded) to apex-tack (sunlit leading edge)
-    n = 12
-    for i in range(n):
-        u0, u1 = i / n, (i + 1) / n
-        um = 0.5 * (u0 + u1)
-        p0 = (clew[0] + (tack[0] - clew[0]) * u0, clew[1] + (tack[1] - clew[1]) * u0)
-        p1 = (clew[0] + (tack[0] - clew[0]) * u1, clew[1] + (tack[1] - clew[1]) * u1)
-        lum = int(max(55, min(255, 255 * bright * (0.30 + 0.70 * (um ** 0.85)))))
-        dl.polygon(_poly([apex, p0, p1], sx, sy), fill=lum)
+    """Fore-and-aft triangular sail; luff = head->tack, hollow leech = head->clew."""
+    cs = [head[0], tack[0], clew[0]]
+    rs = [head[1], tack[1], clew[1]]
+    (x1, y1), (x2, y2), (x3, y3) = head, tack, clew
+    det = (y2 - y3) * (x1 - x3) + (x3 - x2) * (y1 - y3)
+
+    def fn(C: np.ndarray, R: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        b_head = ((y2 - y3) * (C - x3) + (x3 - x2) * (R - y3)) / det
+        b_tack = ((y3 - y1) * (C - x3) + (x1 - x3) * (R - y3)) / det
+        b_clew = 1.0 - b_head - b_tack
+        u = b_clew / np.maximum(1e-6, b_head + b_clew)          # position along the leech
+        w = b_tack / np.maximum(1e-6, b_tack + b_clew)          # position along the foot
+        mask = (b_head >= 0) & (b_tack >= 0) & (b_clew >= 0)
+        mask &= b_tack >= hollow * np.sin(np.pi * np.clip(u, 0, 1))        # hollow leech
+        mask &= b_head >= 0.09 * np.sin(np.pi * np.clip(w, 0, 1))          # arched foot
+        across = np.clip(b_tack * 2.4, 0.0, 1.0)                           # 0 at the leech .. 1 at the luff
+        lum = 0.10 + 0.90 * np.sin(across * np.pi * 0.62) ** 1.2          # belly just behind the luff
+        lum *= 0.66 + 0.34 * np.clip(b_head + 0.35, 0, 1) ** 0.8          # fading towards the foot
+        lum *= 1.0 + 0.07 * cv.noise(C.shape, 4.0)
+        f = (b_tack * 6.0) % 1.0
+        lum *= 1.0 - 0.16 * np.exp(-(((f - 0.5) / 0.1) ** 2))             # panel seams parallel to the leech
+        return mask, lum * bright
+
+    cv.fill((min(cs), min(rs), max(cs), max(rs)), fn, MAT_SAIL)
 
 
-def generate_ship_plate(cols: int = 114, rows: int = 50, seed: int = 42) -> str:
-    """Generate a sharp, museum-grade archival ASCII tall ship ('The Flying Dutchman')."""
-    W = cols * 10
-    H = rows * 18
-    lum_img = Image.new("L", (W, H), 0)
-    mat_img = Image.new("L", (W, H), 0)  # 0=bg, 1=sail, 2=wood/hull, 3=rigging, 4=water, 5=lantern
-    dl = ImageDraw.Draw(lum_img)
-    dm = ImageDraw.Draw(mat_img)
-    sx, sy = float(W), float(H)
+def rail(c: np.ndarray | float) -> np.ndarray | float:
+    """Row of the main rail (sheer line): lowest amidships, sweeping up to stern and bow."""
+    d = (np.asarray(c, dtype=np.float32) - 102.0) / 70.0
+    return 70.5 - np.where(d < 0, 3.6, 3.2) * d * d
 
-    # --- 1. Minimal delicate stays & bowsprit rigging (never crowding negative space) ---
-    stays = [
-        # Foremast to bowsprit tip
-        ((0.68, 0.14), (0.94, 0.55)),
-        ((0.68, 0.28), (0.87, 0.59)),
-        # Mast-to-mast top stays
-        ((0.68, 0.14), (0.45, 0.08)),
-        ((0.45, 0.08), (0.23, 0.18)),
-        ((0.23, 0.18), (0.10, 0.57)),
-        # Subtle backstays
-        ((0.45, 0.24), (0.37, 0.68)),
-        ((0.68, 0.30), (0.61, 0.68)),
-        ((0.23, 0.34), (0.17, 0.63)),
+
+def draw_ship(cv: Canvas) -> dict[str, Any]:
+    """Paint the ship back-to-front. Returns anchor points for lights and spindrift."""
+    main = _mast(104.0, 70.0, 0.026)
+    fore = _mast(142.0, 67.5, 0.018)
+    mizz = _mast(68.0, 66.0, 0.038)
+    main_top, fore_top, mizz_top = 2.5, 6.5, 11.5
+
+    sprit_root, sprit_tip = (160.0, 66.2), (206.0, 44.0)
+
+    def on_sprit(f: float) -> tuple[float, float]:
+        return (
+            sprit_root[0] + (sprit_tip[0] - sprit_root[0]) * f,
+            sprit_root[1] + (sprit_tip[1] - sprit_root[1]) * f,
+        )
+
+    def R0(c: float) -> float:
+        return float(rail(c))
+
+    rig = dict(mat=MAT_RIG, width=0.20)
+
+    # ---- 1. standing rigging (behind everything painted later) ----
+    cv.line((fore(10.5), 10.5), on_sprit(0.99), lum=0.58, **rig)      # fore royal stay
+    cv.line((fore(20.5), 20.5), on_sprit(0.72), lum=0.52, **rig)      # fore topmast stay
+    cv.line((fore(32.0), 32.0), on_sprit(0.44), lum=0.48, **rig)      # forestay
+    cv.line((main(4.5), 4.5), (fore(10.0), 10.0), lum=0.42, **rig)
+    cv.line((main(14.0), 14.0), (fore(29.0), 29.0), lum=0.40, **rig)
+    cv.line((main(27.0), 27.0), (fore(47.0), 47.0), lum=0.40, **rig)
+    cv.line((main(46.5), 46.5), (fore(66.0) - 2.5, 65.6), lum=0.38, **rig)
+    cv.line((mizz(12.5), 12.5), (main(14.5), 14.5), lum=0.38, **rig)
+    cv.line((mizz(25.0), 25.0), (main(27.5), 27.5), lum=0.38, **rig)
+    cv.line((mizz(42.0), 42.0), (main(47.0), 47.0), lum=0.36, **rig)
+    # backstays
+    cv.line((main(5.0), 5.0), (main(69.5) - 14.0, 69.4), lum=0.36, **rig)
+    cv.line((fore(9.0), 9.0), (fore(67.0) - 12.0, 68.8), lum=0.36, **rig)
+    cv.line((mizz(16.0), 16.0), (mizz(65.5) - 9.5, 65.4), lum=0.34, **rig)
+    # shroud fans from the tops down to the channels
+    for mast, r_hi, r_lo, spread, n in ((main, 46.4, 69.4, 9.0, 3), (fore, 46.4, 66.6, 8.0, 3), (mizz, 42.4, 65.4, 7.0, 3)):
+        for i in range(n):
+            dx = -spread * (0.34 + 0.66 * i / (n - 1))
+            cv.line((mast(r_hi) - 0.4, r_hi), (mast(r_lo) + dx, r_lo), lum=0.44, mat=MAT_RIG, width=0.17)
+            cv.line((mast(r_hi) + 0.4, r_hi), (mast(r_lo) - dx * 0.6, r_lo), lum=0.38, mat=MAT_RIG, width=0.17)
+    for mast, r_hi, r_lo, spread in ((main, 26.6, 46.0, 4.6), (fore, 28.6, 46.0, 4.2), (mizz, 24.6, 42.0, 3.6)):
+        for i in range(2):
+            dx = -spread * (0.45 + 0.55 * i)
+            cv.line((mast(r_hi) - 0.3, r_hi), (mast(r_lo) + dx, r_lo), lum=0.38, mat=MAT_RIG, width=0.15)
+
+    # ---- 2. masts and tops ----
+    for mast, r_hi, r_lo, w_hi, w_lo, lum in (
+        (main, main_top, 70.5, 0.55, 2.0, 0.62),
+        (fore, fore_top, 68.0, 0.50, 1.8, 0.66),
+        (mizz, mizz_top, 66.5, 0.45, 1.6, 0.56),
+    ):
+        pts_l, pts_r = [], []
+        for rr in np.linspace(r_hi, r_lo, 24):
+            f = (rr - r_hi) / (r_lo - r_hi)
+            w = w_hi + (w_lo - w_hi) * f ** 0.8
+            pts_l.append((mast(rr) - w / 2, rr))
+            pts_r.append((mast(rr) + w / 2, rr))
+        cv.fill_poly(pts_l + pts_r[::-1], MAT_WOOD, lambda C, R, lum=lum, r_hi=r_hi, r_lo=r_lo: lum * (0.70 + 0.30 * (R - r_hi) / (r_lo - r_hi)) + 0 * C)
+    for mast, rr, hw in ((main, 46.6, 2.6), (fore, 46.6, 2.3), (mizz, 42.6, 2.0), (main, 26.6, 1.5), (fore, 28.6, 1.4), (mizz, 24.6, 1.2)):
+        x = mast(rr)
+        cv.fill_poly([(x - hw, rr - 0.42), (x + hw, rr - 0.42), (x + hw * 0.8, rr + 0.42), (x - hw * 0.8, rr + 0.42)], MAT_WOOD, 0.74)
+
+    # ---- 3. headsails (painted before, hence behind, the fore square sails) ----
+    tri_sail(cv, (fore(11.0) + 0.8, 11.0), on_sprit(0.975), (181.0, 49.6), bright=1.00)
+    tri_sail(cv, (fore(21.0) + 0.8, 21.0), on_sprit(0.71), (170.0, 54.4), bright=0.94)
+    tri_sail(cv, (fore(32.5) + 0.8, 32.5), on_sprit(0.43), (160.5, 59.4), bright=0.86)
+
+    # ---- 4. spanker on the mizzen gaff ----
+    throat, peak = (mizz(43.5) - 0.9, 43.5), (45.5, 33.0)
+    tack, clew = (mizz(57.0) - 0.9, 57.0), (37.0, 56.0)
+    cv.line((mizz(43.0), 43.0), (peak[0] - 1.6, peak[1] - 0.7), width=0.5, mat=MAT_WOOD, lum=0.70)   # gaff
+    cv.line((mizz(57.5), 57.5), (clew[0] - 1.8, clew[1] + 0.5), width=0.5, mat=MAT_WOOD, lum=0.66)   # boom
+
+    def spanker_lum(C: np.ndarray, R: np.ndarray) -> np.ndarray:
+        s = np.clip((C - clew[0]) / (throat[0] - clew[0]), 0.0, 1.0)     # 0 = leech (aft) .. 1 = luff (mast)
+        t = np.clip((R - peak[1]) / (tack[1] - peak[1]), 0.0, 1.0)
+        lum = 0.08 + 0.82 * np.clip(np.cos((s - 0.56) * 2.4), 0, 1) ** 1.25
+        lum *= 1.0 - 0.30 * t ** 1.4
+        f = (s * 7.0) % 1.0
+        lum *= 1.0 - 0.20 * np.exp(-(((f - 0.5) / 0.09) ** 2))
+        lum *= 1.0 + 0.07 * cv.noise(C.shape, 5.0)
+        return lum * 0.86
+
+    cv.fill_poly([throat, peak, clew, tack], MAT_SAIL, spanker_lum)
+
+    # ---- 5. square sails: three towers of canvas ----
+    square_sail(cv, mizz, 16.5, 23.4, 6.2, 8.2, off=2.0, bulge=2.4, bright=0.74, seams=4, roach=0.8)
+    square_sail(cv, mizz, 25.5, 40.4, 9.2, 12.4, off=2.2, bulge=3.6, bright=0.82, seams=6, reefs=(0.22,), roach=1.4)
+
+    square_sail(cv, main, 5.5, 12.4, 6.0, 8.2, off=2.2, bulge=2.2, bright=0.86, seams=4, roach=0.7)
+    square_sail(cv, main, 14.5, 25.4, 8.8, 11.6, off=2.4, bulge=3.2, bright=0.93, seams=6, roach=1.1)
+    square_sail(cv, main, 27.5, 45.4, 12.2, 15.2, off=2.7, bulge=4.3, bright=0.99, seams=8, reefs=(0.20, 0.36), roach=1.6)
+    square_sail(cv, main, 47.5, 66.4, 15.6, 16.4, off=3.0, bulge=4.6, bright=0.92, seams=9, reefs=(0.22,), roach=2.6)
+
+    square_sail(cv, fore, 9.5, 15.4, 5.4, 7.2, off=2.0, bulge=2.0, bright=0.90, seams=4, roach=0.6)
+    square_sail(cv, fore, 17.5, 27.4, 7.8, 10.4, off=2.2, bulge=2.9, bright=0.96, seams=5, roach=1.0)
+    square_sail(cv, fore, 29.5, 45.4, 11.0, 13.8, off=2.5, bulge=4.0, bright=1.00, seams=7, reefs=(0.20, 0.36), roach=1.5)
+    square_sail(cv, fore, 47.5, 63.4, 14.2, 14.8, off=2.8, bulge=4.4, bright=0.94, seams=9, reefs=(0.24,), roach=2.3)
+
+    # ---- 6. pennants streaming forward on a following wind ----
+    def pennant(x: float, r: float, length: float, height: float, lum: float = 0.9) -> None:
+        pts_top, pts_bot = [], []
+        for i in range(15):
+            f = i / 14
+            wave = math.sin(f * math.pi * 2.3) * 0.30 * f
+            taper = 1.0 - 0.82 * f
+            pts_top.append((x + length * f, r + wave - height * 0.5 * taper))
+            pts_bot.append((x + length * f, r + wave + height * 0.5 * taper))
+        cv.fill_poly(pts_top + pts_bot[::-1], MAT_FLAG, lambda C, R: lum * (0.62 + 0.38 * np.cos((C - x) * 1.1) ** 2) + 0 * R)
+
+    pennant(main(main_top) + 0.3, main_top + 0.9, 12.0, 1.5)
+    pennant(fore(fore_top) + 0.3, fore_top + 0.9, 9.5, 1.3, 0.86)
+    pennant(mizz(mizz_top) + 0.3, mizz_top + 0.9, 8.0, 1.2, 0.78)
+
+    # ---- 7. bowsprit and dolphin striker (clean strokes) ----
+    cv.line(sprit_root, on_sprit(0.62), width=0.62, mat=MAT_WOOD, lum=0.70)
+    cv.line(on_sprit(0.60), sprit_tip, width=0.40, mat=MAT_WOOD, lum=0.78)
+    striker_top = on_sprit(0.58)
+    striker_bot = (striker_top[0] + 0.4, striker_top[1] + 5.6)
+    cv.line(striker_top, striker_bot, width=0.3, mat=MAT_WOOD, lum=0.54)
+    cv.line(striker_bot, on_sprit(0.99), lum=0.40, **rig)
+    cv.line(striker_bot, (174.4, 70.4), lum=0.38, **rig)
+
+    # ---- 8. hull: black strakes, two ochre gun-stripes, bright rails ----
+    wl = WATERLINE
+    top = [
+        (33.0, R0(33) - 5.0), (50.0, R0(50) - 5.0),             # poop
+        (50.6, R0(50) - 3.0), (82.0, R0(82) - 3.0),             # quarterdeck
+        (82.6, R0(82) - 0.5), (128.0, R0(128) - 0.5),           # waist
+        (128.6, R0(128) - 2.7), (160.0, R0(160) - 2.7),         # forecastle
+        (160.8, R0(161) - 0.5), (172.6, R0(173) - 0.5),         # head rails
     ]
-    for (x1, y1), (x2, y2) in stays:
-        dm.line([(x1 * sx, y1 * sy), (x2 * sx, y2 * sy)], fill=3, width=3)
-        dl.line([(x1 * sx, y1 * sy), (x2 * sx, y2 * sy)], fill=120, width=3)
+    beak = [(178.8, 64.6), (179.4, 65.6), (176.4, 68.2)]
+    stem = [(173.4, 71.8), (170.6, 75.6), (168.4, wl)]
+    stern = [(41.0, wl), (37.6, 75.8), (35.0, 71.6), (33.4, 67.6), (32.6, 63.8)]
+    hull_pts = top + beak + stem + stern
 
-    # --- 2. Masts & long soaring bowsprit (wood = 2) ---
-    masts = [
-        ((0.23, 0.16), (0.23, 0.66), 8),   # Mizzen (left)
-        ((0.45, 0.05), (0.45, 0.69), 11),  # Main (center, tallest)
-        ((0.68, 0.11), (0.68, 0.69), 9),   # Fore (right)
-        ((0.73, 0.66), (0.96, 0.52), 12),  # Bowsprit soaring forward-right
-        ((0.23, 0.59), (0.09, 0.58), 6),   # Spanker boom
-        ((0.23, 0.42), (0.11, 0.35), 5),   # Spanker gaff
-    ]
-    for (x1, y1), (x2, y2), w in masts:
-        dm.line([(x1 * sx, y1 * sy), (x2 * sx, y2 * sy)], fill=2, width=w)
-        dl.line([(x1 * sx, y1 * sy), (x2 * sx, y2 * sy)], fill=215, width=w)
+    def hull_lum(C: np.ndarray, R: np.ndarray) -> np.ndarray:
+        d = R - rail(C)                                                           # rows below the main rail
+        lum = np.full(C.shape, 0.17, np.float32)                                  # black strakes
+        lum = np.where((d >= 2.5) & (d < 3.5), 0.62, lum)                         # upper gun-stripe
+        lum = np.where((d >= 4.5) & (d < 5.5), 0.50, lum)                         # lower gun-stripe
+        lum = np.where(np.abs(d) < 0.5, 0.90, lum)                                # main rail
+        lum = np.where((np.abs(d + 3.0) < 0.5) & (C > 50.0) & (C < 82.6), 0.84, lum)     # quarterdeck rail
+        lum = np.where((np.abs(d + 5.0) < 0.5) & (C < 50.6), 0.92, lum)                  # poop rail
+        lum = np.where((np.abs(d + 2.7) < 0.5) & (C > 128.0) & (C < 160.8), 0.84, lum)   # forecastle rail
+        lum = np.where((d < -0.5) & (lum < 0.5), 0.24, lum)                       # bulwarks of the upper works
+        lum = np.where(R > wl - 1.0, 0.30, lum)                                   # boot-topping at the waterline
+        lum *= 0.72 + 0.28 * smoothstep(32.0, 60.0, C)                            # the stern turns away from the light
+        lum *= 0.84 + 0.16 * smoothstep(180.0, 152.0, C)
+        return lum
 
-    # Fighting tops (crow's nests)
-    for mx, my, rw in [(0.23, 0.33, 0.025), (0.45, 0.23, 0.032), (0.68, 0.28, 0.028)]:
-        box = [(mx - rw, my - 0.008), (mx + rw, my - 0.008), (mx + rw * 0.72, my + 0.013), (mx - rw * 0.72, my + 0.013)]
-        dm.polygon(_poly(box, sx, sy), fill=2)
-        dl.polygon(_poly(box, sx, sy), fill=225)
+    cv.fill_poly(hull_pts, MAT_WOOD, hull_lum)
 
-    # --- 3. Pennants streaming briskly right ---
-    pennants = [
-        [(0.45, 0.055), (0.56, 0.042), (0.53, 0.060), (0.58, 0.068), (0.45, 0.074)],
-        [(0.68, 0.115), (0.76, 0.104), (0.73, 0.120), (0.68, 0.127)],
-        [(0.23, 0.165), (0.30, 0.156), (0.28, 0.170), (0.23, 0.177)],
-    ]
-    for pen in pennants:
-        dm.polygon(_poly(pen, sx, sy), fill=1)
-        dl.polygon(_poly(pen, sx, sy), fill=235)
+    def cell_box(c0: float, r0: float, w: float) -> list[tuple[float, float]]:
+        return [(c0, r0 + 0.02), (c0 + w, r0 + 0.02), (c0 + w, r0 + 0.98), (c0, r0 + 0.98)]
 
-    # --- 4. Crisp, well-separated billowing square sails (clear dark gaps between masts & tiers!) ---
-    # Aft spanker (mizzen gaff sail)
-    _draw_crescent_sail(dl, dm, 0.165, 0.38, 0.56, 0.075, 0.110, bulge=0.018, sx=sx, sy=sy, bright=0.72)
+    for c0 in np.arange(55.0, 160.0, 6.0):       # gun ports, upper stripe
+        cv.erase(cell_box(float(c0), math.floor(R0(c0 + 1.0) + 2.5 + 0.5), 2.0))
+    for c0 in np.arange(58.0, 156.0, 6.0):       # gun ports, lower stripe (staggered)
+        cv.erase(cell_box(float(c0), math.floor(R0(c0 + 1.0) + 4.5 + 0.5), 2.0))
 
-    # Mizzen mast (left, x=0.23) — 2 crisp sails
-    _draw_crescent_sail(dl, dm, 0.23, 0.20, 0.31, 0.075, 0.095, bulge=0.020, sx=sx, sy=sy, bright=0.80)
-    _draw_crescent_sail(dl, dm, 0.23, 0.35, 0.49, 0.095, 0.120, bulge=0.026, sx=sx, sy=sy, bright=0.84)
+    # stern gallery windows, great cabin lights and lanterns (warm glow)
+    lights: list[tuple[float, float, float]] = []
 
-    # Main mast (center, x=0.45) — 3 monumental billowing sails with dark gaps between tiers
-    _draw_crescent_sail(dl, dm, 0.45, 0.10, 0.21, 0.100, 0.125, bulge=0.026, sx=sx, sy=sy, bright=0.92)
-    _draw_crescent_sail(dl, dm, 0.45, 0.26, 0.41, 0.135, 0.160, bulge=0.036, sx=sx, sy=sy, bright=0.96)
-    _draw_crescent_sail(dl, dm, 0.45, 0.46, 0.62, 0.155, 0.175, bulge=0.042, sx=sx, sy=sy, bright=0.90)
+    def glow(c0: float, r0: float, w: float, lum: float) -> None:
+        cv.fill_poly(cell_box(c0, r0, w), MAT_GLOW, lum)
+        lights.append((c0 + w / 2, r0 + 0.5, lum))
 
-    # Fore mast (right, x=0.68) — 3 bright sunlit sails
-    _draw_crescent_sail(dl, dm, 0.68, 0.15, 0.25, 0.085, 0.105, bulge=0.022, sx=sx, sy=sy, bright=0.95)
-    _draw_crescent_sail(dl, dm, 0.68, 0.30, 0.44, 0.115, 0.135, bulge=0.032, sx=sx, sy=sy, bright=1.00)
-    _draw_crescent_sail(dl, dm, 0.68, 0.48, 0.62, 0.125, 0.145, bulge=0.034, sx=sx, sy=sy, bright=0.93)
+    for c0 in (36.0, 40.0, 44.0, 48.0):
+        glow(c0, math.floor(R0(c0) + 1.5), 2.0, 0.86)
+    for c0 in (36.0, 41.0, 46.0):
+        glow(c0, math.floor(R0(c0) - 2.5), 1.0, 0.64)
+    lant_r = math.floor(R0(33) - 8.4)
+    cv.line((32.5, R0(33) - 5.2), (32.5, lant_r + 1.0), width=0.22, mat=MAT_WOOD, lum=0.62)
+    glow(32.0, lant_r, 1.0, 1.0)
+    glow(160.0, math.floor(R0(160) - 4.4), 1.0, 0.80)                             # forecastle lantern
 
-    # Two sharp triangular jibs along the bowsprit (right prow)
-    _draw_jib(dl, dm, apex=(0.73, 0.26), tack=(0.86, 0.57), clew=(0.77, 0.56), sx=sx, sy=sy, bright=0.90)
-    _draw_jib(dl, dm, apex=(0.79, 0.36), tack=(0.93, 0.55), clew=(0.85, 0.58), sx=sx, sy=sy, bright=0.96)
+    return {"lights": lights, "bow": sprit_tip, "hull": (32.0, 180.0)}
 
-    # Horizontal wooden yards on top of each square sail
-    for mx, y, hw in [
-        (0.23, 0.20, 0.052), (0.23, 0.35, 0.068),
-        (0.45, 0.10, 0.068), (0.45, 0.26, 0.090), (0.45, 0.46, 0.102),
-        (0.68, 0.15, 0.058), (0.68, 0.30, 0.078), (0.68, 0.48, 0.088),
-    ]:
-        dm.line([((mx - hw) * sx, y * sy), ((mx + hw) * sx, y * sy)], fill=2, width=5)
-        dl.line([((mx - hw) * sx, y * sy), ((mx + hw) * sx, y * sy)], fill=195, width=5)
 
-    # --- 5. Classic High-Stern Galleon Hull (rich aged walnut/bronze) ---
-    hull_pts = [
-        (0.11, 0.55),  # stern taffrail peak
-        (0.21, 0.56),  # quarterdeck
-        (0.29, 0.64),  # midship waist
-        (0.66, 0.64),  # waist end
-        (0.75, 0.61),  # forecastle crest
-        (0.84, 0.615), # sharp carved prow / beakhead
-        (0.77, 0.72),  # sweeping cutwater bow
-        (0.71, 0.79),  # waterline bow
-        (0.20, 0.79),  # waterline stern
-        (0.14, 0.70),  # stern counter
-    ]
-    hull_mask = Image.new("L", (W, H), 0)
-    ImageDraw.Draw(hull_mask).polygon(_poly(hull_pts, sx, sy), fill=255)
-    dm.polygon(_poly(hull_pts, sx, sy), fill=2)
+# ---------------------------------------------------------------------------
+# Supersampled buffers -> character cells
+# ---------------------------------------------------------------------------
 
-    hull_lum = Image.new("L", (W, H), 0)
-    dhl = ImageDraw.Draw(hull_lum)
-    for y0, y1, val in [
-        (0.55, 0.62, 235),
-        (0.62, 0.67, 210),
-        (0.67, 0.72, 170),
-        (0.72, 0.76, 130),
-        (0.76, 0.795, 95),
-    ]:
-        dhl.rectangle([0, int(y0 * H), W, int(y1 * H)], fill=val)
-    # Bright decorative gold-rail trim along gunwale
-    dhl.line([(0.12 * sx, 0.59 * sy), (0.28 * sx, 0.65 * sy), (0.67 * sx, 0.65 * sy), (0.81 * sx, 0.625 * sy)], fill=255, width=5)
-    # Crisp dark gunports along main broadside
-    for gx in np.linspace(0.26, 0.69, 9):
-        dhl.rectangle([int((gx - 0.008) * W), int(0.685 * H), int((gx + 0.008) * W), int(0.712 * H)], fill=35)
-    lum_img.paste(hull_lum, (0, 0), hull_mask)
+def _cells(a: np.ndarray, rows: int, cols: int) -> np.ndarray:
+    return a.reshape(rows, SY, cols, SX)
 
-    # Glowing brass stern cabin windows + poop-deck lantern (mat = 5)
-    for lx, ly, rx, ry in [
-        (0.105, 0.54, 0.011, 0.014),  # poop lantern
-        (0.155, 0.60, 0.010, 0.012),  # stern cabin 1
-        (0.185, 0.605, 0.010, 0.012), # stern cabin 2
-    ]:
-        box = [(lx - rx) * sx, (ly - ry) * sy, (lx + rx) * sx, (ly + ry) * sy]
-        dm.ellipse(box, fill=5)
-        dl.ellipse(box, fill=255)
 
-    # --- 6. Calm obsidian sea ripples & mirrored reflection beneath waterline ---
-    for ry, x0, x1, bright in [
-        (0.808, 0.14, 0.78, 165),
-        (0.832, 0.10, 0.83, 130),
-        (0.858, 0.14, 0.80, 98),
-        (0.886, 0.20, 0.73, 72),
-        (0.916, 0.28, 0.64, 52),
-        (0.946, 0.36, 0.55, 36),
-    ]:
-        dm.line([(x0 * sx, ry * sy), (x1 * sx, ry * sy)], fill=4, width=7)
-        dl.line([(x0 * sx, ry * sy), (x1 * sx, ry * sy)], fill=bright, width=7)
+def _line_glyph(angle: float, cov: float, ycen: float) -> str:
+    """Pick a glyph for a stroke with the given direction (degrees, 0..180)."""
+    if 72.0 <= angle <= 108.0:
+        return "H" if cov > 0.80 else ("I" if cov > 0.52 else "|")
+    if 36.0 < angle < 72.0:
+        return "/"
+    if 108.0 < angle < 144.0:
+        return "\\"
+    # near-horizontal: flat steps; "^" asks the caller to draw "_" in the row above
+    if cov > 0.50:
+        return "="
+    if ycen > 0.66:
+        return "_"
+    if ycen > 0.30:
+        return "-"
+    return "^"
 
-    # NO global blur — keep razor-sharp silhouette contrast!
-    lum_arr = np.asarray(lum_img, dtype=np.float32) / 255.0
-    mat_arr = np.asarray(mat_img, dtype=np.uint8)
 
+def compose(cv: Canvas, anchors: dict[str, Any], seed: int = 11) -> dict[str, Any]:
+    rows, cols = cv.rows, cv.cols
     rng = random.Random(seed)
-    ch_h = H / rows
-    ch_w = W / cols
-    lines_html: list[str] = []
+    k = cols / DESIGN_COLS
 
-    for r in range(rows):
-        y0, y1 = int(r * ch_h), int((r + 1) * ch_h)
-        row_spans: list[tuple[str, str]] = []
+    mats = _cells(cv.fill_mat, rows, cols)
+    lums = _cells(cv.fill_lum, rows, cols)
+    area = float(SX * SY)
+
+    cov_by_mat = {m: (mats == m).sum(axis=(1, 3)) / area for m in (MAT_SAIL, MAT_WOOD, MAT_FLAG, MAT_GLOW)}
+    lum_by_mat = {
+        m: (lums * (mats == m)).sum(axis=(1, 3)) / np.maximum(1.0, (mats == m).sum(axis=(1, 3)))
+        for m in cov_by_mat
+    }
+    fill_cov = (mats > 0).sum(axis=(1, 3)) / area
+
+    lc = _cells(cv.line_cov, rows, cols)
+    l_cov = lc.sum(axis=(1, 3)) / area
+    l_n = np.maximum(1.0, lc.sum(axis=(1, 3)))
+    l_c2 = (_cells(cv.line_c2, rows, cols) * lc).sum(axis=(1, 3)) / l_n
+    l_s2 = (_cells(cv.line_s2, rows, cols) * lc).sum(axis=(1, 3)) / l_n
+    l_lum = (_cells(cv.line_lum, rows, cols) * lc).sum(axis=(1, 3)) / l_n
+    l_wood = (lc * (_cells(cv.line_mat, rows, cols) == MAT_WOOD)).sum(axis=(1, 3)) / l_n
+    yy = (np.arange(SY, dtype=np.float32) + 0.5) / SY
+    l_ycen = (lc.sum(axis=3) * yy[None, :, None]).sum(axis=1) / l_n
+
+    chars = [[" "] * cols for _ in range(rows)]
+    rgb = np.zeros((rows, cols, 3), np.uint8)
+    shade = np.zeros((rows, cols), np.float32)   # luminance actually drawn (feeds the reflections)
+    kind = np.zeros((rows, cols), np.uint8)      # material actually drawn
+    dither = np.random.default_rng(seed).random((rows, cols))
+
+    def put(r: int, c: int, ch: str, mat: int, lum: float) -> None:
+        chars[r][c] = ch
+        rgb[r, c] = ramp_color(mat, lum)
+        shade[r, c] = lum
+        kind[r, c] = mat
+
+    wl_row = int(round(WATERLINE * k))
+    for r in range(min(rows, wl_row + 1)):
         for c in range(cols):
-            x0, x1 = int(c * ch_w), int((c + 1) * ch_w)
-            patch_l = lum_arr[y0:y1, x0:x1]
-            patch_m = mat_arr[y0:y1, x0:x1]
-            nz = patch_m[patch_m > 0]
-            coverage = nz.size / max(1, patch_m.size)
-            val = float(patch_l.mean())
-
-            if nz.size == 0 or (coverage < 0.16 and 5 not in nz and 3 not in nz):
-                # Delicate wind-blown spray / starlight flecks on upper right (echoing SILVA's autumn leaves)
-                if c > int(cols * 0.78) and 3 <= r <= int(rows * 0.58):
-                    if rng.random() < 0.011:
-                        ch = rng.choice([".", "·", ":", "*"])
-                        cls = rng.choice(["p-dim", "p-sage", "p-bone"])
-                        row_spans.append((cls, ch))
+            fc = float(fill_cov[r, c])
+            lcv = float(l_cov[r, c])
+            if cov_by_mat[MAT_GLOW][r, c] > 0.22:
+                g = float(lum_by_mat[MAT_GLOW][r, c])
+                put(r, c, "@" if g > 0.92 else ("#" if g > 0.70 else "o"), MAT_GLOW, g)
+                continue
+            # visible strokes (rigging and thin spars)
+            if lcv > 0.085 and (fc < 0.55 or lcv > 0.20):
+                ang = (math.degrees(math.atan2(float(l_s2[r, c]), float(l_c2[r, c]))) / 2.0) % 180.0
+                mat = MAT_WOOD if l_wood[r, c] > 0.5 else MAT_RIG
+                ch = _line_glyph(ang, lcv, float(l_ycen[r, c]))
+                if ch == "^":
+                    if r > 0 and chars[r - 1][c] == " ":
+                        put(r - 1, c, "_", mat, float(l_lum[r, c]))
                         continue
-                row_spans.append(("", " "))
+                    ch = "-"
+                put(r, c, ch, mat, float(l_lum[r, c]))
                 continue
-
-            # Priority: lantern(5) > wood(2) if substantial > sail(1) > rigging(3) > water(4)
-            if 5 in nz:
-                row_spans.append(("p-bone", "*"))
+            if fc < 0.07:
                 continue
+            m = max(cov_by_mat, key=lambda mm: cov_by_mat[mm][r, c])
+            lum = float(lum_by_mat[m][r, c])
+            jit = float(dither[r, c]) - 0.5
+            if m == MAT_SAIL:
+                n = len(RAMP_SAIL) - 1
+                x = (0.14 + 0.86 * lum ** 0.80) * min(1.0, fc * 1.15) * n + jit * 0.9
+                idx = int(max(1, min(n, round(x))))
+                ch = RAMP_SAIL[idx]
+                if idx >= n - 2:
+                    ch = PLATEAU_SAIL[int(dither[r, c] * 9973) % len(PLATEAU_SAIL)]
+                col_l = lum * (0.45 + 0.55 * fc ** 0.7)
+            elif m == MAT_WOOD:
+                n = len(RAMP_WOOD) - 1
+                x = (0.46 + 0.54 * lum ** 0.9) * min(1.0, fc * 1.1) * n + jit * 0.35
+                idx = int(max(1, min(n, round(x))))
+                ch = RAMP_WOOD[idx]
+                col_l = lum * (0.50 + 0.50 * fc ** 0.7)
+            else:  # pennants
+                ch = "=" if fc > 0.72 else ("~" if fc > 0.36 else "-")
+                col_l = lum * (0.6 + 0.4 * fc)
+            put(r, c, ch, m, col_l)
 
-            vals, counts = np.unique(nz, return_counts=True)
-            mat = int(vals[int(np.argmax(counts))])
-            v = max(0.0, min(0.999, val + rng.uniform(-0.035, 0.035)))
+    _warm_spill(chars, rgb, kind, anchors, k)
+    _paint_sea(chars, rgb, shade, anchors, k, rng)
+    sparks = _sparks(chars, rgb, anchors, k, rng)
+    return {"chars": chars, "rgb": rgb, "sparks": sparks}
 
-            if mat == 1:  # Billowing sail — bone -> sage -> deep moss
-                idx = int(v * (len(RAMP_SAIL) - 1))
-                ch = RAMP_SAIL[max(1, idx)]
-                if v > 0.66:
-                    cls = "s-hi"
-                elif v > 0.44:
-                    cls = "s-mid"
-                elif v > 0.26:
-                    cls = "s-lo"
-                else:
-                    cls = "s-sh"
-            elif mat == 2:  # Galleon hull & masts — warm walnut / aged bronze
-                idx = int(v * (len(RAMP_WOOD) - 1))
-                ch = RAMP_WOOD[max(1, idx)]
-                if v > 0.70:
-                    cls = "w-hi"
-                elif v > 0.44:
-                    cls = "w-mid"
-                else:
-                    cls = "w-lo"
-            elif mat == 3:  # Fine rigging stays
-                ch = "/" if c > cols * 0.55 else "\\"
-                cls = "r-ln"
-            else:  # Calm water ripples beneath keel
-                wave_gap = math.sin(c * 0.42 + r * 1.7)
-                if wave_gap < -0.25:
-                    row_spans.append(("", " "))
+
+def _warm_spill(chars, rgb, kind, anchors, k) -> None:
+    """Lantern light spilling onto the timber and canvas around each lamp."""
+    rows, cols = len(chars), len(chars[0])
+    gold = np.array(ramp_color(MAT_GLOW, 0.9), np.float32)
+    for lx, lr, power in anchors["lights"]:
+        cx, cy = lx * k, lr * k
+        rad = (3.2 + 3.4 * power) * max(0.6, k)
+        for r in range(max(0, int(cy - rad)), min(rows, int(cy + rad) + 1)):
+            for c in range(max(0, int(cx - rad / 0.6)), min(cols, int(cx + rad / 0.6) + 1)):
+                if chars[r][c] == " " or kind[r, c] == MAT_GLOW:
                     continue
-                idx = int(min(0.999, v * 1.35) * (len(RAMP_SEA) - 1))
-                ch = RAMP_SEA[max(1, idx)]
-                cls = "sea-hi" if v > 0.34 else "sea-lo"
+                d = math.hypot((c + 0.5 - cx) * 0.6, r + 0.5 - cy) / rad
+                if d >= 1.0:
+                    continue
+                w = 0.55 * power * (1.0 - d) ** 2
+                rgb[r, c] = np.clip(rgb[r, c].astype(np.float32) * (1 - w) + gold * w, 0, 255).astype(np.uint8)
 
-            row_spans.append((cls, ch))
 
-        buf: list[str] = []
-        cur_cls: str | None = None
-        cur_txt: list[str] = []
+def _paint_sea(chars, rgb, shade, anchors, k, rng) -> None:
+    """Waterline foam, a compressed reflection of the ship and sparse far ripples."""
+    rows, cols = len(chars), len(chars[0])
+    wl = int(round(WATERLINE * k))
+    h0, h1 = anchors["hull"][0] * k, anchors["hull"][1] * k
+    cx, half = (h0 + h1) / 2.0, (h1 - h0) / 2.0 + 20.0 * k
+    lights = [(lx * k, lr * k, p) for lx, lr, p in anchors["lights"]]
+    gold = np.array(ramp_color(MAT_GLOW, 0.5), np.float32)
 
-        def flush() -> None:
-            if not cur_txt:
-                return
-            txt = "".join(cur_txt).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-            buf.append(f'<span class="{cur_cls}">{txt}</span>' if cur_cls else txt)
+    def sea_put(r: int, c: int, ch: str, inten: float, warm: float = 0.0) -> None:
+        if not (0 <= r < rows and 0 <= c < cols) or chars[r][c] != " ":
+            return
+        base = np.array(ramp_color(MAT_SEA, inten), np.float32)
+        if warm > 0.02:
+            base = base * (1 - warm) + gold * warm
+        chars[r][c] = ch
+        rgb[r, c] = np.clip(base, 0, 255).astype(np.uint8)
 
-        for cls, ch in row_spans:
-            if cls != cur_cls:
-                flush()
-                cur_cls = cls
-                cur_txt = [ch]
-            else:
-                cur_txt.append(ch)
-        flush()
-        lines_html.append("".join(buf).rstrip())
+    # 1. the waterline: broken foam hugging the hull, thinning out into open water
+    for c in range(cols):
+        if h0 + 7 * k <= c <= h1 - 11 * k:
+            if rng.random() < 0.10:
+                continue
+            sea_put(wl, c, rng.choice("~~=~-~"), 0.62 + 0.2 * rng.random())
+            continue
+        dist = (h0 + 7 * k - c) if c < h0 + 7 * k else (c - (h1 - 11 * k))
+        reach = 26.0 * k
+        if dist > reach or rng.random() < 0.25 + 0.55 * dist / reach:
+            continue
+        sea_put(wl, c, rng.choice("~--_-~"), 0.55 * (1.0 - dist / reach) + 0.12)
+    # bow wave curling off the stem, and the wake trailing astern
+    stem_c = int(round(169.0 * k))
+    for i, ch in enumerate("~^'"):
+        sea_put(wl - 1, stem_c + 1 + i, ch, 0.74 - 0.1 * i)
+    for i, ch in enumerate("~~-~_-  -"):
+        if ch != " ":
+            sea_put(wl + 1, int(round(38.0 * k)) - i, ch, 0.56 - 0.045 * i)
 
-    while lines_html and not lines_html[0].strip():
-        lines_html.pop(0)
-    while lines_html and not lines_html[-1].strip():
-        lines_html.pop()
-    return "\n".join(lines_html)
+    # 2. reflection + ripples below
+    for r in range(wl + 1, rows):
+        depth = (r - wl - 1) / max(1.0, rows - wl - 1)          # 0 just under the foam .. 1 at the bottom edge
+        src = wl - 1 - int((r - wl - 1) * 3.0)                       # compressed mirror row
+        c = int(rng.random() * 4)
+        while c < cols:
+            run = rng.randint(3, 11)
+            gap = rng.randint(2, 5 + int(depth * 9))
+            for cc in range(c, min(cols, c + run)):
+                dn = abs(cc - cx) / half
+                fall = max(0.0, 1.0 - dn ** 2.4) * (1.0 - depth) ** 1.15
+                refl = float(shade[src, cc]) if 0 <= src < rows else 0.0
+                inten = 0.22 * fall + 0.50 * refl * (1.0 - depth) ** 1.7
+                warm = 0.0
+                for lx, lr, p in lights:
+                    d = abs(cc + 0.5 - lx)
+                    if d < 2.0:
+                        warm = max(warm, (1.0 - d / 2.0) * p * (1.0 - depth) ** 1.2 * 0.85)
+                lvl = inten + 0.35 * warm
+                if lvl < 0.075:
+                    continue
+                ch = "=" if lvl > 0.50 else ("~" if lvl > 0.36 else ("-" if lvl > 0.20 else ("_" if lvl > 0.13 else ".")))
+                sea_put(r, cc, ch, min(1.0, inten * 1.5 + 0.10), warm)
+            c += run + gap
 
+
+def _sparks(chars, rgb, anchors, k, rng) -> list[dict[str, Any]]:
+    """Spindrift blown off the bow plus the lantern lights: the animated cells."""
+    rows, cols = len(chars), len(chars[0])
+    sparks: list[dict[str, Any]] = []
+    for lx, lr, _p in anchors["lights"]:
+        c, r = int(lx * k), int(lr * k)
+        if 0 <= r < rows and 0 <= c < cols and chars[r][c] != " ":
+            sparks.append({"c": c, "r": r, "ch": chars[r][c], "k": "gold", "d": round(rng.random() * 4.0, 2)})
+    bx, br = anchors["bow"][0] * k, anchors["bow"][1] * k
+    placed = attempts = 0
+    while placed < int(30 * max(0.5, k)) and attempts < 4000:
+        attempts += 1
+        t = rng.random() ** 1.5
+        c = int(bx - 14 * k + t * 36 * k + rng.gauss(0, 3.0 * k))
+        r = int(br - 26 * k + rng.random() * 40 * k - t * 10 * k)
+        if not (0 <= r < rows - 24 * k and 0 <= c < cols):
+            continue
+        neigh = [chars[rr][cc] for rr in range(max(0, r - 1), min(rows, r + 2)) for cc in range(max(0, c - 3), min(cols, c + 4))]
+        if any(ch != " " for ch in neigh):
+            continue
+        ch = rng.choice([".", ".", ".", ".", "'", ":", "*"])
+        lum = 0.25 + 0.75 * rng.random() ** 1.6
+        chars[r][c] = ch
+        rgb[r, c] = ramp_color(MAT_STAR, lum * 0.6)
+        if lum > 0.42:
+            sparks.append({"c": c, "r": r, "ch": ch, "k": "bone", "d": round(rng.random() * 6.0, 2)})
+        placed += 1
+    return sparks
+
+
+def _dilate_colors(rgb: np.ndarray, filled: np.ndarray, passes: int = 6) -> np.ndarray:
+    """Bleed colours into empty cells so scaling the map never darkens glyph edges."""
+    out = rgb.astype(np.float32)
+    have = filled.copy()
+    for _ in range(passes):
+        acc = np.zeros_like(out)
+        cnt = np.zeros(have.shape, np.float32)
+        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            sh = np.roll(have, (dy, dx), axis=(0, 1))
+            so = np.roll(out, (dy, dx), axis=(0, 1))
+            if dy == 1:
+                sh[0, :] = False
+            if dy == -1:
+                sh[-1, :] = False
+            if dx == 1:
+                sh[:, 0] = False
+            if dx == -1:
+                sh[:, -1] = False
+            acc += so * sh[..., None]
+            cnt += sh
+        grow = (~have) & (cnt > 0)
+        out[grow] = acc[grow] / cnt[grow][:, None]
+        have |= grow
+    out[~have] = (60, 66, 58)
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
+def render_ship_plate(cols: int = 228, rows: int = 100) -> dict[str, Any]:
+    cv = Canvas(cols, rows)
+    anchors = draw_ship(cv)
+    cells = compose(cv, anchors)
+    chars, rgb = cells["chars"], cells["rgb"]
+    filled = np.array([[ch != " " for ch in row] for row in chars])
+    cmap = _dilate_colors(rgb, filled)
+    buf = io.BytesIO()
+    Image.fromarray(cmap, "RGB").quantize(colors=160, method=Image.MEDIANCUT, dither=Image.NONE).save(buf, format="PNG", optimize=True)
+    text = "\n".join("".join(row).rstrip() for row in chars)
+    return {
+        "cols": cols,
+        "rows": rows,
+        "text": text,
+        "map": base64.b64encode(buf.getvalue()).decode("ascii"),
+        "glyphs": int(filled.sum()),
+        "sparks": cells["sparks"],
+    }
+
+
+# ---------------------------------------------------------------------------
+# Hardware topology specimens for the recipe plates
+# ---------------------------------------------------------------------------
 
 def generate_topology_plate(kind: str, seed: int = 7) -> str:
     """Generate compact archival ASCII specimen plates (54x15) for individual recipe pages."""
@@ -455,7 +879,8 @@ def generate_topology_plate(kind: str, seed: int = 7) -> str:
 
 def main() -> None:
     plates: dict[str, Any] = {
-        "hero_ship": generate_ship_plate(),
+        "hero": render_ship_plate(228, 100),
+        "hero_sm": render_ship_plate(132, 58),
         "topologies": {
             k: generate_topology_plate(k)
             for k in ("4x-ring", "8x-hypercube", "1x-5090-uva", "hybrid-5090", "8x-b300")
@@ -463,7 +888,10 @@ def main() -> None:
     }
     out_path = os.path.join(OUT_DIR, "assets", "plates.json")
     with open(out_path, "w", encoding="utf-8") as fh:
-        json.dump(plates, fh, indent=2)
+        json.dump(plates, fh, indent=1)
+    for key in ("hero", "hero_sm"):
+        p = plates[key]
+        print(f"{key}: {p['cols']}x{p['rows']} · {p['glyphs']} glyphs · text {len(p['text'])} B · map {len(p['map'])} B · {len(p['sparks'])} sparks")
     print(f"Generated {out_path} ({os.path.getsize(out_path)} bytes)")
 
 

@@ -5,124 +5,126 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Plate V: Kimi-K3.1-Pro (Hybrid r18 + DSpark) — The Pirate Lab</title>
 <meta name="description" content="Kimi-K3.1-Pro (Hybrid r18 + DSpark) on 8× RTX PRO 6000 (96 GB, PCIe): 60.6 code / 61.4 math / 69.3 verbatim tok/s (DSpark GQA k&lt;=7). Copy-paste agent deployment prompt backed by vLLM-Moet.">
+<meta name="theme-color" content="#070907">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://thepiratelab.com/recipes/kimi-k31-hybrid-8xpro6000">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta property="og:site_name" content="The Pirate Lab">
 <meta property="og:title" content="Plate V: Kimi-K3.1-Pro (Hybrid r18 + DSpark) — The Pirate Lab">
 <meta property="og:description" content="Kimi-K3.1-Pro (Hybrid r18 + DSpark) on 8× RTX PRO 6000 (96 GB, PCIe): 60.6 code / 61.4 math / 69.3 verbatim tok/s (DSpark GQA k&lt;=7). Copy-paste agent deployment prompt backed by vLLM-Moet.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://thepiratelab.com/recipes/kimi-k31-hybrid-8xpro6000">
 <meta property="og:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Plate V: Kimi-K3.1-Pro (Hybrid r18 + DSpark) — The Pirate Lab">
 <meta name="twitter:description" content="Kimi-K3.1-Pro (Hybrid r18 + DSpark) on 8× RTX PRO 6000 (96 GB, PCIe): 60.6 code / 61.4 math / 69.3 verbatim tok/s (DSpark GQA k&lt;=7). Copy-paste agent deployment prompt backed by vLLM-Moet.">
 <meta name="twitter:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add("js");setTimeout(function(){document.documentElement.classList.add("plates-ready")},2600);</script>
+<link rel="stylesheet" href="../assets/style.css?v=c0459eceef">
 </head>
-<body>
+<body class="page-recipe">
+<a class="skip-link" href="#main">Skip to content</a>
 
 <header class="topbar">
   <div class="topbar-inner">
-    <a class="brand" href="../index.html">
+    <a class="brand" href="../index.html" aria-label="The Pirate Lab, home">
+      <svg class="brand-glyph" viewBox="0 0 32 32" width="20" height="20" aria-hidden="true" focusable="false"><path d="M16.9 5.2c5.2 2.6 6.9 8.2 5.6 14.1h-5.6z" fill="#ece6d8"/><path d="M14.9 8.2c-3.9 2.4-5.4 6.5-5 11.1h5z" fill="#9ba88e"/><path d="M15.9 4v16" stroke="#cdb583" stroke-width="1.1" stroke-linecap="round"/><path d="M5.2 21.4h21.6l-2.9 5.1H8.2z" fill="#cdb583"/></svg>
       <span class="brand-mark">The Pirate Lab</span>
-      <span class="brand-sub">Field Archive</span>
     </a>
     <nav class="nav-links" aria-label="Primary">
-      <a href="../index.html#plates" class="active">Plates</a>
+      <a href="../index.html#plates" aria-current="true">Plates</a>
       <a href="../index.html#architecture">Black Magic</a>
       <a href="https://github.com/kacper-daftcode" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://huggingface.co/thepiratelab" target="_blank" rel="noopener">HuggingFace</a>
+      <a href="https://huggingface.co/thepiratelab" target="_blank" rel="noopener">Hugging Face</a>
     </nav>
   </div>
 </header>
 
-<main class="wrap">
+<main class="wrap" id="main">
 
-  <div class="crumb">
-    <a href="../index.html">The Pirate Lab</a> &nbsp;/&nbsp; <a href="../index.html#plates">Plates</a> &nbsp;/&nbsp; Plate V
-  </div>
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../index.html">The Pirate Lab</a><span aria-hidden="true">/</span><a href="../index.html#plates">Plates</a><span aria-hidden="true">/</span><span aria-current="page">Plate V</span>
+  </nav>
 
-  <!-- Framed Recipe Monograph Hero Box -->
-  <section class="monograph-plate recipe-plate">
-    <div class="plate-head">
+  <section class="monograph-plate recipe-plate" aria-labelledby="plate-title">
+    <header class="plate-head">
       <div class="plate-title-group">
-        <div class="plate-kicker">RECIPE MONOGRAPH &middot; PLATE V</div>
-        <h1 class="plate-title">Kimi-K3.1-Pro (Hybrid r18 + DSpark)</h1>
-        <p class="plate-binomial">Kimi-K3.1-Pro · 1T+ Hybrid r18 on PCIe SM120</p>
+        <p class="plate-kicker">Recipe Monograph <span aria-hidden="true">&middot;</span> Plate V</p>
+        <h1 class="plate-title" id="plate-title">Kimi-K3.1-Pro</h1>
+        <p class="plate-binomial">1T+ Hybrid r18 on PCIe SM120</p>
       </div>
-      <div class="plate-coords">
-        SM_120 · TP8 · HYPERCUBE<br>1.45M GPU KV · GQA DSPARK
-      </div>
-    </div>
+      <p class="plate-coords">8× RTX PRO 6000 (96 GB, PCIe)<br>SM_120 · TP8 · HYPERCUBE<br>1.45M GPU KV · GQA DSPARK</p>
+    </header>
 
-    <div class="herobox-metrics">
-      
+    <dl class="herobox-metrics">
       <div class="hb-metric">
-        <span class="hb-label">Decode · C=1</span>
-        <span class="hb-value">60.6 tok/s</span>
-        <span class="hb-sub">61.4 math · 69.3 verbatim</span>
+        <dt class="hb-label">Decode · C=1</dt>
+        <dd class="hb-value">60.6 tok/s</dd>
+        <dd class="hb-sub">61.4 math · 69.3 verbatim</dd>
       </div>
-
       <div class="hb-metric">
-        <span class="hb-label">Batch · C=8</span>
-        <span class="hb-value">89.8 tok/s</span>
-        <span class="hb-sub">67.6 @ C=2 · FULL CG C=1..8</span>
+        <dt class="hb-label">Batch · C=8</dt>
+        <dd class="hb-value">89.8 tok/s</dd>
+        <dd class="hb-sub">67.6 @ C=2 · FULL CG C=1..8</dd>
       </div>
-
       <div class="hb-metric">
-        <span class="hb-label">DCP Collectives</span>
-        <span class="hb-value">11.68×</span>
-        <span class="hb-sub">3-level Hypercube (−15.4 ms)</span>
+        <dt class="hb-label">DCP Collectives</dt>
+        <dd class="hb-value">11.68×</dd>
+        <dd class="hb-sub">3-level Hypercube (−15.4 ms)</dd>
       </div>
-
       <div class="hb-metric">
-        <span class="hb-label">GPU KV Pool</span>
-        <span class="hb-value">1.45M tok</span>
-        <span class="hb-sub">2.76× @ 524K + Dual-NUMA NVMe</span>
+        <dt class="hb-label">GPU KV Pool</dt>
+        <dd class="hb-value">1.45M tok</dd>
+        <dd class="hb-sub">2.76× @ 524K + Dual-NUMA NVMe</dd>
       </div>
-    </div>
+    </dl>
 
-    <!-- One-Click Agent Deployment Prompt -->
     <div class="prompt-folio">
       <div class="prompt-head">
-        <span class="prompt-title">Agent Deployment Prompt &middot; Paste into Cursor / Claude Code / Codex</span>
-        <button type="button" class="btn btn-brass btn-sm" data-copy-prompt="1" data-copy-target="agent-prompt-text">Copy Prompt</button>
+        <p class="prompt-title">Agent deployment prompt <span>Paste into Cursor, Claude Code or Codex</span></p>
+        <button type="button" class="copy-btn copy-btn--solid" data-copy-prompt="1" data-copy-target="agent-prompt-text"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span></button>
       </div>
-      <pre class="prompt-body" id="agent-prompt-text">Deploy Kimi-K3.1-Pro (Hybrid r18 + DSpark) on my 8× RTX PRO 6000 (96 GB, PCIe) following the vLLM-Moet recipe `recipes/kimi-k31-hybrid-8xpro6000.md` from https://github.com/kacper-daftcode/vLLM-Moet.
+      <pre class="prompt-body" id="agent-prompt-text" tabindex="0">Deploy Kimi-K3.1-Pro (Hybrid r18 + DSpark) on my 8× RTX PRO 6000 (96 GB, PCIe) following the vLLM-Moet recipe `recipes/kimi-k31-hybrid-8xpro6000.md` from https://github.com/kacper-daftcode/vLLM-Moet.
 1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py kimi-k31-hybrid-8xpro6000` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
 2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:k31-hybrid-r18` (fallback: build `docker/sm120/k31_hybrid/Dockerfile.r18`).
 3. Download `moonshotai/Kimi-K3.1-Pro, Inferact/Kimi-K3.1-Pro-DSpark, thepiratelab/Kimi-K3.1-Pro-EXL3-SM120-Packs` from HuggingFace.
 4. Launch `docker/sm120/run-k31-hybrid-r13.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py kimi-k31-hybrid-8xpro6000 --url &lt;server-url&gt;`.</pre>
       <div class="prompt-foot">
-        <span>PRE-FLIGHT: <code>python3 tools/moet_preflight.py kimi-k31-hybrid-8xpro6000</code></span>
-        <span>VERIFY: <code>python3 tools/moet_verify.py kimi-k31-hybrid-8xpro6000 --url &lt;url&gt;</code></span>
+        <span><b>Pre-flight</b> <code>python3 tools/moet_preflight.py kimi-k31-hybrid-8xpro6000</code></span>
+        <span><b>Verify</b> <code>python3 tools/moet_verify.py kimi-k31-hybrid-8xpro6000 --url &lt;url&gt;</code></span>
       </div>
     </div>
 
-    <div class="plate-actions">
-      <a class="btn" href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/recipes/kimi-k31-hybrid-8xpro6000.md" target="_blank" rel="noopener">Agent Runbook (.md)</a>
-      <a class="btn" href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/docs/k31-hybrid-sm120.md" target="_blank" rel="noopener">Technical Reference</a>
-      <a class="btn" href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/docs/k31-hybrid-sm120.md" target="_blank" rel="noopener">Silicon Benchmark Record</a>
-    </div>
+    <p class="quality-gate"><span>Quality gate</span>OOC 6/6 exact (615/615 dijkstra, 397/397 agent_json), 0 bit-diff</p>
 
-    <div class="plate-colophon">
+    <nav class="plate-links" aria-label="Source documents">
+      <a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/recipes/kimi-k31-hybrid-8xpro6000.md" target="_blank" rel="noopener">Agent runbook <svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M3 9l6-6M4.2 3H9v4.8" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/docs/k31-hybrid-sm120.md" target="_blank" rel="noopener">Technical reference <svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M3 9l6-6M4.2 3H9v4.8" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/docs/k31-hybrid-sm120.md" target="_blank" rel="noopener">Benchmark record <svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M3 9l6-6M4.2 3H9v4.8" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </nav>
+
+    <footer class="plate-colophon">
       <span>SM_120</span>
-      <span>QUALITY GATE: OOC 6/6 exact (615/615 dijkstra, 397/397 agent_json), 0 bit-diff</span>
-      <span>PLATE V</span>
-    </div>
+      <span>The Pirate Lab Archive</span>
+      <span>Plate V</span>
+    </footer>
   </section>
 
-  <!-- Monograph Technical Notes + Spec Ledger -->
   <section class="detail-grid">
-    <div class="ledger-box">
-      <h2>What Makes This Plate Fast</h2>
+    <article class="ledger-box">
+      <h2>What makes this plate fast</h2>
       <ul class="notes-list">
         <li>Runs 1T+ <code>moonshotai/Kimi-K3.1-Pro</code> (896 experts, 93 layers) on 8× PCIe PRO 6000 via Plan M3d EXL3 + EWMA MXFP4 hybrid MoE + dual-socket AVX-512 &amp; PCIe UVA decode split.</li>
 <li><strong>3-level Hypercube PCIe IPC DCP LSE Reduce-Scatter</strong> (<code>PIX→PHB→SYS</code>) replaces flat 8×8 BAR1 incast (<strong>11.68×</strong> at T=8, cutting xGMI traffic 4×) alongside 3-stage 4+4 PCIe IPC AllGather.</li>
 <li>1-launch fused SM120 EXL3 K=6 decode (<code>1,962→654</code> launches/step), <code>6→3</code> EXL3 MoE fusion, and <strong>400 B Trellis-4 MLA KV</strong> with offline <code>0 µs</code> pre-rotated <code>W_UK_T</code>/<code>W_UV</code>.</li>
 <li><code>r18</code> wires the 5-layer GQA SW2048 <code>Inferact/Kimi-K3.1-Pro-DSpark</code> drafter (<code>k≤7</code>, +25.7% C=1, +2.73× GPU KV); OOC 6/6 exact (<code>615/615</code> &amp; <code>397/397</code>).</li>
       </ul>
-      <div style="margin-top:20px;">
-        <div class="micro" style="margin-bottom:8px;">Hardware Topology Specimen</div>
+      <figure class="specimen">
         <pre class="topo-art" aria-hidden="true">
   <span class="w-hi">+</span><span class="w-mid">---------</span><span class="w-hi">+</span>  <span class="w-hi">+</span><span class="w-mid">---------</span><span class="w-hi">+</span>  <span class="w-hi">+</span><span class="w-mid">---------</span><span class="w-hi">+</span>  <span class="w-hi">+</span><span class="w-mid">---------</span><span class="w-hi">+</span>
   <span class="w-mid">|</span><span class="s-sh">:...=.:.:</span><span class="w-mid">|</span>  <span class="w-mid">|</span><span class="s-sh">=.=.:...:</span><span class="w-mid">|</span>  <span class="w-mid">|</span><span class="s-sh">#.=.:...:</span><span class="w-mid">|</span>  <span class="w-mid">|</span><span class="s-sh">#...:.#.#</span><span class="w-mid">|</span>
@@ -138,43 +140,45 @@
   <span class="w-mid">|</span><span class="s-sh">......:.#</span><span class="w-mid">|</span>  <span class="w-mid">|</span><span class="s-sh">#.=...:..</span><span class="w-mid">|</span>  <span class="w-mid">|</span><span class="s-sh">#.=.#.=.:</span><span class="w-mid">|</span>  <span class="w-mid">|</span><span class="s-sh">=.:.:.=.:</span><span class="w-mid">|</span>
   <span class="w-hi">+</span><span class="w-mid">---------</span><span class="w-hi">+</span>  <span class="w-hi">+</span><span class="w-mid">---------</span><span class="w-hi">+</span>  <span class="w-hi">+</span><span class="w-mid">---------</span><span class="w-hi">+</span>  <span class="w-hi">+</span><span class="w-mid">---------</span><span class="w-hi">+</span>
 </pre>
-      </div>
-    </div>
+        <figcaption>Fig. V &mdash; hardware topology specimen</figcaption>
+      </figure>
+    </article>
 
-    <div class="ledger-box">
-      <h2>Artifact &amp; Host Manifest</h2>
+    <aside class="ledger-box" aria-label="Artifact and host manifest">
+      <h2>Artifact &amp; host manifest</h2>
       <table class="spec-table">
-        <tr><th>Hardware</th><td>8× RTX PRO 6000 (96 GB, PCIe)</td></tr>
-        <tr><th>GHCR Image</th><td><code>ghcr.io/kacper-daftcode/vllm-moet:k31-hybrid-r18</code></td></tr>
-        <tr><th>Dockerfile</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/docker/sm120/k31_hybrid/Dockerfile.r18" target="_blank" rel="noopener">docker/sm120/k31_hybrid/Dockerfile.r18</a></td></tr>
-        <tr><th>Launcher</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/docker/sm120/run-k31-hybrid-r13.sh" target="_blank" rel="noopener">docker/sm120/run-k31-hybrid-r13.sh</a></td></tr>
-        <tr><th>HuggingFace</th><td><a href="https://huggingface.co/moonshotai/Kimi-K3.1-Pro" target="_blank" rel="noopener">moonshotai/Kimi-K3.1-Pro</a> <span style="color:var(--stone)">(600 GB)</span><br><a href="https://huggingface.co/Inferact/Kimi-K3.1-Pro-DSpark" target="_blank" rel="noopener">Inferact/Kimi-K3.1-Pro-DSpark</a> <span style="color:var(--stone)">(12 GB)</span><br><a href="https://huggingface.co/thepiratelab/Kimi-K3.1-Pro-EXL3-SM120-Packs" target="_blank" rel="noopener">thepiratelab/Kimi-K3.1-Pro-EXL3-SM120-Packs</a> <span style="color:var(--stone)">(480 GB)</span></td></tr>
-        <tr><th>Host RAM</th><td>512 GiB min &middot; 1024 GiB recommended</td></tr>
-        <tr><th>Free Disk</th><td>&ge; 1500 GB</td></tr>
-        <tr><th>PCIe P2P</th><td>Required</td></tr>
-        <tr><th>Driver</th><td>610.43.02 tested</td></tr>
+        <tr><th scope="row">Hardware</th><td>8× RTX PRO 6000 (96 GB, PCIe)</td></tr>
+        <tr><th scope="row">GHCR image</th><td><code>ghcr.io/kacper-daftcode/vllm-moet:k31-hybrid-r18</code></td></tr>
+        <tr><th scope="row">Dockerfile</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/docker/sm120/k31_hybrid/Dockerfile.r18" target="_blank" rel="noopener">docker/sm120/k31_hybrid/Dockerfile.r18</a></td></tr>
+        <tr><th scope="row">Launcher</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/docker/sm120/run-k31-hybrid-r13.sh" target="_blank" rel="noopener">docker/sm120/run-k31-hybrid-r13.sh</a></td></tr>
+        <tr><th scope="row">Hugging Face</th><td><a href="https://huggingface.co/moonshotai/Kimi-K3.1-Pro" target="_blank" rel="noopener">moonshotai/Kimi-K3.1-Pro</a> <span class="dim">(600 GB)</span><br><a href="https://huggingface.co/Inferact/Kimi-K3.1-Pro-DSpark" target="_blank" rel="noopener">Inferact/Kimi-K3.1-Pro-DSpark</a> <span class="dim">(12 GB)</span><br><a href="https://huggingface.co/thepiratelab/Kimi-K3.1-Pro-EXL3-SM120-Packs" target="_blank" rel="noopener">thepiratelab/Kimi-K3.1-Pro-EXL3-SM120-Packs</a> <span class="dim">(480 GB)</span></td></tr>
+        <tr><th scope="row">Host RAM</th><td>512 GiB min &middot; 1024 GiB recommended</td></tr>
+        <tr><th scope="row">Free disk</th><td>&ge; 1500 GB</td></tr>
+        <tr><th scope="row">PCIe P2P</th><td>Required</td></tr>
+        <tr><th scope="row">Driver</th><td>610.43.02 tested</td></tr>
       </table>
-    </div>
+    </aside>
   </section>
 
   <nav class="plate-nav" aria-label="Plate pagination">
-    <div><a href="../recipes/glm53-exl3-8xpro6000.html">&larr; Plate IV: GLM-5.3 (753B, EXL3 3.08 bpw)</a></div>
-    <div><a href="../recipes/qwen4-35b-exl3-1x5090.html">Plate VI: Qwen4-35B-A3B (EXL3 5.75 + trellis-kv) &rarr;</a></div>
+    <a href="../recipes/glm53-exl3-8xpro6000.html"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M10.5 6h-9M5 2.5 1.5 6 5 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small>Plate IV</small>GLM-5.3 (753B, EXL3 3.08 bpw)</span></a>
+    <a href="../recipes/qwen4-35b-exl3-1x5090.html"><span><small>Plate VI</small>Qwen4-35B-A3B (EXL3 5.75 + trellis-kv)</span><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   </nav>
 
 </main>
 
 <footer class="site-footer">
-  <span>THE PIRATE LAB · EDITION 01</span>
-  <span>
-    <a href="https://github.com/kacper-daftcode" target="_blank" rel="noopener">GITHUB</a>
-    &nbsp;·&nbsp;
-    <a href="https://huggingface.co/thepiratelab" target="_blank" rel="noopener">HUGGINGFACE</a>
-    &nbsp;·&nbsp;
-    <a href="../catalog.json">CATALOG.JSON</a>
-  </span>
+  <div class="footer-inner">
+    <p class="footer-brand">The Pirate Lab <span>Edition 01</span></p>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="https://github.com/kacper-daftcode" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://huggingface.co/thepiratelab" target="_blank" rel="noopener">Hugging Face</a>
+      <a href="../catalog.json">catalog.json</a>
+    </nav>
+    <p class="footer-colophon">Set in Cormorant Garamond, Newsreader &amp; IBM Plex Mono. Plates drawn in ASCII.</p>
+  </div>
 </footer>
 
-<script src="../assets/app.js"></script>
+<script src="../assets/app.js?v=ce09c12698" defer></script>
 </body>
 </html>

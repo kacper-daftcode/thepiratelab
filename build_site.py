@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Static site generator for https://thepiratelab.com.
 
-Reads vLLM-Moet's machine-readable `recipes/catalog.json` + generated multi-tone
-ASCII plates (`assets/plates.json`) and emits:
-  - index.html               (SILVA-style obsidian archival monograph + 10-plate index)
-  - recipes/<id>.html        (dedicated Monograph Plate with Hero Box & 1-click Agent Prompt)
+Reads the machine-readable recipe catalog (`recipes/catalog.json`) plus the
+generated ASCII plates (`assets/plates.json`) and emits:
+  - index.html               (hero monograph plate + index of recipe plates)
+  - recipes/<id>.html        (recipe monograph plate with the one-click agent prompt)
   - recipes/<id>/index.html  (clean URL alias so /recipes/<id> works on GitHub Pages)
   - catalog.json             (local mirror of recipes/catalog.json)
 
@@ -15,9 +15,11 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import os
+import re
 import shutil
 from typing import Any
 
@@ -30,8 +32,7 @@ ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII
 FONTS_HEAD = (
     '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
     '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
-    '<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600'
-    '&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500'
+    '<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500'
     '&family=IBM+Plex+Mono:wght@400;500'
     '&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">'
 )
@@ -271,11 +272,94 @@ RECIPE_META: dict[str, dict[str, Any]] = {
 }
 
 
-def esc(s: str) -> str:
+ICONS = {
+    "down": "M6 1.5v9M2.5 7 6 10.5 9.5 7",
+    "right": "M1.5 6h9M7 2.5 10.5 6 7 9.5",
+    "left": "M10.5 6h-9M5 2.5 1.5 6 5 9.5",
+    "out": "M3 9l6-6M4.2 3H9v4.8",
+    "copy": "M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3",
+}
+
+
+def icon(name: str) -> str:
+    return (
+        f'<svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false">'
+        f'<path d="{ICONS[name]}" fill="none" stroke="currentColor" stroke-width="1.15" '
+        f'stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    )
+
+
+BRAND_GLYPH = (
+    '<svg class="brand-glyph" viewBox="0 0 32 32" width="20" height="20" aria-hidden="true" focusable="false">'
+    '<path d="M16.9 5.2c5.2 2.6 6.9 8.2 5.6 14.1h-5.6z" fill="#ece6d8"/>'
+    '<path d="M14.9 8.2c-3.9 2.4-5.4 6.5-5 11.1h5z" fill="#9ba88e"/>'
+    '<path d="M15.9 4v16" stroke="#cdb583" stroke-width="1.1" stroke-linecap="round"/>'
+    '<path d="M5.2 21.4h21.6l-2.9 5.1H8.2z" fill="#cdb583"/></svg>'
+)
+
+
+def esc(s: Any) -> str:
     return html.escape(str(s), quote=True)
 
 
-def render_shell(title: str, desc: str, body: str, *, depth: int = 0, active_nav: str = "plates") -> str:
+def asset(prefix: str, name: str) -> str:
+    """Asset URL with a content hash, so a deploy never pairs new HTML with stale cached CSS/JS."""
+    with open(os.path.join(SITE_DIR, "assets", name), "rb") as fh:
+        digest = hashlib.sha1(fh.read()).hexdigest()[:10]
+    return f"{prefix}assets/{name}?v={digest}"
+
+
+def split_name(name: str) -> tuple[str, str]:
+    """'GLM-5.3 (753B, EXL3 3.08 bpw)' -> ('GLM-5.3', '753B, EXL3 3.08 bpw')."""
+    m = re.match(r"^(.*?)\s*\((.*)\)\s*$", name)
+    return (m.group(1), m.group(2)) if m else (name, "")
+
+
+def descriptor(rec: dict[str, Any], meta: dict[str, Any]) -> str:
+    """The plate's 'binomial' without the repeated model name."""
+    title, detail = split_name(rec["name"])
+    text = meta["binomial"]
+    prefix = f"{title} · "
+    if text.startswith(prefix):
+        text = text[len(prefix):]
+    return text or detail
+
+
+def hardware_html(hw: str) -> str:
+    """'4× RTX PRO 6000 (96 GB)' -> two tidy non-wrapping lines."""
+    if " / " in hw:
+        lines = hw.split(" / ")
+    else:
+        m = re.match(r"^(.*?)\s*\((.*)\)\s*$", hw)
+        lines = [m.group(1), m.group(2)] if m else [hw]
+    out = f"<span>{esc(lines[0])}</span>"
+    out += "".join(f'<span class="dim">{esc(extra)}</span>' for extra in lines[1:])
+    return out
+
+
+def art_frame(plate: dict[str, Any], size: str) -> str:
+    sparks = "".join(
+        f'<i class="spark spark--{esc(s["k"])}" style="--c:{s["c"]};--r:{s["r"]};--d:{s["d"]}s">{esc(s["ch"])}</i>'
+        for s in plate["sparks"]
+    )
+    # NB: the HTML parser drops one newline right after <pre>; emit one so row 0 stays row 0.
+    return (
+        f'<div class="ascii-frame ascii-frame--{size}" style="--cols:{plate["cols"]};--rows:{plate["rows"]}">'
+        f'<pre class="ascii-art" style="background-image:url(data:image/png;base64,{plate["map"]})">\n'
+        f'{html.escape(plate["text"], quote=False)}</pre>'
+        f'<div class="ascii-sparks">{sparks}</div></div>'
+    )
+
+
+def render_shell(
+    title: str,
+    desc: str,
+    body: str,
+    *,
+    depth: int = 0,
+    canonical: str = "https://thepiratelab.com/",
+    page: str = "home",
+) -> str:
     prefix = "../" * depth
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -284,50 +368,61 @@ def render_shell(title: str, desc: str, body: str, *, depth: int = 0, active_nav
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
+<meta name="theme-color" content="#070907">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="{esc(canonical)}">
+<link rel="icon" href="{prefix}favicon.svg" type="image/svg+xml">
+<meta property="og:site_name" content="The Pirate Lab">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:type" content="website">
+<meta property="og:url" content="{esc(canonical)}">
 <meta property="og:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{esc(title)}">
 <meta name="twitter:description" content="{esc(desc)}">
 <meta name="twitter:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
 {FONTS_HEAD}
-<link rel="stylesheet" href="{prefix}assets/style.css">
+<script>document.documentElement.classList.add("js");setTimeout(function(){{document.documentElement.classList.add("plates-ready")}},2600);</script>
+<link rel="stylesheet" href="{asset(prefix, 'style.css')}">
 </head>
-<body>
+<body class="page-{esc(page)}">
+<a class="skip-link" href="#main">Skip to content</a>
 
 <header class="topbar">
   <div class="topbar-inner">
-    <a class="brand" href="{prefix}index.html">
+    <a class="brand" href="{prefix}index.html" aria-label="The Pirate Lab, home">
+      {BRAND_GLYPH}
       <span class="brand-mark">The Pirate Lab</span>
-      <span class="brand-sub">Field Archive</span>
     </a>
     <nav class="nav-links" aria-label="Primary">
-      <a href="{prefix}index.html#plates" class="{'active' if active_nav == 'plates' else ''}">Plates</a>
+      <a href="{prefix}index.html#plates"{' aria-current="true"' if page == 'recipe' else ''}>Plates</a>
       <a href="{prefix}index.html#architecture">Black Magic</a>
       <a href="https://github.com/kacper-daftcode" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://huggingface.co/thepiratelab" target="_blank" rel="noopener">HuggingFace</a>
+      <a href="https://huggingface.co/thepiratelab" target="_blank" rel="noopener">Hugging Face</a>
     </nav>
   </div>
 </header>
 
-<main class="wrap">
+<main class="wrap" id="main">
 {body}
 </main>
 
 <footer class="site-footer">
-  <span>THE PIRATE LAB · EDITION 01</span>
-  <span>
-    <a href="https://github.com/kacper-daftcode" target="_blank" rel="noopener">GITHUB</a>
-    &nbsp;·&nbsp;
-    <a href="https://huggingface.co/thepiratelab" target="_blank" rel="noopener">HUGGINGFACE</a>
-    &nbsp;·&nbsp;
-    <a href="{prefix}catalog.json">CATALOG.JSON</a>
-  </span>
+  <div class="footer-inner">
+    <p class="footer-brand">The Pirate Lab <span>Edition 01</span></p>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="https://github.com/kacper-daftcode" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://huggingface.co/thepiratelab" target="_blank" rel="noopener">Hugging Face</a>
+      <a href="{prefix}catalog.json">catalog.json</a>
+    </nav>
+    <p class="footer-colophon">Set in Cormorant Garamond, Newsreader &amp; IBM Plex Mono. Plates drawn in ASCII.</p>
+  </div>
 </footer>
 
-<script src="{prefix}assets/app.js"></script>
+<script src="{asset(prefix, 'app.js')}" defer></script>
 </body>
 </html>
 """
@@ -349,139 +444,161 @@ def build_agent_prompt(rec: dict[str, Any]) -> str:
     )
 
 
+HW_FILTERS = [
+    ("4x-pro6000", "4× PRO 6000"),
+    ("8x-pro6000", "8× PRO 6000"),
+    ("rtx-5090", "RTX 5090"),
+    ("8x-b300", "8× B300"),
+]
+
+PRINCIPLES = [
+    (
+        "Bare-Metal Kernels",
+        "Hand-tuned compute &amp; memory paths",
+        "Hardware-native kernels, custom memory layouts and low-overhead collectives that bypass generic "
+        "compiler compromises &mdash; verified bit-exact against reference math.",
+    ),
+    (
+        "Sub-Byte Weights &amp; KV Cache",
+        "Trellis quantization &amp; long context",
+        "4-bit trellis-coded KV caches (<code>trellis-kv</code>), sensitivity-mixed EXL3 weight packs and "
+        "zero-stall multi-tier memory offload that push 512K&ndash;1M contexts onto local hardware.",
+    ),
+    (
+        "Hybrid Execution &amp; Quality Gates",
+        "Frontier models on real machines",
+        "Accelerator + host-memory scheduling, power-of-two slab allocators and strict empirical gates &mdash; "
+        "KL divergence, needle-in-a-haystack, math &amp; code evals &mdash; before any plate ships.",
+    ),
+    (
+        "Agent-First Delivery",
+        "One prompt: preflight, deploy, verify",
+        "Every plate ships with a self-contained agent prompt, unified <code>thepiratelab/*</code> Hugging Face "
+        "packs, automated hardware pre-flight checks and a post-deploy verification gate.",
+    ),
+]
+
+
 def build_index(catalog: dict[str, Any], plates: dict[str, Any]) -> str:
     recipes = catalog["recipes"]
+    n = len(recipes)
+    counts: dict[str, int] = {key: 0 for key, _ in HW_FILTERS}
 
-    cards_html: list[str] = []
-    counts = {"all": len(recipes), "4x-pro6000": 0, "8x-pro6000": 0, "rtx-5090": 0, "8x-b300": 0}
-
+    rows_html: list[str] = []
     for idx, rec in enumerate(recipes):
         rid = rec["id"]
         meta = RECIPE_META[rid]
         hw_g = meta["hw_group"]
         counts[hw_g] = counts.get(hw_g, 0) + 1
         roman = ROMAN[idx]
+        title, _detail = split_name(rec["name"])
         prompt = build_agent_prompt(rec)
-
-        stats_html = "\n".join(
-            f'<div><span class="stat-k">{esc(k)}</span><span class="stat-v">{esc(v)}</span></div>'
-            for k, v in meta["stats_short"]
+        stats_html = "".join(
+            f'<div class="row-stat"><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>' for k, v in meta["stats_short"]
         )
-
-        cards_html.append(f"""
-      <article class="recipe-card" data-hw="{esc(hw_g)}">
-        <div>
-          <div class="card-meta">
-            <span class="plate-num">PLATE {roman}</span>
-            <span class="hw-pill">{esc(rec['hardware'])}</span>
-          </div>
-          <h3 class="card-title"><a href="recipes/{esc(rid)}.html">{esc(rec['name'])}</a></h3>
-          <p class="card-sub">{esc(meta['binomial'])}</p>
-          <div class="card-stats">
-            {stats_html}
-          </div>
-          <div class="card-quality">{esc(rec['headline']['quality_gate'])}</div>
+        rows_html.append(f"""
+      <li class="plate-row" data-hw="{esc(hw_g)}">
+        <span class="row-num" aria-hidden="true">{roman}</span>
+        <div class="row-name">
+          <h3 class="row-title"><a href="recipes/{esc(rid)}.html"><span class="visually-hidden">Plate {roman}: </span>{esc(title)}</a></h3>
+          <p class="row-sub">{esc(descriptor(rec, meta))}</p>
         </div>
-        <div class="card-foot">
-          <button type="button" class="btn btn-brass btn-sm" data-copy-prompt="{esc(prompt)}">Copy Agent Prompt</button>
-          <a class="open-link" href="recipes/{esc(rid)}.html">Open Plate &rarr;</a>
+        <p class="row-hw">{hardware_html(rec['hardware'])}</p>
+        <dl class="row-stats">{stats_html}</dl>
+        <div class="row-actions">
+          <button type="button" class="copy-btn" data-copy-prompt="{esc(prompt)}">{icon('copy')}<span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for {esc(rec['name'])} on {esc(rec['hardware'])}</span></button>
+          <span class="row-arrow" aria-hidden="true">{icon('right')}</span>
         </div>
-      </article>""")
+      </li>""")
 
+    filters_html = f'<button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">All <sup>{n}</sup></button>' + "".join(
+        f'<button type="button" class="filter-btn" data-filter="{key}" aria-pressed="false">{esc(label)} <sup>{counts[key]}</sup></button>'
+        for key, label in HW_FILTERS
+        if counts.get(key)
+    )
+
+    principles_html = "".join(
+        f"""
+      <li class="principle">
+        <span class="principle-num">{i:02d}</span>
+        <p class="principle-kicker">{kicker}</p>
+        <h3>{head}</h3>
+        <p>{text}</p>
+      </li>"""
+        for i, (kicker, head, text) in enumerate(PRINCIPLES, start=1)
+    )
+
+    hero, hero_sm = plates["hero"], plates["hero_sm"]
     body = f"""
-  <!-- SILVA-inspired Framed Monograph Plate -->
-  <section class="monograph-plate" aria-label="The Pirate Lab Monograph">
-    <div class="plate-head">
+  <section class="monograph-plate hero-plate" aria-labelledby="hero-title">
+    <header class="plate-head">
       <div class="plate-title-group">
-        <div class="plate-kicker">SILICON MONOGRAPH &middot; PLATE 00</div>
-        <h1 class="plate-title">THE PIRATE LAB</h1>
-        <p class="plate-binomial">Navis nigra &middot; Bare-metal inference.</p>
+        <p class="plate-kicker">Silicon Monograph <span aria-hidden="true">&middot;</span> Plate 00</p>
+        <h1 class="plate-title" id="hero-title">The Pirate Lab</h1>
+        <p class="plate-binomial">Navis nigra.</p>
       </div>
-      <div class="plate-coords">
-        52&deg;13&prime;N &middot; 21&deg;00&prime;E<br>
-        INFERENCE FIELD STUDY<br>
-        {len(recipes)} PLATES &middot; AGENT-READY
-      </div>
+      <p class="plate-coords">52&deg;13&prime;N &middot; 21&deg;00&prime;E<br>Inference Field Study<br>{n} Plates &middot; Agent-Ready</p>
+    </header>
+
+    <div class="ascii-stage" role="img" aria-label="ASCII lithograph of the Flying Dutchman: a three-masted ship under full sail on a night sea, lanterns lit.">
+      {art_frame(hero, "lg")}
+      {art_frame(hero_sm, "sm")}
     </div>
 
-    <div class="ascii-stage" aria-hidden="true">
-      <pre class="ascii-art">{plates['hero_ship']}</pre>
+    <div class="plate-caption">
+      <p class="plate-lead">Bare-metal inference recipes for frontier models on your own silicon. Pick a plate, copy one prompt&nbsp;&mdash; your coding agent preflights, deploys and verifies the stack.</p>
+      <nav class="plate-links" aria-label="Start here">
+        <a class="link-cta" href="#plates">Index of plates {icon('down')}</a>
+        <a href="https://huggingface.co/thepiratelab" target="_blank" rel="noopener">Hugging Face {icon('out')}</a>
+        <a href="catalog.json">catalog.json {icon('out')}</a>
+      </nav>
     </div>
 
-    <div class="plate-actions">
-      <a class="btn btn-brass" href="#plates">Browse {len(recipes)} Recipe Plates &darr;</a>
-      <a class="btn" href="https://huggingface.co/thepiratelab" target="_blank" rel="noopener">HuggingFace</a>
-      <a class="btn" href="catalog.json">catalog.json</a>
-    </div>
-
-    <div class="plate-colophon">
-      <span>FLYING DUTCHMAN</span>
-      <span>THE PIRATE LAB ARCHIVE</span>
-      <span>EDITION 01</span>
-    </div>
+    <footer class="plate-colophon">
+      <span>Flying Dutchman</span>
+      <span>The Pirate Lab Archive</span>
+      <span>Edition 01</span>
+    </footer>
   </section>
 
-  <!-- Recipe Plates Index -->
-  <section class="section" id="plates">
-    <div class="section-bar">
+  <section class="section" id="plates" aria-labelledby="plates-title">
+    <header class="section-head">
       <div>
-        <h2 class="section-title">Field Recipes &mdash; Plates I&ndash;{ROMAN[len(recipes) - 1]}</h2>
+        <p class="section-kicker">Index of Plates <span aria-hidden="true">&middot;</span> I&ndash;{ROMAN[n - 1]}</p>
+        <h2 class="section-title" id="plates-title">Field Recipes</h2>
       </div>
-      <span class="section-note">Select a plate, copy the agent prompt, point Cursor / Claude Code / Codex at your machine.</span>
-    </div>
+      <p class="section-note">Every plate is a measured, reproducible stack. Copy its prompt into Cursor, Claude Code or Codex and point the agent at your machine.</p>
+    </header>
 
     <div class="filter-row">
-      <div class="filters" role="tablist" aria-label="Filter recipes by hardware">
-        <button type="button" class="filter-btn active" data-filter="all">All Plates ({counts['all']})</button>
-        <button type="button" class="filter-btn" data-filter="4x-pro6000">4&times; PRO 6000 ({counts['4x-pro6000']})</button>
-        <button type="button" class="filter-btn" data-filter="8x-pro6000">8&times; PRO 6000 ({counts['8x-pro6000']})</button>
-        <button type="button" class="filter-btn" data-filter="rtx-5090">RTX 5090 ({counts['rtx-5090']})</button>
-        <button type="button" class="filter-btn" data-filter="8x-b300">8&times; B300 ({counts['8x-b300']})</button>
+      <div class="filters" role="group" aria-label="Filter plates by hardware">
+        {filters_html}
       </div>
-      <span class="micro" id="visible-count">{counts['all']} plates shown</span>
+      <p class="filter-count" id="visible-count" aria-live="polite">{n} plates</p>
     </div>
 
-    <div class="plate-grid">
-      {"".join(cards_html)}
-    </div>
+    <ol class="plate-ledger" aria-label="Recipe plates">{"".join(rows_html)}
+    </ol>
   </section>
 
-  <!-- Under the Hood / Ecosystem -->
-  <section class="section" id="architecture">
-    <div class="section-bar">
-      <h2 class="section-title">Under the Hood</h2>
-      <span class="section-note">Bare-metal engineering behind every plate in the archive.</span>
-    </div>
+  <section class="section" id="architecture" aria-labelledby="magic-title">
+    <header class="section-head">
+      <div>
+        <p class="section-kicker">Method</p>
+        <h2 class="section-title" id="magic-title">Black Magic</h2>
+      </div>
+      <p class="section-note">What happens below the waterline of every plate in the archive.</p>
+    </header>
 
-    <div class="pillars-grid">
-      <div class="pillar">
-        <div class="pillar-num">01 &middot; Bare-Metal Kernels</div>
-        <h3>Hand-Tuned Compute &amp; Memory Paths</h3>
-        <p>Hardware-native kernels, custom memory layouts, and low-overhead collectives bypassing generic compiler compromises &mdash; verified for bit-exactness against reference math.</p>
-      </div>
-      <div class="pillar">
-        <div class="pillar-num">02 &middot; Sub-Byte Weights &amp; KV Cache</div>
-        <h3>Trellis Quantization &amp; Long Context</h3>
-        <p>4-bit trellis-coded KV caches (<code>trellis-kv</code>), sensitivity-mixed EXL3 weight packs, and zero-stall multi-tier memory offload pushing 512K&ndash;1M context lengths onto local hardware.</p>
-      </div>
-      <div class="pillar">
-        <div class="pillar-num">03 &middot; Hybrid Execution &amp; Quality Gates</div>
-        <h3>Frontier Models on Real Machines</h3>
-        <p>Accelerator + host memory scheduling, power-of-2 slab allocators, and strict empirical quality gates (KL divergence, needle-in-a-haystack, math &amp; code evals) before any plate ships.</p>
-      </div>
-      <div class="pillar">
-        <div class="pillar-num">04 &middot; Agent-First Delivery</div>
-        <h3>One Prompt &rarr; Preflight, Deploy &amp; Verify</h3>
-        <p>Every plate ships with a self-contained agent prompt, unified <code>thepiratelab/*</code> HuggingFace packs, automated hardware pre-flight checks, and a post-deploy verification gate.</p>
-      </div>
-    </div>
+    <ol class="principles">{principles_html}
+    </ol>
 
-    <div class="eco-bar">
-      <a class="eco-chip" href="https://huggingface.co/thepiratelab" target="_blank" rel="noopener">HuggingFace <span>thepiratelab packs</span></a>
-      <a class="eco-chip" href="https://github.com/kacper-daftcode" target="_blank" rel="noopener">GitHub <span>open-source engines</span></a>
-      <a class="eco-chip" href="https://github.com/kacper-daftcode/trellis-kv" target="_blank" rel="noopener">trellis-kv <span>4-bit KV cache spec</span></a>
-      <a class="eco-chip" href="catalog.json">catalog.json <span>machine-readable feed</span></a>
-    </div>
+    <ul class="resources" aria-label="Resources">
+      <li><a href="https://huggingface.co/thepiratelab" target="_blank" rel="noopener"><span>Hugging Face</span><em>thepiratelab packs</em>{icon('out')}</a></li>
+      <li><a href="https://github.com/kacper-daftcode" target="_blank" rel="noopener"><span>GitHub</span><em>open-source engines</em>{icon('out')}</a></li>
+      <li><a href="https://github.com/kacper-daftcode/trellis-kv" target="_blank" rel="noopener"><span>trellis-kv</span><em>4-bit KV cache spec</em>{icon('out')}</a></li>
+      <li><a href="catalog.json"><span>catalog.json</span><em>machine-readable feed</em>{icon('out')}</a></li>
+    </ul>
   </section>
 """
     return render_shell(
@@ -489,7 +606,8 @@ def build_index(catalog: dict[str, Any], plates: dict[str, Any]) -> str:
         "Bare-metal inference recipes for frontier models — hand-tuned kernels, sub-byte quantization, and one-prompt deployment for AI coding agents.",
         body,
         depth=0,
-        active_nav="plates",
+        canonical="https://thepiratelab.com/",
+        page="home",
     )
 
 
@@ -507,13 +625,14 @@ def build_recipe_page(
     prompt = build_agent_prompt(rec)
     repo_base = "https://github.com/kacper-daftcode/vLLM-Moet/blob/main"
     prefix = "../" * depth
+    title, _detail = split_name(rec["name"])
 
-    hb_html = "\n".join(
+    hb_html = "".join(
         f"""
       <div class="hb-metric">
-        <span class="hb-label">{esc(lbl)}</span>
-        <span class="hb-value">{esc(val)}</span>
-        <span class="hb-sub">{esc(sub)}</span>
+        <dt class="hb-label">{esc(lbl)}</dt>
+        <dd class="hb-value">{esc(val)}</dd>
+        <dd class="hb-sub">{esc(sub)}</dd>
       </div>"""
         for lbl, val, sub in meta["hb_metrics"]
     )
@@ -521,7 +640,7 @@ def build_recipe_page(
     notes_html = "\n".join(f"<li>{n}</li>" for n in meta["notes"])
     hf_html = "<br>".join(
         f'<a href="https://huggingface.co/{esc(m["repo"])}" target="_blank" rel="noopener">{esc(m["repo"])}</a>'
-        f' <span style="color:var(--stone)">({esc(m["size_gb"])} GB)</span>'
+        f' <span class="dim">({esc(m["size_gb"])} GB)</span>'
         for m in rec["hf_models"]
     )
     req = rec["host_requirements"]
@@ -530,100 +649,97 @@ def build_recipe_page(
         p2p_txt += f" · {req['rtx_p2p_note']}"
 
     topo_art = plates["topologies"][meta["topology"]]
+    coords_html = "<br>".join(esc(line) for line in [rec["hardware"], *meta["coords"].split("\n")])
 
     prev_rec = recipes[idx - 1] if idx > 0 else None
     next_rec = recipes[idx + 1] if idx + 1 < len(recipes) else None
     nav_left = (
-        f'<a href="{prefix}recipes/{esc(prev_rec["id"])}.html">&larr; Plate {ROMAN[idx - 1]}: {esc(prev_rec["name"])}</a>'
+        f'<a href="{prefix}recipes/{esc(prev_rec["id"])}.html">{icon("left")}<span><small>Plate {ROMAN[idx - 1]}</small>{esc(prev_rec["name"])}</span></a>'
         if prev_rec
-        else f'<a href="{prefix}index.html#plates">&larr; All Plates</a>'
+        else f'<a href="{prefix}index.html#plates">{icon("left")}<span><small>Index</small>All plates</span></a>'
     )
     nav_right = (
-        f'<a href="{prefix}recipes/{esc(next_rec["id"])}.html">Plate {ROMAN[idx + 1]}: {esc(next_rec["name"])} &rarr;</a>'
+        f'<a href="{prefix}recipes/{esc(next_rec["id"])}.html"><span><small>Plate {ROMAN[idx + 1]}</small>{esc(next_rec["name"])}</span>{icon("right")}</a>'
         if next_rec
-        else f'<a href="{prefix}index.html#plates">Back to Archive &rarr;</a>'
+        else f'<a href="{prefix}index.html#plates"><span><small>Index</small>Back to the archive</span>{icon("right")}</a>'
     )
 
     body = f"""
-  <div class="crumb">
-    <a href="{prefix}index.html">The Pirate Lab</a> &nbsp;/&nbsp; <a href="{prefix}index.html#plates">Plates</a> &nbsp;/&nbsp; Plate {roman}
-  </div>
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="{prefix}index.html">The Pirate Lab</a><span aria-hidden="true">/</span><a href="{prefix}index.html#plates">Plates</a><span aria-hidden="true">/</span><span aria-current="page">Plate {roman}</span>
+  </nav>
 
-  <!-- Framed Recipe Monograph Hero Box -->
-  <section class="monograph-plate recipe-plate">
-    <div class="plate-head">
+  <section class="monograph-plate recipe-plate" aria-labelledby="plate-title">
+    <header class="plate-head">
       <div class="plate-title-group">
-        <div class="plate-kicker">RECIPE MONOGRAPH &middot; PLATE {roman}</div>
-        <h1 class="plate-title">{esc(rec['name'])}</h1>
-        <p class="plate-binomial">{esc(meta['binomial'])}</p>
+        <p class="plate-kicker">Recipe Monograph <span aria-hidden="true">&middot;</span> Plate {roman}</p>
+        <h1 class="plate-title" id="plate-title">{esc(title)}</h1>
+        <p class="plate-binomial">{esc(descriptor(rec, meta))}</p>
       </div>
-      <div class="plate-coords">
-        {esc(meta['coords']).replace(chr(10), '<br>')}
-      </div>
-    </div>
+      <p class="plate-coords">{coords_html}</p>
+    </header>
 
-    <div class="herobox-metrics">
-      {hb_html}
-    </div>
+    <dl class="herobox-metrics">{hb_html}
+    </dl>
 
-    <!-- One-Click Agent Deployment Prompt -->
     <div class="prompt-folio">
       <div class="prompt-head">
-        <span class="prompt-title">Agent Deployment Prompt &middot; Paste into Cursor / Claude Code / Codex</span>
-        <button type="button" class="btn btn-brass btn-sm" data-copy-prompt="1" data-copy-target="agent-prompt-text">Copy Prompt</button>
+        <p class="prompt-title">Agent deployment prompt <span>Paste into Cursor, Claude Code or Codex</span></p>
+        <button type="button" class="copy-btn copy-btn--solid" data-copy-prompt="1" data-copy-target="agent-prompt-text">{icon('copy')}<span data-copy-label aria-live="polite">Copy prompt</span></button>
       </div>
-      <pre class="prompt-body" id="agent-prompt-text">{esc(prompt)}</pre>
+      <pre class="prompt-body" id="agent-prompt-text" tabindex="0">{esc(prompt)}</pre>
       <div class="prompt-foot">
-        <span>PRE-FLIGHT: <code>python3 tools/moet_preflight.py {esc(rid)}</code></span>
-        <span>VERIFY: <code>python3 tools/moet_verify.py {esc(rid)} --url &lt;url&gt;</code></span>
+        <span><b>Pre-flight</b> <code>python3 tools/moet_preflight.py {esc(rid)}</code></span>
+        <span><b>Verify</b> <code>python3 tools/moet_verify.py {esc(rid)} --url &lt;url&gt;</code></span>
       </div>
     </div>
 
-    <div class="plate-actions">
-      <a class="btn" href="{repo_base}/{esc(rec['recipe_doc'])}" target="_blank" rel="noopener">Agent Runbook (.md)</a>
-      <a class="btn" href="{repo_base}/{esc(rec['reference_doc'])}" target="_blank" rel="noopener">Technical Reference</a>
-      <a class="btn" href="{repo_base}/{esc(rec['latest_benchmark'])}" target="_blank" rel="noopener">Silicon Benchmark Record</a>
-    </div>
+    <p class="quality-gate"><span>Quality gate</span>{esc(rec['headline']['quality_gate'])}</p>
 
-    <div class="plate-colophon">
+    <nav class="plate-links" aria-label="Source documents">
+      <a href="{repo_base}/{esc(rec['recipe_doc'])}" target="_blank" rel="noopener">Agent runbook {icon('out')}</a>
+      <a href="{repo_base}/{esc(rec['reference_doc'])}" target="_blank" rel="noopener">Technical reference {icon('out')}</a>
+      <a href="{repo_base}/{esc(rec['latest_benchmark'])}" target="_blank" rel="noopener">Benchmark record {icon('out')}</a>
+    </nav>
+
+    <footer class="plate-colophon">
       <span>{esc(rec['arch'].upper())}</span>
-      <span>QUALITY GATE: {esc(rec['headline']['quality_gate'])}</span>
-      <span>PLATE {roman}</span>
-    </div>
+      <span>The Pirate Lab Archive</span>
+      <span>Plate {roman}</span>
+    </footer>
   </section>
 
-  <!-- Monograph Technical Notes + Spec Ledger -->
   <section class="detail-grid">
-    <div class="ledger-box">
-      <h2>What Makes This Plate Fast</h2>
+    <article class="ledger-box">
+      <h2>What makes this plate fast</h2>
       <ul class="notes-list">
         {notes_html}
       </ul>
-      <div style="margin-top:20px;">
-        <div class="micro" style="margin-bottom:8px;">Hardware Topology Specimen</div>
+      <figure class="specimen">
         <pre class="topo-art" aria-hidden="true">{topo_art}</pre>
-      </div>
-    </div>
+        <figcaption>Fig. {roman} &mdash; hardware topology specimen</figcaption>
+      </figure>
+    </article>
 
-    <div class="ledger-box">
-      <h2>Artifact &amp; Host Manifest</h2>
+    <aside class="ledger-box" aria-label="Artifact and host manifest">
+      <h2>Artifact &amp; host manifest</h2>
       <table class="spec-table">
-        <tr><th>Hardware</th><td>{esc(rec['hardware'])}</td></tr>
-        <tr><th>GHCR Image</th><td><code>{esc(rec['docker']['ghcr_image'])}</code></td></tr>
-        <tr><th>Dockerfile</th><td><a href="{repo_base}/{esc(rec['docker']['dockerfile'])}" target="_blank" rel="noopener">{esc(rec['docker']['dockerfile'])}</a></td></tr>
-        <tr><th>Launcher</th><td><a href="{repo_base}/{esc(rec['docker']['launcher'])}" target="_blank" rel="noopener">{esc(rec['docker']['launcher'])}</a></td></tr>
-        <tr><th>HuggingFace</th><td>{hf_html}</td></tr>
-        <tr><th>Host RAM</th><td>{esc(req['min_ram_gb'])} GiB min &middot; {esc(req['recommended_ram_gb'])} GiB recommended</td></tr>
-        <tr><th>Free Disk</th><td>&ge; {esc(req['disk_gb'])} GB</td></tr>
-        <tr><th>PCIe P2P</th><td>{esc(p2p_txt)}</td></tr>
-        <tr><th>Driver</th><td>{esc(req.get('driver_min', '590.x+'))}</td></tr>
+        <tr><th scope="row">Hardware</th><td>{esc(rec['hardware'])}</td></tr>
+        <tr><th scope="row">GHCR image</th><td><code>{esc(rec['docker']['ghcr_image'])}</code></td></tr>
+        <tr><th scope="row">Dockerfile</th><td><a href="{repo_base}/{esc(rec['docker']['dockerfile'])}" target="_blank" rel="noopener">{esc(rec['docker']['dockerfile'])}</a></td></tr>
+        <tr><th scope="row">Launcher</th><td><a href="{repo_base}/{esc(rec['docker']['launcher'])}" target="_blank" rel="noopener">{esc(rec['docker']['launcher'])}</a></td></tr>
+        <tr><th scope="row">Hugging Face</th><td>{hf_html}</td></tr>
+        <tr><th scope="row">Host RAM</th><td>{esc(req['min_ram_gb'])} GiB min &middot; {esc(req['recommended_ram_gb'])} GiB recommended</td></tr>
+        <tr><th scope="row">Free disk</th><td>&ge; {esc(req['disk_gb'])} GB</td></tr>
+        <tr><th scope="row">PCIe P2P</th><td>{esc(p2p_txt)}</td></tr>
+        <tr><th scope="row">Driver</th><td>{esc(req.get('driver_min', '590.x+'))}</td></tr>
       </table>
-    </div>
+    </aside>
   </section>
 
   <nav class="plate-nav" aria-label="Plate pagination">
-    <div>{nav_left}</div>
-    <div>{nav_right}</div>
+    {nav_left}
+    {nav_right}
   </nav>
 """
     return render_shell(
@@ -631,8 +747,64 @@ def build_recipe_page(
         f"{rec['name']} on {rec['hardware']}: {rec['headline']['decode_c1']}. Copy-paste agent deployment prompt backed by vLLM-Moet.",
         body,
         depth=depth,
-        active_nav="plates",
+        canonical=rec.get("blog_url") or f"https://thepiratelab.com/recipes/{rid}",
+        page="recipe",
     )
+
+
+def build_social_card(plates: dict[str, Any]) -> str:
+    """1200x630 source page for the Open Graph image (previews/hero_plate_preview.png).
+
+    Not linked from the site; screenshot it at 1200x630 after a design change.
+    """
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<title>The Pirate Lab — social card source</title>
+{FONTS_HEAD}
+<link rel="stylesheet" href="{asset('../', 'style.css')}">
+<style>
+  html, body {{ width: 1200px; height: 630px; overflow: hidden; background: #070907; }}
+  .og-card {{
+    position: absolute; inset: 0; border: 0; border-radius: 0;
+    /* no paper grain here: it only bloats the PNG */
+    background: radial-gradient(ellipse 78% 60% at 50% 46%, #131813 0%, #0c0f0c 62%, #090b09 100%);
+    padding: 50px 64px 36px;
+    display: grid; grid-template-columns: 380px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto;
+    column-gap: 20px;
+  }}
+  .og-card::after {{ inset: 20px; }}
+  .og-copy {{ align-self: center; }}
+  .og-card .plate-kicker {{ margin-bottom: 20px; font-size: 13px; }}
+  .og-card .plate-title {{ font-size: 88px; line-height: 0.92; letter-spacing: 0.04em; }}
+  .og-card .plate-binomial {{ margin-top: 18px; font-size: 34px; }}
+  .og-lead {{ margin: 22px 0 0; max-width: 350px; font-size: 21px; line-height: 1.45; color: var(--ink-2); }}
+  .og-card .ascii-stage {{ align-self: center; margin: 0; }}
+  .og-card .ascii-frame--lg {{ --art-max: 4.86px; display: block; }}
+  .og-card .ascii-frame--sm {{ display: none; }}
+  .og-card .plate-colophon {{ grid-column: 1 / -1; margin-top: 0; font-size: 12px; }}
+</style>
+</head>
+<body>
+<main class="monograph-plate og-card">
+  <div class="og-copy">
+    <p class="plate-kicker">Silicon Monograph &middot; Plate 00</p>
+    <h1 class="plate-title">The<br>Pirate<br>Lab</h1>
+    <p class="plate-binomial">Navis nigra.</p>
+    <p class="og-lead">Bare-metal inference recipes for frontier models, deployed by your coding agent.</p>
+  </div>
+  <div class="ascii-stage">{art_frame(plates["hero"], "lg")}</div>
+  <footer class="plate-colophon">
+    <span>Flying Dutchman</span>
+    <span>thepiratelab.com</span>
+    <span>Edition 01</span>
+  </footer>
+</main>
+</body>
+</html>
+"""
 
 
 def main() -> None:
@@ -666,6 +838,11 @@ def main() -> None:
         page_clean = build_recipe_page(rec, idx, recipes, plates, depth=2)
         with open(os.path.join(clean_dir, "index.html"), "w", encoding="utf-8") as fh:
             fh.write(page_clean)
+
+    # Source page for the social preview image
+    os.makedirs(os.path.join(SITE_DIR, "previews"), exist_ok=True)
+    with open(os.path.join(SITE_DIR, "previews", "og.html"), "w", encoding="utf-8") as fh:
+        fh.write(build_social_card(plates))
 
     print(f"Built thepiratelab.com in {SITE_DIR}: index.html + {len(recipes)} recipe plates (flat + clean URLs)")
 
