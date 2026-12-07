@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plate X: Kimi-K3.1-Pro (+ DSpark) — The Pirate Lab</title>
+<meta name="description" content="Kimi-K3.1-Pro (+ DSpark) on 8× B300 HGX (275 GiB HBM3e): 252 tok/s code / 259 prose (1.77× vs stock 143). Copy-paste agent deployment prompt backed by vLLM-Moet.">
+<meta property="og:title" content="Plate X: Kimi-K3.1-Pro (+ DSpark) — The Pirate Lab">
+<meta property="og:description" content="Kimi-K3.1-Pro (+ DSpark) on 8× B300 HGX (275 GiB HBM3e): 252 tok/s code / 259 prose (1.77× vs stock 143). Copy-paste agent deployment prompt backed by vLLM-Moet.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand-mark">The Pirate Lab</span>
+      <span class="brand-sub">Blackwell Archive</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="../../index.html#plates" class="active">Plates</a>
+      <a href="../../index.html#architecture">Black Magic</a>
+      <a href="https://github.com/kacper-daftcode/vLLM-Moet" target="_blank" rel="noopener">vLLM-Moet</a>
+      <a href="https://blackwellsmatter.com" target="_blank" rel="noopener">Silicon Notes</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="crumb">
+    <a href="../../index.html">The Pirate Lab</a> &nbsp;/&nbsp; <a href="../../index.html#plates">Plates</a> &nbsp;/&nbsp; Plate X
+  </div>
+
+  <!-- Framed Recipe Monograph Hero Box -->
+  <section class="monograph-plate">
+    <div class="plate-head">
+      <div class="plate-title-group">
+        <div class="plate-kicker">RECIPE MONOGRAPH &middot; PLATE X</div>
+        <h1 class="plate-title">Kimi-K3.1-Pro (+ DSpark)</h1>
+        <p class="plate-binomial">Kimi-K3.1-Pro · sm_103a 148-SM Unlock</p>
+      </div>
+      <div class="plate-coords">
+        SM_103A · 8× B300 HGX<br>1M CTX · 15.07M GPU KV
+      </div>
+    </div>
+
+    <div class="herobox-metrics">
+      
+      <div class="hb-metric">
+        <span class="hb-label">Decode · C=1</span>
+        <span class="hb-value">252 tok/s</span>
+        <span class="hb-sub">+77% vs 143 stock · 259 prose</span>
+      </div>
+
+      <div class="hb-metric">
+        <span class="hb-label">Batch · C=32</span>
+        <span class="hb-value">1,964 tok/s</span>
+        <span class="hb-sub">61.5/stream · p95 gap 50 ms</span>
+      </div>
+
+      <div class="hb-metric">
+        <span class="hb-label">Batch · C=64</span>
+        <span class="hb-value">2,715 tok/s</span>
+        <span class="hb-sub">42.5/stream (+36% vs stock)</span>
+      </div>
+
+      <div class="hb-metric">
+        <span class="hb-label">GPU KV Pool</span>
+        <span class="hb-value">15.07M tok</span>
+        <span class="hb-sub">1M ctx + NVMe disk tier</span>
+      </div>
+    </div>
+
+    <!-- One-Click Agent Deployment Prompt -->
+    <div class="prompt-folio">
+      <div class="prompt-head">
+        <span class="prompt-title">Agent Deployment Prompt &middot; Paste into Cursor / Claude Code / Codex</span>
+        <button type="button" class="btn btn-brass btn-sm" data-copy-prompt="1" data-copy-target="agent-prompt-text">Copy Prompt</button>
+      </div>
+      <pre class="prompt-body" id="agent-prompt-text">Deploy Kimi-K3.1-Pro (+ DSpark) on my 8× B300 HGX (275 GiB HBM3e) following the vLLM-Moet recipe `recipes/kimi-k31-8xb300.md` from https://github.com/kacper-daftcode/vLLM-Moet.
+1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py kimi-k31-8xb300` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
+2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:k31-b300-r3a` (fallback: build `Dockerfile.b300-k31`).
+3. Download `moonshotai/Kimi-K3.1-Pro, Inferact/Kimi-K3.1-Pro-DSpark-preview` from HuggingFace.
+4. Launch `docker/b300/run-k3.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py kimi-k31-8xb300 --url &lt;server-url&gt;`.</pre>
+      <div class="prompt-foot">
+        <span>PRE-FLIGHT: <code>python3 tools/moet_preflight.py kimi-k31-8xb300</code></span>
+        <span>VERIFY: <code>python3 tools/moet_verify.py kimi-k31-8xb300 --url &lt;url&gt;</code></span>
+      </div>
+    </div>
+
+    <div class="plate-actions">
+      <a class="btn" href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/recipes/kimi-k31-8xb300.md" target="_blank" rel="noopener">Agent Runbook (.md)</a>
+      <a class="btn" href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/tools/k3_b300/README.md" target="_blank" rel="noopener">Technical Reference</a>
+      <a class="btn" href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/docs/benchmarks/k31-b300-2026-11-04.md" target="_blank" rel="noopener">Silicon Benchmark Record</a>
+    </div>
+
+    <div class="plate-colophon">
+      <span>SM_103A</span>
+      <span>QUALITY GATE: GSM8K-200 196/200 (stock 197), identical prefix hits &amp; multiturn accept</span>
+      <span>PLATE X</span>
+    </div>
+  </section>
+
+  <!-- Monograph Technical Notes + Spec Ledger -->
+  <section class="detail-grid">
+    <div class="ledger-box">
+      <h2>What Makes This Plate Fast</h2>
+      <ul class="notes-list">
+        <li>Unlocks vLLM's <code>latency_specialized</code> fused CuTe DSL decode path on 148-SM HGX B300 (upstream grid table hardcoded 152-SM GB300 and refused to boot).</li>
+<li>Adds fused DSpark drafter SwiGLU &amp; single-launch context-KV kernels, TP-sharded rank-512 Markov head, and fused prep/resample chains.</li>
+<li>Fixes Kimi K3.1 Chat &amp; Responses API compatibility for Codex/agent clients (<code>developer</code> role + tool-result rejoining).</li>
+<li>Companion opt-in <code>sm_103a</code> Q11/Q12 HBM3e VMM compression &amp; <code>cubit_cr5</code> Mode B stall-tightening modules live in <code>tools/k3_b300/</code>.</li>
+      </ul>
+      <div style="margin-top:20px;">
+        <div class="micro" style="margin-bottom:8px;">Hardware Topology Specimen</div>
+        <pre class="topo-art" aria-hidden="true">
+  <span class="w-hi">+</span><span class="w-mid">---------</span><span class="w-hi">+</span>  <span class="w-hi">+</span><span class="w-mid">---------</span><span class="w-hi">+</span>  <span class="w-hi">+</span><span class="w-mid">---------</span><span class="w-hi">+</span>  <span class="w-hi">+</span><span class="w-mid">---------</span><span class="w-hi">+</span>
+  <span class="w-mid">|</span><span class="s-sh">:...=.:.:</span><span class="w-mid">|</span>  <span class="w-mid">|</span><span class="s-sh">:.#.=.:.#</span><span class="w-mid">|</span>  <span class="w-mid">|</span><span class="s-sh">=...#.:.#</span><span class="w-mid">|</span>  <span class="w-mid">|</span><span class="s-sh">#...=.#.=</span><span class="w-mid">|</span>
+  <span class="w-mid">|</span><span class="s-sh">.</span><span class="s-hi">B300·0</span><span class="s-sh">#.</span><span class="w-mid">|</span>  <span class="w-mid">|</span><span class="s-sh">.</span><span class="s-hi">B300·1</span><span class="s-sh">:.</span><span class="w-mid">|</span>  <span class="w-mid">|</span><span class="s-sh">.</span><span class="s-hi">B300·2</span><span class="s-sh">:.</span><span class="w-mid">|</span>  <span class="w-mid">|</span><span class="s-sh">.</span><span class="s-hi">B300·3</span><span class="s-sh">=.</span><span class="w-mid">|</span>
+  <span class="w-hi">+</span><span class="w-mid">---------</span><span class="w-hi">+</span>  <span class="w-hi">+</span><span class="w-mid">---------</span><span class="w-hi">+</span>  <span class="w-hi">+</span><span class="w-mid">---------</span><span class="w-hi">+</span>  <span class="w-hi">+</span><span class="w-mid">---------</span><span class="w-hi">+</span>
+
+       <span class="w-hi">=========== NVLINK 5 · NVSWITCH ===========</span>
+
+            <span class="p-bone">SM_103A · 148-SM LATENCY SPECIALIZED</span>
+
+  <span class="w-hi">+</span><span class="w-mid">---------</span><span class="w-hi">+</span>  <span class="w-hi">+</span><span class="w-mid">---------</span><span class="w-hi">+</span>  <span class="w-hi">+</span><span class="w-mid">---------</span><span class="w-hi">+</span>  <span class="w-hi">+</span><span class="w-mid">---------</span><span class="w-hi">+</span>
+  <span class="w-mid">|</span><span class="s-sh">:.#...:.:</span><span class="w-mid">|</span>  <span class="w-mid">|</span><span class="s-sh">#.#.=.:..</span><span class="w-mid">|</span>  <span class="w-mid">|</span><span class="s-sh">#.#...:.:</span><span class="w-mid">|</span>  <span class="w-mid">|</span><span class="s-sh">:.:......</span><span class="w-mid">|</span>
+  <span class="w-mid">|</span><span class="s-sh">.</span><span class="s-mid">B300·4</span><span class="s-sh">..</span><span class="w-mid">|</span>  <span class="w-mid">|</span><span class="s-sh">.</span><span class="s-mid">B300·5</span><span class="s-sh">:.</span><span class="w-mid">|</span>  <span class="w-mid">|</span><span class="s-sh">.</span><span class="s-mid">B300·6</span><span class="s-sh">:.</span><span class="w-mid">|</span>  <span class="w-mid">|</span><span class="s-sh">.</span><span class="s-mid">B300·7</span><span class="s-sh">#.</span><span class="w-mid">|</span>
+  <span class="w-hi">+</span><span class="w-mid">---------</span><span class="w-hi">+</span>  <span class="w-hi">+</span><span class="w-mid">---------</span><span class="w-hi">+</span>  <span class="w-hi">+</span><span class="w-mid">---------</span><span class="w-hi">+</span>  <span class="w-hi">+</span><span class="w-mid">---------</span><span class="w-hi">+</span>
+</pre>
+      </div>
+    </div>
+
+    <div class="ledger-box">
+      <h2>Artifact &amp; Host Manifest</h2>
+      <table class="spec-table">
+        <tr><th>Hardware</th><td>8× B300 HGX (275 GiB HBM3e)</td></tr>
+        <tr><th>GHCR Image</th><td><code>ghcr.io/kacper-daftcode/vllm-moet:k31-b300-r3a</code></td></tr>
+        <tr><th>Dockerfile</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/Dockerfile.b300-k31" target="_blank" rel="noopener">Dockerfile.b300-k31</a></td></tr>
+        <tr><th>Launcher</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/docker/b300/run-k3.sh" target="_blank" rel="noopener">docker/b300/run-k3.sh</a></td></tr>
+        <tr><th>HuggingFace</th><td><a href="https://huggingface.co/moonshotai/Kimi-K3.1-Pro" target="_blank" rel="noopener">moonshotai/Kimi-K3.1-Pro</a> <span style="color:var(--stone)">(600 GB)</span><br><a href="https://huggingface.co/Inferact/Kimi-K3.1-Pro-DSpark-preview" target="_blank" rel="noopener">Inferact/Kimi-K3.1-Pro-DSpark-preview</a> <span style="color:var(--stone)">(12 GB)</span></td></tr>
+        <tr><th>Host RAM</th><td>512 GiB min &middot; 1024 GiB recommended</td></tr>
+        <tr><th>Free Disk</th><td>&ge; 1000 GB</td></tr>
+        <tr><th>PCIe P2P</th><td>Required</td></tr>
+        <tr><th>Driver</th><td>615.71.09 tested</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <nav class="plate-nav" aria-label="Plate pagination">
+    <div><a href="../../recipes/inkling2-4xpro6000.html">&larr; Plate IX: Inkling-2-Small (594B MoE)</a></div>
+    <div><a href="../../index.html#plates">Back to Archive &rarr;</a></div>
+  </nav>
+
+</main>
+
+<footer class="site-footer">
+  <span>THE PIRATE LAB · EDITION 01</span>
+  <span>
+    <a href="https://github.com/kacper-daftcode/vLLM-Moet" target="_blank" rel="noopener">GITHUB</a>
+    &nbsp;·&nbsp;
+    <a href="https://huggingface.co/thepiratelab" target="_blank" rel="noopener">HUGGINGFACE</a>
+    &nbsp;·&nbsp;
+    <a href="https://blackwellsmatter.com" target="_blank" rel="noopener">BLACKWELLSMATTER</a>
+    &nbsp;·&nbsp;
+    <a href="../../catalog.json">CATALOG.JSON</a>
+  </span>
+</footer>
+
+<script src="../../assets/app.js"></script>
+</body>
+</html>

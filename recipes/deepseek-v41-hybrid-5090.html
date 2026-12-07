@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plate II: DeepSeek-V4.1-Flash (MoET Hybrid) — The Pirate Lab</title>
+<meta name="description" content="DeepSeek-V4.1-Flash (MoET Hybrid) on 1–4× RTX 5090 (32 GB) / 1–2× PRO 6000: 147 tok/s short · 94 BRRR · 84–86.5 mixed soak (4× 5090). Copy-paste agent deployment prompt backed by vLLM-Moet.">
+<meta property="og:title" content="Plate II: DeepSeek-V4.1-Flash (MoET Hybrid) — The Pirate Lab">
+<meta property="og:description" content="DeepSeek-V4.1-Flash (MoET Hybrid) on 1–4× RTX 5090 (32 GB) / 1–2× PRO 6000: 147 tok/s short · 94 BRRR · 84–86.5 mixed soak (4× 5090). Copy-paste agent deployment prompt backed by vLLM-Moet.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">The Pirate Lab</span>
+      <span class="brand-sub">Blackwell Archive</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="../index.html#plates" class="active">Plates</a>
+      <a href="../index.html#architecture">Black Magic</a>
+      <a href="https://github.com/kacper-daftcode/vLLM-Moet" target="_blank" rel="noopener">vLLM-Moet</a>
+      <a href="https://blackwellsmatter.com" target="_blank" rel="noopener">Silicon Notes</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="crumb">
+    <a href="../index.html">The Pirate Lab</a> &nbsp;/&nbsp; <a href="../index.html#plates">Plates</a> &nbsp;/&nbsp; Plate II
+  </div>
+
+  <!-- Framed Recipe Monograph Hero Box -->
+  <section class="monograph-plate">
+    <div class="plate-head">
+      <div class="plate-title-group">
+        <div class="plate-kicker">RECIPE MONOGRAPH &middot; PLATE II</div>
+        <h1 class="plate-title">DeepSeek-V4.1-Flash (MoET Hybrid)</h1>
+        <p class="plate-binomial">DeepSeek-V4.1-Flash · MoET GPU+CPU Hybrid</p>
+      </div>
+      <div class="plate-coords">
+        SM_120 · AVX-512 · 512K CTX<br>128–512 GB RAM / NVME TIERS
+      </div>
+    </div>
+
+    <div class="herobox-metrics">
+      
+      <div class="hb-metric">
+        <span class="hb-label">Decode · C=1</span>
+        <span class="hb-value">147 tok/s</span>
+        <span class="hb-sub">94 BRRR · 84–86.5 mixed soak</span>
+      </div>
+
+      <div class="hb-metric">
+        <span class="hb-label">Decode · C=4–8</span>
+        <span class="hb-value">166 tok/s</span>
+        <span class="hb-sub">BRRR aggregate on 4× 5090</span>
+      </div>
+
+      <div class="hb-metric">
+        <span class="hb-label">Fresh Prefill</span>
+        <span class="hb-value">4.7K tok/s</span>
+        <span class="hb-sub">flat 8K–512K (PCIe-bound)</span>
+      </div>
+
+      <div class="hb-metric">
+        <span class="hb-label">Memory Tiers</span>
+        <span class="hb-value">128–512 GB</span>
+        <span class="hb-sub">512K ctx · io_uring NVMe</span>
+      </div>
+    </div>
+
+    <!-- One-Click Agent Deployment Prompt -->
+    <div class="prompt-folio">
+      <div class="prompt-head">
+        <span class="prompt-title">Agent Deployment Prompt &middot; Paste into Cursor / Claude Code / Codex</span>
+        <button type="button" class="btn btn-brass btn-sm" data-copy-prompt="1" data-copy-target="agent-prompt-text">Copy Prompt</button>
+      </div>
+      <pre class="prompt-body" id="agent-prompt-text">Deploy DeepSeek-V4.1-Flash (MoET Hybrid) on my 1–4× RTX 5090 (32 GB) / 1–2× PRO 6000 following the vLLM-Moet recipe `recipes/deepseek-v41-hybrid-5090.md` from https://github.com/kacper-daftcode/vLLM-Moet.
+1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py deepseek-v41-hybrid-5090` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
+2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:dsv41-hybrid-znver4-r39` (fallback: build `Dockerfile.sm120-dsv41-nightly`).
+3. Download `deepseek-ai/DeepSeek-V4.1-Flash-1017` from HuggingFace.
+4. Launch `docker/sm120/run-dsv41-5090.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py deepseek-v41-hybrid-5090 --url &lt;server-url&gt;`.</pre>
+      <div class="prompt-foot">
+        <span>PRE-FLIGHT: <code>python3 tools/moet_preflight.py deepseek-v41-hybrid-5090</code></span>
+        <span>VERIFY: <code>python3 tools/moet_verify.py deepseek-v41-hybrid-5090 --url &lt;url&gt;</code></span>
+      </div>
+    </div>
+
+    <div class="plate-actions">
+      <a class="btn" href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/recipes/deepseek-v41-hybrid-5090.md" target="_blank" rel="noopener">Agent Runbook (.md)</a>
+      <a class="btn" href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/docs/moet-hybrid.md" target="_blank" rel="noopener">Technical Reference</a>
+      <a class="btn" href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/docs/benchmarks/moet-hybrid-4x5090-2026-11-04.md" target="_blank" rel="noopener">Silicon Benchmark Record</a>
+    </div>
+
+    <div class="plate-colophon">
+      <span>SM_120</span>
+      <span>QUALITY GATE: bit-exact vs all-GPU (0 mismatches; HumanEval 160/164, MATH-500 L5 55/60)</span>
+      <span>PLATE II</span>
+    </div>
+  </section>
+
+  <!-- Monograph Technical Notes + Spec Ledger -->
+  <section class="detail-grid">
+    <div class="ledger-box">
+      <h2>What Makes This Plate Fast</h2>
+      <ul class="notes-list">
+        <li>Dense weights, KV cache, and hot/LRU experts stay in 32 GB VRAM while every routed miss executes on <strong>AVX-512 MXFP4 CPU kernels inside the captured CUDA graph</strong>.</li>
+<li><strong>Bit-identical</strong> to the all-resident GPU path: 0 mismatches across ~19K MoE calls per rank; HumanEval <code>160/164</code> and MATH-500 L5 <code>55/60</code> match native.</li>
+<li><code>ENGRAM_MODE=nvme</code> streams Engram and cold experts via <code>io_uring</code>, scaling gracefully from 512 GB down to 128 GB hosts and 1–4× RTX 5090 or 1–2× PRO 6000.</li>
+<li>Built on the full <code>-r39</code> image stack; consumer RTX 5090 P2P unlocked with zero driver patches via <code>rtx-p2p</code>.</li>
+      </ul>
+      <div style="margin-top:20px;">
+        <div class="micro" style="margin-bottom:8px;">Hardware Topology Specimen</div>
+        <pre class="topo-art" aria-hidden="true">
+  <span class="w-hi">+</span><span class="w-mid">--------------------</span><span class="w-hi">+</span>      <span class="w-hi">+</span><span class="w-mid">--------------------</span><span class="w-hi">+</span>
+  <span class="w-mid">|</span><span class="s-sh">:...=.:.:.#.:.:.#.:.</span><span class="w-mid">|</span>      <span class="w-mid">|</span><span class="s-sh">:...:.#...:.=...#.:.</span><span class="w-mid">|</span>
+  <span class="w-mid">|</span><span class="s-sh">.</span><span class="s-hi">4x RTX 5090 · HOT</span><span class="s-sh">.#</span><span class="w-mid">|</span><span class="p-bone">&lt;===&gt;</span> <span class="w-mid">|</span><span class="s-sh">.</span><span class="w-hi">AVX-512 · COLD MoE</span><span class="s-sh">:</span><span class="w-mid">|</span>
+  <span class="w-mid">|</span><span class="s-sh">=.:.#.:...#.:.#.#.=.</span><span class="w-mid">|</span>      <span class="w-mid">|</span><span class="s-sh">#.:.#.:.#...=.#.=.:.</span><span class="w-mid">|</span>
+  <span class="w-hi">+</span><span class="w-mid">--------------------</span><span class="w-hi">+</span>      <span class="w-hi">+</span><span class="w-mid">--------------------</span><span class="w-hi">+</span>
+
+               <span class="s-mid">in-graph bit-exact CUDA</span>
+
+           <span class="w-hi">+</span><span class="w-mid">------------------------------</span><span class="w-hi">+</span>
+           <span class="w-mid">|</span><span class="s-sh">=.#.=.:.:.......:.#.:.#.=.:.=.</span><span class="w-mid">|</span>
+           <span class="w-mid">|</span><span class="s-sh">.:</span><span class="s-mid">io_uring NVMe · ENGRAM v2</span><span class="s-sh">#.#</span><span class="w-mid">|</span>
+           <span class="w-mid">|</span><span class="s-sh">:.:.:.#.=.#.=.:.:.:.=.:.:.:.#.</span><span class="w-mid">|</span>
+           <span class="w-hi">+</span><span class="w-mid">------------------------------</span><span class="w-hi">+</span>
+</pre>
+      </div>
+    </div>
+
+    <div class="ledger-box">
+      <h2>Artifact &amp; Host Manifest</h2>
+      <table class="spec-table">
+        <tr><th>Hardware</th><td>1–4× RTX 5090 (32 GB) / 1–2× PRO 6000</td></tr>
+        <tr><th>GHCR Image</th><td><code>ghcr.io/kacper-daftcode/vllm-moet:dsv41-hybrid-znver4-r39</code></td></tr>
+        <tr><th>Dockerfile</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/Dockerfile.sm120-dsv41-nightly" target="_blank" rel="noopener">Dockerfile.sm120-dsv41-nightly</a></td></tr>
+        <tr><th>Launcher</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/docker/sm120/run-dsv41-5090.sh" target="_blank" rel="noopener">docker/sm120/run-dsv41-5090.sh</a></td></tr>
+        <tr><th>HuggingFace</th><td><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017" target="_blank" rel="noopener">deepseek-ai/DeepSeek-V4.1-Flash-1017</a> <span style="color:var(--stone)">(510 GB)</span></td></tr>
+        <tr><th>Host RAM</th><td>128 GiB min &middot; 512 GiB recommended</td></tr>
+        <tr><th>Free Disk</th><td>&ge; 900 GB</td></tr>
+        <tr><th>PCIe P2P</th><td>Required · Consumer RTX 5090 needs https://github.com/kacper-daftcode/rtx-p2p for PCIe P2P</td></tr>
+        <tr><th>Driver</th><td>590.x (610.43.02 tested)</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <nav class="plate-nav" aria-label="Plate pagination">
+    <div><a href="../recipes/deepseek-v41-4xpro6000.html">&larr; Plate I: DeepSeek-V4.1-Flash (native)</a></div>
+    <div><a href="../recipes/glm53-exl3-4xpro6000.html">Plate III: GLM-5.3 (753B, EXL3 3.08 bpw) &rarr;</a></div>
+  </nav>
+
+</main>
+
+<footer class="site-footer">
+  <span>THE PIRATE LAB · EDITION 01</span>
+  <span>
+    <a href="https://github.com/kacper-daftcode/vLLM-Moet" target="_blank" rel="noopener">GITHUB</a>
+    &nbsp;·&nbsp;
+    <a href="https://huggingface.co/thepiratelab" target="_blank" rel="noopener">HUGGINGFACE</a>
+    &nbsp;·&nbsp;
+    <a href="https://blackwellsmatter.com" target="_blank" rel="noopener">BLACKWELLSMATTER</a>
+    &nbsp;·&nbsp;
+    <a href="../catalog.json">CATALOG.JSON</a>
+  </span>
+</footer>
+
+<script src="../assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plate VII: Qwen3.8-Flash-Next-FP8 (177B-A6B) — The Pirate Lab</title>
+<meta name="description" content="Qwen3.8-Flash-Next-FP8 (177B-A6B) on 4× RTX PRO 6000 (96 GB): 346 code / 243 prose tok/s (98.5 steps/s vs 65 stock, MTP3). Copy-paste agent deployment prompt backed by vLLM-Moet.">
+<meta property="og:title" content="Plate VII: Qwen3.8-Flash-Next-FP8 (177B-A6B) — The Pirate Lab">
+<meta property="og:description" content="Qwen3.8-Flash-Next-FP8 (177B-A6B) on 4× RTX PRO 6000 (96 GB): 346 code / 243 prose tok/s (98.5 steps/s vs 65 stock, MTP3). Copy-paste agent deployment prompt backed by vLLM-Moet.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">The Pirate Lab</span>
+      <span class="brand-sub">Blackwell Archive</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="../index.html#plates" class="active">Plates</a>
+      <a href="../index.html#architecture">Black Magic</a>
+      <a href="https://github.com/kacper-daftcode/vLLM-Moet" target="_blank" rel="noopener">vLLM-Moet</a>
+      <a href="https://blackwellsmatter.com" target="_blank" rel="noopener">Silicon Notes</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="crumb">
+    <a href="../index.html">The Pirate Lab</a> &nbsp;/&nbsp; <a href="../index.html#plates">Plates</a> &nbsp;/&nbsp; Plate VII
+  </div>
+
+  <!-- Framed Recipe Monograph Hero Box -->
+  <section class="monograph-plate">
+    <div class="plate-head">
+      <div class="plate-title-group">
+        <div class="plate-kicker">RECIPE MONOGRAPH &middot; PLATE VII</div>
+        <h1 class="plate-title">Qwen3.8-Flash-Next-FP8 (177B-A6B)</h1>
+        <p class="plate-binomial">Qwen3.8-Flash-Next-FP8 · 177B-A6B SM120</p>
+      </div>
+      <div class="plate-coords">
+        SM_120 · TP4 · 256K CTX<br>98.5 STEPS/S · BIT-EXACT
+      </div>
+    </div>
+
+    <div class="herobox-metrics">
+      
+      <div class="hb-metric">
+        <span class="hb-label">Decode · Code</span>
+        <span class="hb-value">346 tok/s</span>
+        <span class="hb-sub">243 prose · vs 228/137 stock</span>
+      </div>
+
+      <div class="hb-metric">
+        <span class="hb-label">Step Rate</span>
+        <span class="hb-value">98.5 st/s</span>
+        <span class="hb-sub">10.15 ms/step (+52% vs stock)</span>
+      </div>
+
+      <div class="hb-metric">
+        <span class="hb-label">Cold Prefill</span>
+        <span class="hb-value">13.2K tok/s</span>
+        <span class="hb-sub">32K–64K · 256K context</span>
+      </div>
+
+      <div class="hb-metric">
+        <span class="hb-label">GPU KV Pool</span>
+        <span class="hb-value">2.28M tok</span>
+        <span class="hb-sub">8.7× @ 262K · GPU-resident PLE</span>
+      </div>
+    </div>
+
+    <!-- One-Click Agent Deployment Prompt -->
+    <div class="prompt-folio">
+      <div class="prompt-head">
+        <span class="prompt-title">Agent Deployment Prompt &middot; Paste into Cursor / Claude Code / Codex</span>
+        <button type="button" class="btn btn-brass btn-sm" data-copy-prompt="1" data-copy-target="agent-prompt-text">Copy Prompt</button>
+      </div>
+      <pre class="prompt-body" id="agent-prompt-text">Deploy Qwen3.8-Flash-Next-FP8 (177B-A6B) on my 4× RTX PRO 6000 (96 GB) following the vLLM-Moet recipe `recipes/qwen38-flash-4xpro6000.md` from https://github.com/kacper-daftcode/vLLM-Moet.
+1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py qwen38-flash-4xpro6000` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
+2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:qwen38-20073` (fallback: build `Dockerfile.sm120-qwen38`).
+3. Download `Qwen/Qwen3.8-Flash-Next-FP8` from HuggingFace.
+4. Launch `docker/sm120/run-qwen38.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py qwen38-flash-4xpro6000 --url &lt;server-url&gt;`.</pre>
+      <div class="prompt-foot">
+        <span>PRE-FLIGHT: <code>python3 tools/moet_preflight.py qwen38-flash-4xpro6000</code></span>
+        <span>VERIFY: <code>python3 tools/moet_verify.py qwen38-flash-4xpro6000 --url &lt;url&gt;</code></span>
+      </div>
+    </div>
+
+    <div class="plate-actions">
+      <a class="btn" href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/recipes/qwen38-flash-4xpro6000.md" target="_blank" rel="noopener">Agent Runbook (.md)</a>
+      <a class="btn" href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/docs/qwen38-sm120.md" target="_blank" rel="noopener">Technical Reference</a>
+      <a class="btn" href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/tools/qwen38_sm120/README.md" target="_blank" rel="noopener">Silicon Benchmark Record</a>
+    </div>
+
+    <div class="plate-colophon">
+      <span>SM_120</span>
+      <span>QUALITY GATE: bit-exact vs Triton FP8 MoE (0 diffs), needle PASS @ 27.6K / 91.9K</span>
+      <span>PLATE VII</span>
+    </div>
+  </section>
+
+  <!-- Monograph Technical Notes + Spec Ledger -->
+  <section class="detail-grid">
+    <div class="ledger-box">
+      <h2>What Makes This Plate Fast</h2>
+      <ul class="notes-list">
+        <li>TP-shards the 51 GB n-gram PLE table directly onto the 4 GPUs, removing the <code>1.2 ms/step</code> <code>cuStreamWaitValue32</code> CPU-offload graph stall (+10% decode, +15% prefill).</li>
+<li>Unlocks vLLM's CuTe-DSL skinny GEMM (upstream gated to B300) with SM120-tuned plans for ~480 BF16 decode projections per step.</li>
+<li>Custom SM120 FP8 <code>[32,32]</code> block-scaled MoE GEMV with fused <code>silu·up</code> + UE8M0 quantization in the down pass — <strong>bit-exact</strong> vs Triton (0 differing elements).</li>
+<li>Pinned non-blocking PLE short-conv copies + tuned Triton prefill configs; every change sits behind a runtime kill switch.</li>
+      </ul>
+      <div style="margin-top:20px;">
+        <div class="micro" style="margin-bottom:8px;">Hardware Topology Specimen</div>
+        <pre class="topo-art" aria-hidden="true">
+     <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>            <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>
+     <span class="w-mid">|</span><span class="s-sh">:...=.:.:.#.:.</span><span class="w-mid">|</span>            <span class="w-mid">|</span><span class="s-sh">:.#.:...#.:.#.</span><span class="w-mid">|</span>
+     <span class="w-mid">|</span><span class="s-sh">.</span><span class="s-hi">GPU0 · SM120</span><span class="s-sh">:</span><span class="w-mid">|</span><span class="w-hi">&lt;== P2P ==&gt;</span> <span class="w-mid">|</span><span class="s-sh">.</span><span class="s-hi">GPU1 · SM120</span><span class="s-sh">.</span><span class="w-mid">|</span>
+     <span class="w-mid">|</span><span class="s-sh">=.=.:...:.#.=.</span><span class="w-mid">|</span>            <span class="w-mid">|</span><span class="s-sh">:.=...#.:.#.:.</span><span class="w-mid">|</span>
+     <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>            <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>
+            <span class="w-mid">||</span>                          <span class="w-mid">||</span>
+            <span class="w-mid">||</span>      <span class="p-bone">ce_comm_v2 RING</span>     <span class="w-mid">||</span>
+            <span class="w-mid">||</span>                          <span class="w-mid">||</span>
+     <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>            <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>
+     <span class="w-mid">|</span><span class="s-sh">#...:.#.#...:.</span><span class="w-mid">|</span>            <span class="w-mid">|</span><span class="s-sh">:.:.......:.#.</span><span class="w-mid">|</span>
+     <span class="w-mid">|</span><span class="s-sh">.</span><span class="s-mid">GPU2 · SM120</span><span class="s-sh">.</span><span class="w-mid">|</span><span class="w-hi">&lt;== P2P ==&gt;</span> <span class="w-mid">|</span><span class="s-sh">.</span><span class="s-mid">GPU3 · SM120</span><span class="s-sh">#</span><span class="w-mid">|</span>
+     <span class="w-mid">|</span><span class="s-sh">=.#.=.:.=.#.=.</span><span class="w-mid">|</span>            <span class="w-mid">|</span><span class="s-sh">:.:.#.=...:...</span><span class="w-mid">|</span>
+     <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>            <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>
+</pre>
+      </div>
+    </div>
+
+    <div class="ledger-box">
+      <h2>Artifact &amp; Host Manifest</h2>
+      <table class="spec-table">
+        <tr><th>Hardware</th><td>4× RTX PRO 6000 (96 GB)</td></tr>
+        <tr><th>GHCR Image</th><td><code>ghcr.io/kacper-daftcode/vllm-moet:qwen38-20073</code></td></tr>
+        <tr><th>Dockerfile</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/Dockerfile.sm120-qwen38" target="_blank" rel="noopener">Dockerfile.sm120-qwen38</a></td></tr>
+        <tr><th>Launcher</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/docker/sm120/run-qwen38.sh" target="_blank" rel="noopener">docker/sm120/run-qwen38.sh</a></td></tr>
+        <tr><th>HuggingFace</th><td><a href="https://huggingface.co/Qwen/Qwen3.8-Flash-Next-FP8" target="_blank" rel="noopener">Qwen/Qwen3.8-Flash-Next-FP8</a> <span style="color:var(--stone)">(180 GB)</span></td></tr>
+        <tr><th>Host RAM</th><td>64 GiB min &middot; 128 GiB recommended</td></tr>
+        <tr><th>Free Disk</th><td>&ge; 220 GB</td></tr>
+        <tr><th>PCIe P2P</th><td>Required</td></tr>
+        <tr><th>Driver</th><td>590.x (610.43.02 tested)</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <nav class="plate-nav" aria-label="Plate pagination">
+    <div><a href="../recipes/qwen4-35b-exl3-1x5090.html">&larr; Plate VI: Qwen4-35B-A3B (EXL3 5.75 + trellis-kv)</a></div>
+    <div><a href="../recipes/ripple-65b-4xpro6000.html">Plate VIII: Ripple-65B Preview (+ DFlash2) &rarr;</a></div>
+  </nav>
+
+</main>
+
+<footer class="site-footer">
+  <span>THE PIRATE LAB · EDITION 01</span>
+  <span>
+    <a href="https://github.com/kacper-daftcode/vLLM-Moet" target="_blank" rel="noopener">GITHUB</a>
+    &nbsp;·&nbsp;
+    <a href="https://huggingface.co/thepiratelab" target="_blank" rel="noopener">HUGGINGFACE</a>
+    &nbsp;·&nbsp;
+    <a href="https://blackwellsmatter.com" target="_blank" rel="noopener">BLACKWELLSMATTER</a>
+    &nbsp;·&nbsp;
+    <a href="../catalog.json">CATALOG.JSON</a>
+  </span>
+</footer>
+
+<script src="../assets/app.js"></script>
+</body>
+</html>

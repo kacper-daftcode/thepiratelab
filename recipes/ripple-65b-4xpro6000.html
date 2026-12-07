@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plate VIII: Ripple-65B Preview (+ DFlash2) — The Pirate Lab</title>
+<meta name="description" content="Ripple-65B Preview (+ DFlash2) on 4× RTX PRO 6000 (96 GB): 740 tok/s (attn-MXFP8) / 630 tok/s (NVFP4) code. Copy-paste agent deployment prompt backed by vLLM-Moet.">
+<meta property="og:title" content="Plate VIII: Ripple-65B Preview (+ DFlash2) — The Pirate Lab">
+<meta property="og:description" content="Ripple-65B Preview (+ DFlash2) on 4× RTX PRO 6000 (96 GB): 740 tok/s (attn-MXFP8) / 630 tok/s (NVFP4) code. Copy-paste agent deployment prompt backed by vLLM-Moet.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">The Pirate Lab</span>
+      <span class="brand-sub">Blackwell Archive</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="../index.html#plates" class="active">Plates</a>
+      <a href="../index.html#architecture">Black Magic</a>
+      <a href="https://github.com/kacper-daftcode/vLLM-Moet" target="_blank" rel="noopener">vLLM-Moet</a>
+      <a href="https://blackwellsmatter.com" target="_blank" rel="noopener">Silicon Notes</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="crumb">
+    <a href="../index.html">The Pirate Lab</a> &nbsp;/&nbsp; <a href="../index.html#plates">Plates</a> &nbsp;/&nbsp; Plate VIII
+  </div>
+
+  <!-- Framed Recipe Monograph Hero Box -->
+  <section class="monograph-plate">
+    <div class="plate-head">
+      <div class="plate-title-group">
+        <div class="plate-kicker">RECIPE MONOGRAPH &middot; PLATE VIII</div>
+        <h1 class="plate-title">Ripple-65B Preview (+ DFlash2)</h1>
+        <p class="plate-binomial">Ripple-65B Preview · Dense + DFlash2 SM120</p>
+      </div>
+      <div class="plate-coords">
+        SM_120 · TP4 · 512K CTX<br>DYN K=15/11/7 · UBATCH=2
+      </div>
+    </div>
+
+    <div class="herobox-metrics">
+      
+      <div class="hb-metric">
+        <span class="hb-label">Decode · C=1</span>
+        <span class="hb-value">740 tok/s</span>
+        <span class="hb-sub">630 on stock NVFP4 · 71 st/s</span>
+      </div>
+
+      <div class="hb-metric">
+        <span class="hb-label">Decode · C=8</span>
+        <span class="hb-value">3,350 tok/s</span>
+        <span class="hb-sub">3,050 NVFP4 · 48.4 steps/s</span>
+      </div>
+
+      <div class="hb-metric">
+        <span class="hb-label">Decode · C=32</span>
+        <span class="hb-value">5,800 tok/s</span>
+        <span class="hb-sub">5,100 NVFP4 · DECODE_UBATCH=2</span>
+      </div>
+
+      <div class="hb-metric">
+        <span class="hb-label">GPU KV Pool</span>
+        <span class="hb-value">3.27M tok</span>
+        <span class="hb-sub">512K ctx · BF16 KV</span>
+      </div>
+    </div>
+
+    <!-- One-Click Agent Deployment Prompt -->
+    <div class="prompt-folio">
+      <div class="prompt-head">
+        <span class="prompt-title">Agent Deployment Prompt &middot; Paste into Cursor / Claude Code / Codex</span>
+        <button type="button" class="btn btn-brass btn-sm" data-copy-prompt="1" data-copy-target="agent-prompt-text">Copy Prompt</button>
+      </div>
+      <pre class="prompt-body" id="agent-prompt-text">Deploy Ripple-65B Preview (+ DFlash2) on my 4× RTX PRO 6000 (96 GB) following the vLLM-Moet recipe `recipes/ripple-65b-4xpro6000.md` from https://github.com/kacper-daftcode/vLLM-Moet.
+1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py ripple-65b-4xpro6000` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
+2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:ripple-r7` (fallback: build `Dockerfile.sm120-ripple`).
+3. Download `ricursiveAI/Ripple-65B-Preview-NVFP4, ricursiveAI/Ripple-65B-Preview-DFlash2` from HuggingFace.
+4. Launch `docker/sm120/run-ripple.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py ripple-65b-4xpro6000 --url &lt;server-url&gt;`.</pre>
+      <div class="prompt-foot">
+        <span>PRE-FLIGHT: <code>python3 tools/moet_preflight.py ripple-65b-4xpro6000</code></span>
+        <span>VERIFY: <code>python3 tools/moet_verify.py ripple-65b-4xpro6000 --url &lt;url&gt;</code></span>
+      </div>
+    </div>
+
+    <div class="plate-actions">
+      <a class="btn" href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/recipes/ripple-65b-4xpro6000.md" target="_blank" rel="noopener">Agent Runbook (.md)</a>
+      <a class="btn" href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/docs/ripple-sm120.md" target="_blank" rel="noopener">Technical Reference</a>
+      <a class="btn" href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/docs/ripple-sm120.md" target="_blank" rel="noopener">Silicon Benchmark Record</a>
+    </div>
+
+    <div class="plate-colophon">
+      <span>SM_120</span>
+      <span>QUALITY GATE: GSM8K-200 194/200, needle 6/6 to 399K, bit-exact P2P AR &amp; VMM</span>
+      <span>PLATE VIII</span>
+    </div>
+  </section>
+
+  <!-- Monograph Technical Notes + Spec Ledger -->
+  <section class="detail-grid">
+    <div class="ledger-box">
+      <h2>What Makes This Plate Fast</h2>
+      <ul class="notes-list">
+        <li>PCIe P2P push all-reduce (shared with DeepSeek, bit-exact with NCCL) cuts 170 per-step all-reduces (+14% at C=8).</li>
+<li>Schedule-aware dynamic DFlash2 drafter (<code>k=15/11/7</code> by batch size) keeps <code>k=15</code> single-stream speed while gaining +6.5% at C=32.</li>
+<li>Two-microbatch TP decode (<code>DECODE_UBATCH=2</code>) overlaps half-batch all-reduces with GEMMs at 16–32 concurrent requests.</li>
+<li>Optional MXFP8 attention projection repacking + opt-in SM120 GDDR7 hardware VMM scale compression (<code>-r7</code>, 20/20 greedy bit-exact); GSM8K-200 <code>194/200</code>, needle 6/6 to 399K.</li>
+      </ul>
+      <div style="margin-top:20px;">
+        <div class="micro" style="margin-bottom:8px;">Hardware Topology Specimen</div>
+        <pre class="topo-art" aria-hidden="true">
+     <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>            <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>
+     <span class="w-mid">|</span><span class="s-sh">:...=.:.:.#.:.</span><span class="w-mid">|</span>            <span class="w-mid">|</span><span class="s-sh">:.#.:...#.:.#.</span><span class="w-mid">|</span>
+     <span class="w-mid">|</span><span class="s-sh">.</span><span class="s-hi">GPU0 · SM120</span><span class="s-sh">:</span><span class="w-mid">|</span><span class="w-hi">&lt;== P2P ==&gt;</span> <span class="w-mid">|</span><span class="s-sh">.</span><span class="s-hi">GPU1 · SM120</span><span class="s-sh">.</span><span class="w-mid">|</span>
+     <span class="w-mid">|</span><span class="s-sh">=.=.:...:.#.=.</span><span class="w-mid">|</span>            <span class="w-mid">|</span><span class="s-sh">:.=...#.:.#.:.</span><span class="w-mid">|</span>
+     <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>            <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>
+            <span class="w-mid">||</span>                          <span class="w-mid">||</span>
+            <span class="w-mid">||</span>      <span class="p-bone">ce_comm_v2 RING</span>     <span class="w-mid">||</span>
+            <span class="w-mid">||</span>                          <span class="w-mid">||</span>
+     <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>            <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>
+     <span class="w-mid">|</span><span class="s-sh">#...:.#.#...:.</span><span class="w-mid">|</span>            <span class="w-mid">|</span><span class="s-sh">:.:.......:.#.</span><span class="w-mid">|</span>
+     <span class="w-mid">|</span><span class="s-sh">.</span><span class="s-mid">GPU2 · SM120</span><span class="s-sh">.</span><span class="w-mid">|</span><span class="w-hi">&lt;== P2P ==&gt;</span> <span class="w-mid">|</span><span class="s-sh">.</span><span class="s-mid">GPU3 · SM120</span><span class="s-sh">#</span><span class="w-mid">|</span>
+     <span class="w-mid">|</span><span class="s-sh">=.#.=.:.=.#.=.</span><span class="w-mid">|</span>            <span class="w-mid">|</span><span class="s-sh">:.:.#.=...:...</span><span class="w-mid">|</span>
+     <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>            <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>
+</pre>
+      </div>
+    </div>
+
+    <div class="ledger-box">
+      <h2>Artifact &amp; Host Manifest</h2>
+      <table class="spec-table">
+        <tr><th>Hardware</th><td>4× RTX PRO 6000 (96 GB)</td></tr>
+        <tr><th>GHCR Image</th><td><code>ghcr.io/kacper-daftcode/vllm-moet:ripple-r7</code></td></tr>
+        <tr><th>Dockerfile</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/Dockerfile.sm120-ripple" target="_blank" rel="noopener">Dockerfile.sm120-ripple</a></td></tr>
+        <tr><th>Launcher</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/docker/sm120/run-ripple.sh" target="_blank" rel="noopener">docker/sm120/run-ripple.sh</a></td></tr>
+        <tr><th>HuggingFace</th><td><a href="https://huggingface.co/ricursiveAI/Ripple-65B-Preview-NVFP4" target="_blank" rel="noopener">ricursiveAI/Ripple-65B-Preview-NVFP4</a> <span style="color:var(--stone)">(57 GB)</span><br><a href="https://huggingface.co/ricursiveAI/Ripple-65B-Preview-DFlash2" target="_blank" rel="noopener">ricursiveAI/Ripple-65B-Preview-DFlash2</a> <span style="color:var(--stone)">(8 GB)</span></td></tr>
+        <tr><th>Host RAM</th><td>128 GiB min &middot; 256 GiB recommended</td></tr>
+        <tr><th>Free Disk</th><td>&ge; 120 GB</td></tr>
+        <tr><th>PCIe P2P</th><td>Required</td></tr>
+        <tr><th>Driver</th><td>590.x (610.43.02 tested)</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <nav class="plate-nav" aria-label="Plate pagination">
+    <div><a href="../recipes/qwen38-flash-4xpro6000.html">&larr; Plate VII: Qwen3.8-Flash-Next-FP8 (177B-A6B)</a></div>
+    <div><a href="../recipes/inkling2-4xpro6000.html">Plate IX: Inkling-2-Small (594B MoE) &rarr;</a></div>
+  </nav>
+
+</main>
+
+<footer class="site-footer">
+  <span>THE PIRATE LAB · EDITION 01</span>
+  <span>
+    <a href="https://github.com/kacper-daftcode/vLLM-Moet" target="_blank" rel="noopener">GITHUB</a>
+    &nbsp;·&nbsp;
+    <a href="https://huggingface.co/thepiratelab" target="_blank" rel="noopener">HUGGINGFACE</a>
+    &nbsp;·&nbsp;
+    <a href="https://blackwellsmatter.com" target="_blank" rel="noopener">BLACKWELLSMATTER</a>
+    &nbsp;·&nbsp;
+    <a href="../catalog.json">CATALOG.JSON</a>
+  </span>
+</footer>
+
+<script src="../assets/app.js"></script>
+</body>
+</html>

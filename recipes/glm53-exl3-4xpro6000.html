@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plate III: GLM-5.3 (753B, EXL3 3.08 bpw) — The Pirate Lab</title>
+<meta name="description" content="GLM-5.3 (753B, EXL3 3.08 bpw) on 4× RTX PRO 6000 (96 GB): 118 tok/s (25.3 ms/step, MTP3). Copy-paste agent deployment prompt backed by vLLM-Moet.">
+<meta property="og:title" content="Plate III: GLM-5.3 (753B, EXL3 3.08 bpw) — The Pirate Lab">
+<meta property="og:description" content="GLM-5.3 (753B, EXL3 3.08 bpw) on 4× RTX PRO 6000 (96 GB): 118 tok/s (25.3 ms/step, MTP3). Copy-paste agent deployment prompt backed by vLLM-Moet.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">The Pirate Lab</span>
+      <span class="brand-sub">Blackwell Archive</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="../index.html#plates" class="active">Plates</a>
+      <a href="../index.html#architecture">Black Magic</a>
+      <a href="https://github.com/kacper-daftcode/vLLM-Moet" target="_blank" rel="noopener">vLLM-Moet</a>
+      <a href="https://blackwellsmatter.com" target="_blank" rel="noopener">Silicon Notes</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="crumb">
+    <a href="../index.html">The Pirate Lab</a> &nbsp;/&nbsp; <a href="../index.html#plates">Plates</a> &nbsp;/&nbsp; Plate III
+  </div>
+
+  <!-- Framed Recipe Monograph Hero Box -->
+  <section class="monograph-plate">
+    <div class="plate-head">
+      <div class="plate-title-group">
+        <div class="plate-kicker">RECIPE MONOGRAPH &middot; PLATE III</div>
+        <h1 class="plate-title">GLM-5.3 (753B, EXL3 3.08 bpw)</h1>
+        <p class="plate-binomial">GLM-5.3 · 753B EXL3 3.08 bpw · 4-Card Lean</p>
+      </div>
+      <div class="plate-coords">
+        SM_120 · TP4×PP1 · DCP=2<br>750K CTX · EXL3ARENA 128M
+      </div>
+    </div>
+
+    <div class="herobox-metrics">
+      
+      <div class="hb-metric">
+        <span class="hb-label">Decode · C=1</span>
+        <span class="hb-value">118 tok/s</span>
+        <span class="hb-sub">25.3 ms/step · MTP3</span>
+      </div>
+
+      <div class="hb-metric">
+        <span class="hb-label">Decode · C=32</span>
+        <span class="hb-value">646 tok/s</span>
+        <span class="hb-sub">137.0 ms/step · m8_l2ef</span>
+      </div>
+
+      <div class="hb-metric">
+        <span class="hb-label">Cold Prefill</span>
+        <span class="hb-value">2.73K tok/s</span>
+        <span class="hb-sub">750K needle in 340.9 s (2.2K)</span>
+      </div>
+
+      <div class="hb-metric">
+        <span class="hb-label">GPU KV Pool</span>
+        <span class="hb-value">838,912 tok</span>
+        <span class="hb-sub">750K ctx · +50% vs 3.24 bpw</span>
+      </div>
+    </div>
+
+    <!-- One-Click Agent Deployment Prompt -->
+    <div class="prompt-folio">
+      <div class="prompt-head">
+        <span class="prompt-title">Agent Deployment Prompt &middot; Paste into Cursor / Claude Code / Codex</span>
+        <button type="button" class="btn btn-brass btn-sm" data-copy-prompt="1" data-copy-target="agent-prompt-text">Copy Prompt</button>
+      </div>
+      <pre class="prompt-body" id="agent-prompt-text">Deploy GLM-5.3 (753B, EXL3 3.08 bpw) on my 4× RTX PRO 6000 (96 GB) following the vLLM-Moet recipe `recipes/glm53-exl3-4xpro6000.md` from https://github.com/kacper-daftcode/vLLM-Moet.
+1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py glm53-exl3-4xpro6000` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
+2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:glm53-exl3-r1` (fallback: build `Dockerfile.sm120-glm53`).
+3. Download `thepiratelab/GLM-5.3-EXL3-3.08bpw` from HuggingFace.
+4. Launch `docker/sm120/run-glm53-exl3.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py glm53-exl3-4xpro6000 --url &lt;server-url&gt;`.</pre>
+      <div class="prompt-foot">
+        <span>PRE-FLIGHT: <code>python3 tools/moet_preflight.py glm53-exl3-4xpro6000</code></span>
+        <span>VERIFY: <code>python3 tools/moet_verify.py glm53-exl3-4xpro6000 --url &lt;url&gt;</code></span>
+      </div>
+    </div>
+
+    <div class="plate-actions">
+      <a class="btn" href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/recipes/glm53-exl3-4xpro6000.md" target="_blank" rel="noopener">Agent Runbook (.md)</a>
+      <a class="btn" href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/docs/glm53-sm120.md" target="_blank" rel="noopener">Technical Reference</a>
+      <a class="btn" href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/docs/benchmarks/glm53-exl3-sm120-2026-12-05-4x750k.md" target="_blank" rel="noopener">Silicon Benchmark Record</a>
+    </div>
+
+    <div class="plate-colophon">
+      <span>SM_120</span>
+      <span>QUALITY GATE: 3/3 chat needle @ 500K &amp; 750K, −7.54% lower KL vs 3.24 bpw, 0 Xids</span>
+      <span>PLATE III</span>
+    </div>
+  </section>
+
+  <!-- Monograph Technical Notes + Spec Ledger -->
+  <section class="detail-grid">
+    <div class="ledger-box">
+      <h2>What Makes This Plate Fast</h2>
+      <ul class="notes-list">
+        <li>Per-expert sensitivity-mixed EXL3 MUL1 (<code>3.08 bpw</code>: 1,536 experts at <code>K=4</code> across 70 mixed layers) cuts <code>13.5 GiB</code> while <em>lowering</em> KL vs BF16 by <code>−7.54%</code> over <code>3.24 bpw</code>.</li>
+<li><code>Exl3Arena</code> packs mixed-K trellis &amp; scale slices into exact 128 MiB power-of-2 slabs, reclaiming <code>1.14 GiB/card</code> from PyTorch allocator rounding and unlocking <strong>750K context on 4 cards</strong>.</li>
+<li>Warp-specialized 8+8 SASS prefill (<code>x4c-ws8-v3</code>, <code>HMMA Y=1</code>), <code>L2::evict_first</code> decode cubins (<code>m8_l2ef</code>), deterministic <code>x4c_out</code> gather (zero <code>atomicAdd</code>), and <code>DCP=2</code> replica-pair indexer split.</li>
+<li>NUMA-local single-mmap CPU KV offload auto-sizes to host RAM (60 KiB/tok at <code>DCP=2</code>); 3/3 exact chat needle @ 500K &amp; 750K with 0 preemptions and 0 Xids.</li>
+      </ul>
+      <div style="margin-top:20px;">
+        <div class="micro" style="margin-bottom:8px;">Hardware Topology Specimen</div>
+        <pre class="topo-art" aria-hidden="true">
+     <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>            <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>
+     <span class="w-mid">|</span><span class="s-sh">:...=.:.:.#.:.</span><span class="w-mid">|</span>            <span class="w-mid">|</span><span class="s-sh">:.#.:...#.:.#.</span><span class="w-mid">|</span>
+     <span class="w-mid">|</span><span class="s-sh">.</span><span class="s-hi">GPU0 · SM120</span><span class="s-sh">:</span><span class="w-mid">|</span><span class="w-hi">&lt;== P2P ==&gt;</span> <span class="w-mid">|</span><span class="s-sh">.</span><span class="s-hi">GPU1 · SM120</span><span class="s-sh">.</span><span class="w-mid">|</span>
+     <span class="w-mid">|</span><span class="s-sh">=.=.:...:.#.=.</span><span class="w-mid">|</span>            <span class="w-mid">|</span><span class="s-sh">:.=...#.:.#.:.</span><span class="w-mid">|</span>
+     <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>            <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>
+            <span class="w-mid">||</span>                          <span class="w-mid">||</span>
+            <span class="w-mid">||</span>      <span class="p-bone">ce_comm_v2 RING</span>     <span class="w-mid">||</span>
+            <span class="w-mid">||</span>                          <span class="w-mid">||</span>
+     <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>            <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>
+     <span class="w-mid">|</span><span class="s-sh">#...:.#.#...:.</span><span class="w-mid">|</span>            <span class="w-mid">|</span><span class="s-sh">:.:.......:.#.</span><span class="w-mid">|</span>
+     <span class="w-mid">|</span><span class="s-sh">.</span><span class="s-mid">GPU2 · SM120</span><span class="s-sh">.</span><span class="w-mid">|</span><span class="w-hi">&lt;== P2P ==&gt;</span> <span class="w-mid">|</span><span class="s-sh">.</span><span class="s-mid">GPU3 · SM120</span><span class="s-sh">#</span><span class="w-mid">|</span>
+     <span class="w-mid">|</span><span class="s-sh">=.#.=.:.=.#.=.</span><span class="w-mid">|</span>            <span class="w-mid">|</span><span class="s-sh">:.:.#.=...:...</span><span class="w-mid">|</span>
+     <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>            <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>
+</pre>
+      </div>
+    </div>
+
+    <div class="ledger-box">
+      <h2>Artifact &amp; Host Manifest</h2>
+      <table class="spec-table">
+        <tr><th>Hardware</th><td>4× RTX PRO 6000 (96 GB)</td></tr>
+        <tr><th>GHCR Image</th><td><code>ghcr.io/kacper-daftcode/vllm-moet:glm53-exl3-r1</code></td></tr>
+        <tr><th>Dockerfile</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/Dockerfile.sm120-glm53" target="_blank" rel="noopener">Dockerfile.sm120-glm53</a></td></tr>
+        <tr><th>Launcher</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/docker/sm120/run-glm53-exl3.sh" target="_blank" rel="noopener">docker/sm120/run-glm53-exl3.sh</a></td></tr>
+        <tr><th>HuggingFace</th><td><a href="https://huggingface.co/thepiratelab/GLM-5.3-EXL3-3.08bpw" target="_blank" rel="noopener">thepiratelab/GLM-5.3-EXL3-3.08bpw</a> <span style="color:var(--stone)">(315 GB)</span></td></tr>
+        <tr><th>Host RAM</th><td>64 GiB min &middot; 256 GiB recommended</td></tr>
+        <tr><th>Free Disk</th><td>&ge; 400 GB</td></tr>
+        <tr><th>PCIe P2P</th><td>Required</td></tr>
+        <tr><th>Driver</th><td>610.43.02 tested (avoid docker kill on busy containers)</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <nav class="plate-nav" aria-label="Plate pagination">
+    <div><a href="../recipes/deepseek-v41-hybrid-5090.html">&larr; Plate II: DeepSeek-V4.1-Flash (MoET Hybrid)</a></div>
+    <div><a href="../recipes/glm53-exl3-8xpro6000.html">Plate IV: GLM-5.3 (753B, EXL3 3.08 bpw) &rarr;</a></div>
+  </nav>
+
+</main>
+
+<footer class="site-footer">
+  <span>THE PIRATE LAB · EDITION 01</span>
+  <span>
+    <a href="https://github.com/kacper-daftcode/vLLM-Moet" target="_blank" rel="noopener">GITHUB</a>
+    &nbsp;·&nbsp;
+    <a href="https://huggingface.co/thepiratelab" target="_blank" rel="noopener">HUGGINGFACE</a>
+    &nbsp;·&nbsp;
+    <a href="https://blackwellsmatter.com" target="_blank" rel="noopener">BLACKWELLSMATTER</a>
+    &nbsp;·&nbsp;
+    <a href="../catalog.json">CATALOG.JSON</a>
+  </span>
+</footer>
+
+<script src="../assets/app.js"></script>
+</body>
+</html>

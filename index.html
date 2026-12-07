@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Pirate Lab — Blackwell Silicon Monograph &amp; Agent Recipes</title>
+<meta name="description" content="Bare-metal Blackwell (sm_120 / sm_103a) inference recipes for frontier MoE models — custom SASS, 4-bit trellis-kv, and one-prompt deployment for AI coding agents.">
+<meta property="og:title" content="The Pirate Lab — Blackwell Silicon Monograph &amp; Agent Recipes">
+<meta property="og:description" content="Bare-metal Blackwell (sm_120 / sm_103a) inference recipes for frontier MoE models — custom SASS, 4-bit trellis-kv, and one-prompt deployment for AI coding agents.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">The Pirate Lab</span>
+      <span class="brand-sub">Blackwell Archive</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="index.html#plates" class="active">Plates</a>
+      <a href="index.html#architecture">Black Magic</a>
+      <a href="https://github.com/kacper-daftcode/vLLM-Moet" target="_blank" rel="noopener">vLLM-Moet</a>
+      <a href="https://blackwellsmatter.com" target="_blank" rel="noopener">Silicon Notes</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- SILVA-inspired Framed Monograph Plate -->
+  <section class="monograph-plate" aria-label="The Pirate Lab Monograph">
+    <div class="plate-head">
+      <div class="plate-title-group">
+        <div class="plate-kicker">SILICON MONOGRAPH &middot; PLATE 00</div>
+        <h1 class="plate-title">THE PIRATE LAB</h1>
+        <p class="plate-binomial">Navis nigra &middot; sm_120 &amp; sm_103a.</p>
+        <p class="plate-lead">
+          Field-verified inference recipes for frontier Mixture-of-Experts models on NVIDIA Blackwell.
+          Hand-scheduled SASS, 4-bit trellis KV, zero-stall offload — packaged as one-prompt runbooks
+          for your coding agent.
+        </p>
+      </div>
+      <div class="plate-coords">
+        52&deg;13&prime;N &middot; 21&deg;00&prime;E<br>
+        BLACKWELL FIELD STUDY<br>
+        303 CUBINS &middot; 10 PLATES
+      </div>
+    </div>
+
+    <div class="ascii-stage" aria-hidden="true">
+      <pre class="ascii-art">                                                   <span class="w-lo">=</span><span class="s-sh">:</span><span class="s-lo">;;</span><span class="s-mid">-=++**=</span><span class="s-lo">:</span>
+                                                  <span class="w-lo">.</span><span class="w-hi">H</span><span class="s-mid">**+++===</span><span class="s-lo">-;;</span><span class="s-sh">,</span>
+                                              <span class="w-lo">.</span><span class="r-ln">\\\</span><span class="w-lo">-</span><span class="w-hi">#</span><span class="r-ln">\\\\\\</span><span class="w-lo">.</span><span class="r-ln">\\</span>
+                                         <span class="r-ln">\\\</span><span class="w-lo">..</span><span class="s-sh">:</span><span class="s-mid">=+**</span><span class="s-hi">**##*</span><span class="s-mid">*</span><span class="s-hi">*</span><span class="s-mid">+</span><span class="s-sh">,</span><span class="r-ln">\\\//////</span>        <span class="w-lo">=</span><span class="s-lo">:;-</span><span class="s-mid">-==</span><span class="s-lo">;</span><span class="s-sh">:</span>
+                                    <span class="r-ln">\\\\\\</span>     <span class="s-lo">;-</span><span class="s-mid">=+**+</span><span class="s-hi">*#</span><span class="s-mid">**</span><span class="s-hi">*</span><span class="s-mid">*</span><span class="s-lo">-</span><span class="s-sh">.</span>      <span class="r-ln">/////////</span><span class="w-hi">#</span><span class="s-lo">:</span><span class="s-sh">,,</span>
+                               <span class="s-sh">.</span><span class="r-ln">\</span><span class="s-sh">,</span><span class="r-ln">\\\</span>          <span class="s-lo">:-</span><span class="s-mid">=++*+*</span><span class="s-hi">**</span><span class="s-mid">+**+=</span>         <span class="w-lo">:::</span><span class="s-lo">-;-</span><span class="w-hi">#</span><span class="s-mid">-=-=</span><span class="s-lo">--</span>                            <span class="p-bone">:</span>
+                          <span class="s-hi">%</span><span class="s-mid">+++==</span><span class="s-lo">;</span>             <span class="s-sh">.</span><span class="s-lo">;-</span><span class="s-mid">==*++***+*++=</span>           <span class="s-sh">.</span><span class="s-lo">;</span><span class="s-mid">=+*+</span><span class="s-hi">##*</span><span class="s-mid">*</span><span class="s-hi">*</span><span class="s-mid">=</span><span class="s-sh">,</span>
+                         <span class="w-lo">:</span><span class="w-mid">*</span>                   <span class="s-lo">:--</span><span class="s-mid">=++++*+++++=</span><span class="s-sh">.</span>            <span class="s-lo">;</span><span class="s-mid">==*</span><span class="s-hi">*</span><span class="s-mid">+</span><span class="s-hi">##*</span><span class="s-mid">*</span><span class="s-hi">#</span><span class="s-mid">+</span><span class="s-sh">:</span>
+                     <span class="w-lo">.</span><span class="s-sh">,</span><span class="s-lo">-</span><span class="s-mid">=++**++=</span><span class="s-sh">.</span>            <span class="s-sh">.::</span><span class="s-lo">::-</span><span class="s-mid">*</span><span class="s-lo">:;;:;:::</span>             <span class="s-sh">.</span><span class="s-lo">--</span><span class="s-mid">++*+</span><span class="s-hi">**</span><span class="s-mid">**</span><span class="s-hi">*</span><span class="s-mid">*</span><span class="s-lo">;</span>
+                       <span class="s-lo">;-</span><span class="s-mid">==+++++=</span><span class="s-sh">:</span>              <span class="w-hi">I#HHH#</span><span class="w-mid">+</span>                  <span class="s-lo">:-</span><span class="s-mid">==*+*</span><span class="s-hi">#</span><span class="s-mid">*+**</span><span class="s-lo">-</span>
+                       <span class="s-lo">;;</span><span class="s-mid">==++*=++=</span><span class="s-sh">,</span>             <span class="w-lo">.:-</span><span class="w-hi">#</span><span class="w-lo">::</span>                  <span class="s-sh">.,</span><span class="s-lo">:::</span><span class="s-mid">*</span><span class="s-lo">;-;;;;</span><span class="s-sh">:</span><span class="r-ln">//</span>
+                      <span class="s-sh">.</span><span class="s-lo">:;</span><span class="s-mid">===+++===</span><span class="s-sh">,</span>      <span class="w-lo">....</span><span class="s-lo">-</span><span class="s-mid">==+</span><span class="s-hi">**</span><span class="s-mid">*</span><span class="s-hi">*#%##*#*</span><span class="s-mid">*</span><span class="s-lo">:</span>            <span class="w-lo">:==</span><span class="w-hi">#</span><span class="w-lo">==:</span>  <span class="s-lo">:</span>  <span class="r-ln">//</span>
+                     <span class="r-ln">\</span><span class="s-lo">:;</span><span class="s-mid">-========</span><span class="s-lo">:</span>           <span class="s-sh">,</span><span class="s-lo">;-</span><span class="s-mid">=+**</span><span class="s-hi">***##**##</span><span class="s-mid">*+</span><span class="s-sh">:</span>          <span class="w-lo">.</span><span class="w-mid">II</span><span class="w-hi">##</span><span class="w-mid">*</span><span class="w-lo">:</span>  <span class="s-sh">:</span><span class="s-mid">=</span>  <span class="r-ln">///</span>
+                    <span class="r-ln">\\</span><span class="s-sh">,,:</span><span class="s-lo">:</span><span class="s-mid">=</span><span class="s-lo">:::::</span><span class="s-sh">,</span>             <span class="s-lo">;</span><span class="s-mid">-==+</span><span class="s-hi">**</span><span class="s-mid">*</span><span class="s-hi">**##***##</span><span class="s-mid">+</span><span class="s-lo">-</span>    <span class="w-lo">...</span><span class="s-lo">;</span><span class="s-mid">=+*</span><span class="s-hi">#**#####</span><span class="s-mid">=</span><span class="s-hi">#</span><span class="s-sh">:</span> <span class="r-ln">///</span>
+                    <span class="r-ln">\\</span> <span class="w-lo">-</span><span class="w-hi">HHH#</span><span class="w-mid">*</span>                 <span class="s-lo">---</span><span class="s-mid">=+**++</span><span class="s-hi">*###*</span><span class="s-mid">**</span><span class="s-hi">*</span><span class="s-mid">*+</span><span class="s-lo">-</span>      <span class="s-sh">.</span><span class="s-mid">-=+</span><span class="s-hi">**</span><span class="s-mid">*</span><span class="s-hi">*%#%#</span><span class="s-mid">=*</span><span class="s-hi">%</span><span class="s-mid">-</span><span class="s-sh">.</span> <span class="r-ln">///</span>
+             <span class="w-lo">:</span>    <span class="w-lo">.::-</span><span class="s-lo">;;</span><span class="w-mid">+*I+</span><span class="s-mid">=</span><span class="s-lo">;--;</span><span class="w-lo">:</span>           <span class="s-sh">.</span><span class="s-lo">;-</span><span class="s-mid">==+**+**</span><span class="s-hi">##*</span><span class="s-mid">***</span><span class="s-hi">#</span><span class="s-mid">*+</span><span class="s-lo">-</span>       <span class="s-lo">-</span><span class="s-mid">-=*</span><span class="s-hi">*</span><span class="s-mid">**</span><span class="s-hi">*#%*</span><span class="s-mid">+=</span><span class="s-hi">*%</span><span class="s-mid">+</span><span class="s-sh">,</span> <span class="r-ln">///</span>
+              <span class="w-lo">.--:</span><span class="r-ln">\\</span>  <span class="s-lo">;-</span><span class="s-mid">=+++</span><span class="s-hi">*</span><span class="s-mid">*+*+=</span><span class="s-sh">,</span>          <span class="s-lo">:---</span><span class="s-mid">=+++++*</span><span class="s-hi">#</span><span class="s-mid">**+*</span><span class="s-hi">*</span><span class="s-mid">++-</span>        <span class="s-lo">--</span><span class="s-mid">=++*+</span><span class="s-hi">**##</span><span class="s-mid">*</span><span class="s-lo">-</span><span class="s-mid">*</span><span class="s-hi">##</span><span class="s-mid">=</span><span class="s-lo">;</span>  <span class="r-ln">//</span>
+               <span class="s-lo">:;</span><span class="s-mid">-=+++</span><span class="s-lo">--</span><span class="s-mid">-=+++*</span><span class="s-hi">*</span><span class="s-mid">*+*=</span><span class="s-lo">;</span>        <span class="s-sh">,</span><span class="s-lo">;-</span><span class="s-mid">-=+++++*</span><span class="s-hi">*</span><span class="s-mid">*++***+</span><span class="s-lo">:</span>        <span class="s-sh">.</span><span class="s-lo">;</span><span class="s-mid">==++**</span><span class="s-hi">**#**</span><span class="s-lo">-</span><span class="s-mid">=*</span><span class="s-hi">%</span><span class="s-mid">+</span> <span class="s-mid">+=</span> <span class="r-ln">///</span>
+               <span class="s-sh">,</span><span class="s-lo">;-</span><span class="s-mid">==++</span><span class="s-lo">---</span><span class="s-mid">===++*++++=</span><span class="s-sh">:</span>       <span class="s-sh">,,:</span><span class="s-lo">;;;-</span><span class="s-mid">*</span><span class="s-lo">;;;;;;;;:</span><span class="s-sh">:.</span>         <span class="s-lo">:-</span><span class="s-mid">==+*++*</span><span class="s-hi">##</span><span class="s-mid">*</span><span class="s-hi">*</span><span class="s-mid">--=*</span><span class="s-hi">%</span><span class="s-lo">;</span><span class="s-sh">,</span><span class="s-mid">+</span><span class="s-hi">#</span><span class="s-lo">;</span> <span class="r-ln">//</span>
+               <span class="s-sh">,</span><span class="s-lo">;-</span><span class="s-mid">===+</span><span class="s-lo">;;-</span><span class="s-mid">==+=+*++++=</span><span class="s-lo">;</span>          <span class="r-ln">\</span>  <span class="w-lo">.</span><span class="w-hi">#</span>                   <span class="s-sh">,</span><span class="s-lo">-</span><span class="s-mid">==++++*</span><span class="s-hi">#</span><span class="s-mid">****=</span><span class="s-lo">;</span><span class="s-mid">=+</span><span class="s-hi">#%</span><span class="s-lo">;;</span><span class="s-mid">+</span><span class="s-hi">#*</span><span class="s-sh">,</span><span class="r-ln">///</span>
+               <span class="s-sh">,</span><span class="s-lo">;;</span><span class="s-mid">====</span><span class="s-lo">;;</span><span class="s-mid">=====*++++==</span><span class="s-sh">.</span>         <span class="r-ln">\\</span>  <span class="w-lo">:</span><span class="w-hi">#</span>                      <span class="r-ln">/</span>  <span class="w-hi">#</span>        <span class="s-lo">;</span><span class="s-mid">=++</span><span class="s-hi">#%</span><span class="s-lo">;-</span><span class="s-mid">+</span><span class="s-hi">#0</span><span class="s-mid">+</span> <span class="r-ln">//</span>
+              <span class="r-ln">\</span><span class="s-lo">:;;</span><span class="s-mid">==</span><span class="s-lo">-;--</span><span class="s-mid">==+=+++=++=</span><span class="s-sh">,</span>    <span class="w-lo">....</span><span class="s-lo">;</span><span class="s-mid">==++*</span><span class="s-hi">**</span><span class="s-mid">*</span><span class="s-hi">###*#*#</span><span class="s-mid">**-</span>          <span class="r-ln">//</span>  <span class="w-hi">#</span>        <span class="s-lo">:-</span><span class="s-mid">=+</span><span class="s-hi">*%%</span><span class="s-mid">=-*</span><span class="s-hi">#%%</span><span class="s-lo">;</span><span class="r-ln">///</span>
+              <span class="r-ln">\</span><span class="s-lo">::-</span><span class="s-mid">-</span><span class="s-lo">--</span><span class="s-mid">-</span><span class="s-lo">-</span><span class="s-mid">====</span><span class="s-lo">-:::;::</span><span class="s-sh">.</span>         <span class="s-sh">.</span><span class="s-lo">;-</span><span class="s-mid">-==**+**</span><span class="s-hi">#*</span><span class="s-mid">****</span><span class="s-hi">*</span><span class="s-mid">*+</span><span class="s-lo">-</span>   <span class="w-lo">....</span><span class="s-mid">==+*</span><span class="s-hi">*</span><span class="s-mid">**</span><span class="s-hi">##**#*</span><span class="s-mid">*=</span><span class="s-lo">-</span><span class="s-mid">=+*</span><span class="s-hi">##%</span><span class="s-mid">-=+</span><span class="s-hi">*%0#</span><span class="s-sh">,</span><span class="r-ln">//</span>
+             <span class="r-ln">\</span><span class="s-sh">.</span><span class="s-lo">;;-</span><span class="s-mid">=</span><span class="s-lo">-</span><span class="s-mid">===-==</span><span class="s-lo">-</span><span class="s-sh">.</span>                 <span class="s-lo">:;-</span><span class="s-mid">-=++++**</span><span class="s-hi">*#*</span><span class="s-mid">+****+=</span><span class="s-lo">:</span>     <span class="s-lo">:--</span><span class="s-mid">=+**+*</span><span class="s-hi">##</span><span class="s-mid">****</span><span class="s-lo">;-</span><span class="s-mid">==*</span><span class="s-hi">#%</span><span class="s-mid">*</span><span class="s-lo">-</span><span class="s-mid">=+</span><span class="s-hi">*#00</span><span class="s-mid">+</span><span class="r-ln">///</span>
+          <span class="p-bone">****</span><span class="s-sh">,</span><span class="s-lo">:;</span><span class="s-mid">-</span><span class="s-lo">--</span><span class="s-mid">-+=</span><span class="s-lo">-</span><span class="s-mid">=</span><span class="s-lo">-;</span>                  <span class="s-lo">;-;</span><span class="s-mid">=-=+++++*****+***+=</span><span class="s-sh">:</span>    <span class="s-sh">,</span><span class="s-lo">--</span><span class="s-mid">==*+***</span><span class="s-hi">***</span><span class="s-mid">*</span><span class="s-hi">*</span><span class="s-lo">-;</span><span class="s-mid">==+*</span><span class="s-hi">#%</span><span class="s-mid">=-=+*</span><span class="s-hi">#%%%</span><span class="s-lo">-</span><span class="w-lo">==</span><span class="w-mid">*+</span><span class="w-lo">:</span>
+          <span class="p-bone">****</span><span class="s-mid">===+===+-=-</span><span class="s-lo">--</span>                 <span class="r-ln">\</span><span class="s-lo">:;;-</span><span class="s-mid">-=++++**</span><span class="s-hi">**</span><span class="s-mid">++*+**+=</span><span class="s-lo">;</span>   <span class="r-ln">/</span><span class="s-lo">:;-</span><span class="s-mid">-++++++</span><span class="s-hi">**</span><span class="s-mid">*++=</span><span class="s-lo">;-</span><span class="s-mid">=+*</span><span class="s-hi">###</span><span class="s-lo">;-</span><span class="s-mid">=**</span><span class="s-hi">##%*</span><span class="s-mid">=</span><span class="w-lo">.</span><span class="r-ln">/</span>
+           <span class="r-ln">\</span> <span class="w-hi">HMMMMMMMMHM</span><span class="w-mid">I</span><span class="w-lo">=</span><span class="w-mid">*</span>                 <span class="r-ln">\</span><span class="s-lo">;---</span><span class="s-mid">=+++=++*</span><span class="s-hi">*</span><span class="s-mid">**+++++=</span><span class="s-lo">-</span>    <span class="r-ln">/</span><span class="s-lo">:--</span><span class="s-mid">=++++**</span><span class="s-hi">*#</span><span class="s-mid">*+**++</span><span class="s-lo">;</span><span class="s-sh">..,:</span><span class="s-lo">::</span><span class="s-mid">-+*+</span><span class="s-lo">;</span><span class="s-sh">,</span>
+           <span class="w-lo">.:</span><span class="w-mid">*</span><span class="w-hi">MM</span><span class="p-bone">***</span><span class="w-hi">M</span><span class="p-bone">***</span><span class="w-hi">HMHH</span><span class="w-lo">=</span>               <span class="r-ln">\</span><span class="s-lo">;;;</span><span class="s-mid">--==++++*</span><span class="s-hi">*</span><span class="s-mid">+++++++=</span><span class="s-lo">:</span>     <span class="r-ln">/</span><span class="s-lo">;;</span><span class="s-mid">-==+++**</span><span class="s-hi">*</span><span class="s-mid">*+**+=</span><span class="s-lo">;</span>    <span class="w-lo">-</span><span class="w-mid">+*+</span><span class="w-lo">-</span><span class="r-ln">/</span>
+              <span class="w-hi">MH</span><span class="p-bone">*******</span><span class="w-hi">MHMMMH</span><span class="w-mid">+</span>             <span class="s-sh">,</span><span class="s-lo">;;-</span><span class="s-mid">-=++==++*++=+++=</span><span class="s-lo">;</span><span class="s-sh">.</span>     <span class="s-sh">.</span><span class="s-lo">;;-</span><span class="s-mid">==+++*****</span><span class="s-hi">*%##</span><span class="w-mid">+</span><span class="w-lo">-=</span><span class="w-mid">+</span><span class="w-hi">##</span><span class="w-mid">*</span><span class="w-lo">:</span>
+              <span class="w-mid">*</span><span class="w-hi">HHHH#H#HHHHHHHHH</span><span class="w-mid">*</span><span class="w-lo">:</span>         <span class="r-ln">\\</span>      <span class="w-lo">.</span><span class="w-hi">#</span>                  <span class="r-ln">/</span>     <span class="w-lo">.</span><span class="w-hi">#</span><span class="w-lo">=</span><span class="w-mid">+*</span><span class="w-hi">##HHHHHHHHH##</span><span class="w-mid">+</span>
+              <span class="w-lo">:</span><span class="w-hi">H#HHH##HH#H#HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH#HH###H#I</span><span class="w-lo">:</span>
+               <span class="w-mid">*</span><span class="w-hi">#I######I####I##II###II###II#######I############I#I##I####II############I#I</span><span class="w-mid">+</span>
+               <span class="w-lo">:</span><span class="w-mid">IIIII**IIIII+</span><span class="w-lo">:=</span><span class="w-mid">III*</span><span class="w-lo">:=</span><span class="w-mid">*II*</span><span class="w-lo">:-</span><span class="w-mid">IIII</span><span class="w-lo">-:</span><span class="w-mid">IIII</span><span class="w-lo">--</span><span class="w-mid">*III</span><span class="w-lo">=:</span><span class="w-mid">*I*I</span><span class="w-lo">=:</span><span class="w-mid">+III+</span><span class="w-lo">:</span><span class="w-mid">+III+</span><span class="w-lo">-=</span><span class="w-mid">IIIIIIIII+</span><span class="w-lo">.</span>
+                <span class="w-lo">:</span><span class="w-mid">IIIIIIIIIII*</span><span class="w-lo">-</span><span class="w-mid">=III*</span><span class="w-lo">-</span><span class="w-mid">=III*</span><span class="w-lo">-=</span><span class="w-mid">IIII</span><span class="w-lo">--</span><span class="w-mid">IIII</span><span class="w-lo">=-</span><span class="w-mid">*III</span><span class="w-lo">=-</span><span class="w-mid">*III=</span><span class="w-lo">-</span><span class="w-mid">+III+</span><span class="w-lo">-</span><span class="w-mid">+I*I*</span><span class="w-lo">-</span><span class="w-mid">+</span><span class="w-hi">I</span><span class="w-mid">IIIIIII</span><span class="w-lo">-</span>
+                  <span class="w-lo">-</span><span class="w-mid">+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++</span><span class="w-lo">=.</span>
+                   <span class="w-lo">.</span><span class="w-mid">++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++</span><span class="w-lo">=.</span>
+                     <span class="w-lo">:---===-==--=-=====---=-========----=====-=======-==----=====-.</span>
+                      <span class="w-lo">.:::::::::::.::.:.::::::::::::::::::::::.::.:::.:::::::::.:.</span>
+                  <span class="sea-lo">,-,,,,,,</span>      <span class="sea-lo">-,,,,,,,,</span>      <span class="sea-lo">-,,-,---,</span>      <span class="sea-lo">,,,,,,,,,</span>      <span class="sea-lo">,,,,,,,,,</span>
+             <span class="sea-lo">,.,,.,.,,</span>      <span class="sea-lo">,,,,.,.,,</span>      <span class="sea-lo">,.,,,,.,.</span>      <span class="sea-lo">,,,,.,,.,</span>      <span class="sea-lo">,,,,,,...</span>      <span class="sea-lo">,,.,,..</span>
+                <span class="sea-lo">..</span>      <span class="sea-lo">.........</span>      <span class="sea-lo">.........</span>      <span class="sea-lo">.........</span>      <span class="sea-lo">.........</span>      <span class="sea-lo">.......</span>
+
+                       <span class="sea-lo">..</span>      <span class="sea-lo">.........</span>      <span class="sea-lo">.........</span>      <span class="sea-lo">.........</span>      <span class="sea-lo">.......</span>
+                                <span class="sea-lo">....</span>      <span class="sea-lo">.........</span>      <span class="sea-lo">.........</span>      <span class="sea-lo">.</span>
+
+                                         <span class="sea-lo">..</span>      <span class="sea-lo">.........</span></pre>
+    </div>
+
+    <div class="plate-actions">
+      <a class="btn btn-brass" href="#plates">Browse 10 Recipe Plates &darr;</a>
+      <a class="btn" href="https://github.com/kacper-daftcode/vLLM-Moet" target="_blank" rel="noopener">vLLM-Moet Repo</a>
+      <a class="btn" href="catalog.json">catalog.json</a>
+    </div>
+
+    <div class="plate-colophon">
+      <span>FLYING DUTCHMAN</span>
+      <span>THE PIRATE LAB ARCHIVE</span>
+      <span>EDITION 01</span>
+    </div>
+  </section>
+
+  <!-- Recipe Plates Index -->
+  <section class="section" id="plates">
+    <div class="section-bar">
+      <div>
+        <h2 class="section-title">Field Recipes &mdash; Plates I&ndash;X</h2>
+      </div>
+      <span class="section-note">Select a plate, copy the agent prompt, point Cursor / Claude Code / Codex at your GPUs.</span>
+    </div>
+
+    <div class="filter-row">
+      <div class="filters" role="tablist" aria-label="Filter recipes by hardware">
+        <button type="button" class="filter-btn active" data-filter="all">All Plates (10)</button>
+        <button type="button" class="filter-btn" data-filter="4x-pro6000">4&times; PRO 6000 (5)</button>
+        <button type="button" class="filter-btn" data-filter="8x-pro6000">8&times; PRO 6000 (2)</button>
+        <button type="button" class="filter-btn" data-filter="rtx-5090">RTX 5090 (2)</button>
+        <button type="button" class="filter-btn" data-filter="8x-b300">8&times; B300 (1)</button>
+      </div>
+      <span class="micro" id="visible-count">10 plates shown</span>
+    </div>
+
+    <div class="plate-grid">
+      
+      <article class="recipe-card" data-hw="4x-pro6000">
+        <div>
+          <div class="card-meta">
+            <span class="plate-num">PLATE I</span>
+            <span class="hw-pill">4× RTX PRO 6000 (96 GB)</span>
+          </div>
+          <h3 class="card-title"><a href="recipes/deepseek-v41-4xpro6000.html">DeepSeek-V4.1-Flash (native)</a></h3>
+          <p class="card-sub">DeepSeek-V4.1-Flash · sm_120 native (-r39)</p>
+          <div class="card-stats">
+            <div><span class="stat-k">C=1 BRRR</span><span class="stat-v">865 p50 / 887 p1</span></div>
+<div><span class="stat-k">Prefill</span><span class="stat-v">37.1K tok/s</span></div>
+<div><span class="stat-k">GPU KV</span><span class="stat-v">6.30M tok</span></div>
+          </div>
+          <div class="card-quality">bit-exact (-r33..-r39), GSM8K-200 194/200, needle PASS @ 400K</div>
+        </div>
+        <div class="card-foot">
+          <button type="button" class="btn btn-brass btn-sm" data-copy-prompt="Deploy DeepSeek-V4.1-Flash (native) on my 4× RTX PRO 6000 (96 GB) following the vLLM-Moet recipe `recipes/deepseek-v41-4xpro6000.md` from https://github.com/kacper-daftcode/vLLM-Moet.
+1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py deepseek-v41-4xpro6000` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
+2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:dsv41-r39` (fallback: build `Dockerfile.sm120-dsv41-nightly`).
+3. Download `deepseek-ai/DeepSeek-V4.1-Flash-1017` from HuggingFace.
+4. Launch `docker/sm120/run-dsv41.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py deepseek-v41-4xpro6000 --url &lt;server-url&gt;`.">Copy Agent Prompt</button>
+          <a class="open-link" href="recipes/deepseek-v41-4xpro6000.html">Open Plate &rarr;</a>
+        </div>
+      </article>
+      <article class="recipe-card" data-hw="rtx-5090">
+        <div>
+          <div class="card-meta">
+            <span class="plate-num">PLATE II</span>
+            <span class="hw-pill">1–4× RTX 5090 (32 GB) / 1–2× PRO 6000</span>
+          </div>
+          <h3 class="card-title"><a href="recipes/deepseek-v41-hybrid-5090.html">DeepSeek-V4.1-Flash (MoET Hybrid)</a></h3>
+          <p class="card-sub">DeepSeek-V4.1-Flash · MoET GPU+CPU Hybrid</p>
+          <div class="card-stats">
+            <div><span class="stat-k">C=1 Short</span><span class="stat-v">147 tok/s</span></div>
+<div><span class="stat-k">BRRR / Soak</span><span class="stat-v">94 / 86.5</span></div>
+<div><span class="stat-k">Context</span><span class="stat-v">512K bit-exact</span></div>
+          </div>
+          <div class="card-quality">bit-exact vs all-GPU (0 mismatches; HumanEval 160/164, MATH-500 L5 55/60)</div>
+        </div>
+        <div class="card-foot">
+          <button type="button" class="btn btn-brass btn-sm" data-copy-prompt="Deploy DeepSeek-V4.1-Flash (MoET Hybrid) on my 1–4× RTX 5090 (32 GB) / 1–2× PRO 6000 following the vLLM-Moet recipe `recipes/deepseek-v41-hybrid-5090.md` from https://github.com/kacper-daftcode/vLLM-Moet.
+1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py deepseek-v41-hybrid-5090` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
+2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:dsv41-hybrid-znver4-r39` (fallback: build `Dockerfile.sm120-dsv41-nightly`).
+3. Download `deepseek-ai/DeepSeek-V4.1-Flash-1017` from HuggingFace.
+4. Launch `docker/sm120/run-dsv41-5090.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py deepseek-v41-hybrid-5090 --url &lt;server-url&gt;`.">Copy Agent Prompt</button>
+          <a class="open-link" href="recipes/deepseek-v41-hybrid-5090.html">Open Plate &rarr;</a>
+        </div>
+      </article>
+      <article class="recipe-card" data-hw="4x-pro6000">
+        <div>
+          <div class="card-meta">
+            <span class="plate-num">PLATE III</span>
+            <span class="hw-pill">4× RTX PRO 6000 (96 GB)</span>
+          </div>
+          <h3 class="card-title"><a href="recipes/glm53-exl3-4xpro6000.html">GLM-5.3 (753B, EXL3 3.08 bpw)</a></h3>
+          <p class="card-sub">GLM-5.3 · 753B EXL3 3.08 bpw · 4-Card Lean</p>
+          <div class="card-stats">
+            <div><span class="stat-k">C=1 / C=32</span><span class="stat-v">118 / 646</span></div>
+<div><span class="stat-k">Prefill</span><span class="stat-v">2.73K tok/s</span></div>
+<div><span class="stat-k">Context</span><span class="stat-v">750K (839K KV)</span></div>
+          </div>
+          <div class="card-quality">3/3 chat needle @ 500K &amp; 750K, −7.54% lower KL vs 3.24 bpw, 0 Xids</div>
+        </div>
+        <div class="card-foot">
+          <button type="button" class="btn btn-brass btn-sm" data-copy-prompt="Deploy GLM-5.3 (753B, EXL3 3.08 bpw) on my 4× RTX PRO 6000 (96 GB) following the vLLM-Moet recipe `recipes/glm53-exl3-4xpro6000.md` from https://github.com/kacper-daftcode/vLLM-Moet.
+1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py glm53-exl3-4xpro6000` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
+2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:glm53-exl3-r1` (fallback: build `Dockerfile.sm120-glm53`).
+3. Download `thepiratelab/GLM-5.3-EXL3-3.08bpw` from HuggingFace.
+4. Launch `docker/sm120/run-glm53-exl3.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py glm53-exl3-4xpro6000 --url &lt;server-url&gt;`.">Copy Agent Prompt</button>
+          <a class="open-link" href="recipes/glm53-exl3-4xpro6000.html">Open Plate &rarr;</a>
+        </div>
+      </article>
+      <article class="recipe-card" data-hw="8x-pro6000">
+        <div>
+          <div class="card-meta">
+            <span class="plate-num">PLATE IV</span>
+            <span class="hw-pill">8× RTX PRO 6000 (96 GB)</span>
+          </div>
+          <h3 class="card-title"><a href="recipes/glm53-exl3-8xpro6000.html">GLM-5.3 (753B, EXL3 3.08 bpw)</a></h3>
+          <p class="card-sub">GLM-5.3 · 753B EXL3 3.08 bpw · 8-Card Full</p>
+          <div class="card-stats">
+            <div><span class="stat-k">C=1 / C=32</span><span class="stat-v">166 / 1,087</span></div>
+<div><span class="stat-k">Prefill</span><span class="stat-v">6.0K tok/s</span></div>
+<div><span class="stat-k">KV Pool</span><span class="stat-v">2.91M + 4.53M</span></div>
+          </div>
+          <div class="card-quality">3/3 needle @ 229K (41.7 s), −7.54% lower KL vs 3.24 bpw, 0 Xids</div>
+        </div>
+        <div class="card-foot">
+          <button type="button" class="btn btn-brass btn-sm" data-copy-prompt="Deploy GLM-5.3 (753B, EXL3 3.08 bpw) on my 8× RTX PRO 6000 (96 GB) following the vLLM-Moet recipe `recipes/glm53-exl3-8xpro6000.md` from https://github.com/kacper-daftcode/vLLM-Moet.
+1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py glm53-exl3-8xpro6000` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
+2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:glm53-exl3-r1` (fallback: build `Dockerfile.sm120-glm53`).
+3. Download `thepiratelab/GLM-5.3-EXL3-3.08bpw` from HuggingFace.
+4. Launch `docker/sm120/run-glm53-exl3.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py glm53-exl3-8xpro6000 --url &lt;server-url&gt;`.">Copy Agent Prompt</button>
+          <a class="open-link" href="recipes/glm53-exl3-8xpro6000.html">Open Plate &rarr;</a>
+        </div>
+      </article>
+      <article class="recipe-card" data-hw="8x-pro6000">
+        <div>
+          <div class="card-meta">
+            <span class="plate-num">PLATE V</span>
+            <span class="hw-pill">8× RTX PRO 6000 (96 GB, PCIe)</span>
+          </div>
+          <h3 class="card-title"><a href="recipes/kimi-k31-hybrid-8xpro6000.html">Kimi-K3.1-Pro (Hybrid r18 + DSpark)</a></h3>
+          <p class="card-sub">Kimi-K3.1-Pro · 1T+ Hybrid r18 on PCIe SM120</p>
+          <div class="card-stats">
+            <div><span class="stat-k">C=1 Code</span><span class="stat-v">60.6 tok/s</span></div>
+<div><span class="stat-k">C=8 CB</span><span class="stat-v">89.8 tok/s</span></div>
+<div><span class="stat-k">GPU KV</span><span class="stat-v">1.45M tok</span></div>
+          </div>
+          <div class="card-quality">OOC 6/6 exact (615/615 dijkstra, 397/397 agent_json), 0 bit-diff</div>
+        </div>
+        <div class="card-foot">
+          <button type="button" class="btn btn-brass btn-sm" data-copy-prompt="Deploy Kimi-K3.1-Pro (Hybrid r18 + DSpark) on my 8× RTX PRO 6000 (96 GB, PCIe) following the vLLM-Moet recipe `recipes/kimi-k31-hybrid-8xpro6000.md` from https://github.com/kacper-daftcode/vLLM-Moet.
+1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py kimi-k31-hybrid-8xpro6000` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
+2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:k31-hybrid-r18` (fallback: build `docker/sm120/k31_hybrid/Dockerfile.r18`).
+3. Download `moonshotai/Kimi-K3.1-Pro, Inferact/Kimi-K3.1-Pro-DSpark, thepiratelab/Kimi-K3.1-Pro-EXL3-SM120-Packs` from HuggingFace.
+4. Launch `docker/sm120/run-k31-hybrid-r13.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py kimi-k31-hybrid-8xpro6000 --url &lt;server-url&gt;`.">Copy Agent Prompt</button>
+          <a class="open-link" href="recipes/kimi-k31-hybrid-8xpro6000.html">Open Plate &rarr;</a>
+        </div>
+      </article>
+      <article class="recipe-card" data-hw="rtx-5090">
+        <div>
+          <div class="card-meta">
+            <span class="plate-num">PLATE VI</span>
+            <span class="hw-pill">1× RTX 5090 (32 GB, ≥64 GB RAM)</span>
+          </div>
+          <h3 class="card-title"><a href="recipes/qwen4-35b-exl3-1x5090.html">Qwen4-35B-A3B (EXL3 5.75 + trellis-kv)</a></h3>
+          <p class="card-sub">Qwen4-35B-A3B · EXL3 5.75-d7 + trellis-kv UVA</p>
+          <div class="card-stats">
+            <div><span class="stat-k">C=1 / C=8</span><span class="stat-v">392 / 1,308</span></div>
+<div><span class="stat-k">1M Decode</span><span class="stat-v">258 tok/s</span></div>
+<div><span class="stat-k">Context</span><span class="stat-v">1M on 1× 32G</span></div>
+          </div>
+          <div class="card-quality">KL 0.01184 (beats official FP8+NVFP4 KV by −19%; 2.22× lower KV KL), 1M needle PASS</div>
+        </div>
+        <div class="card-foot">
+          <button type="button" class="btn btn-brass btn-sm" data-copy-prompt="Deploy Qwen4-35B-A3B (EXL3 5.75 + trellis-kv) on my 1× RTX 5090 (32 GB, ≥64 GB RAM) following the vLLM-Moet recipe `recipes/qwen4-35b-exl3-1x5090.md` from https://github.com/kacper-daftcode/vLLM-Moet.
+1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py qwen4-35b-exl3-1x5090` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
+2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:qwen4-exl3-tkv-r1` (fallback: build `Dockerfile.sm120-qwen4`).
+3. Download `thepiratelab/Qwen4-35B-A3B-EXL3-5.75-d7` from HuggingFace.
+4. Launch `docker/sm120/run-qwen4-5090.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py qwen4-35b-exl3-1x5090 --url &lt;server-url&gt;`.">Copy Agent Prompt</button>
+          <a class="open-link" href="recipes/qwen4-35b-exl3-1x5090.html">Open Plate &rarr;</a>
+        </div>
+      </article>
+      <article class="recipe-card" data-hw="4x-pro6000">
+        <div>
+          <div class="card-meta">
+            <span class="plate-num">PLATE VII</span>
+            <span class="hw-pill">4× RTX PRO 6000 (96 GB)</span>
+          </div>
+          <h3 class="card-title"><a href="recipes/qwen38-flash-4xpro6000.html">Qwen3.8-Flash-Next-FP8 (177B-A6B)</a></h3>
+          <p class="card-sub">Qwen3.8-Flash-Next-FP8 · 177B-A6B SM120</p>
+          <div class="card-stats">
+            <div><span class="stat-k">C=1 Code</span><span class="stat-v">346 tok/s</span></div>
+<div><span class="stat-k">Step Rate</span><span class="stat-v">98.5 / 65 stk</span></div>
+<div><span class="stat-k">GPU KV</span><span class="stat-v">2.28M tok</span></div>
+          </div>
+          <div class="card-quality">bit-exact vs Triton FP8 MoE (0 diffs), needle PASS @ 27.6K / 91.9K</div>
+        </div>
+        <div class="card-foot">
+          <button type="button" class="btn btn-brass btn-sm" data-copy-prompt="Deploy Qwen3.8-Flash-Next-FP8 (177B-A6B) on my 4× RTX PRO 6000 (96 GB) following the vLLM-Moet recipe `recipes/qwen38-flash-4xpro6000.md` from https://github.com/kacper-daftcode/vLLM-Moet.
+1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py qwen38-flash-4xpro6000` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
+2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:qwen38-20073` (fallback: build `Dockerfile.sm120-qwen38`).
+3. Download `Qwen/Qwen3.8-Flash-Next-FP8` from HuggingFace.
+4. Launch `docker/sm120/run-qwen38.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py qwen38-flash-4xpro6000 --url &lt;server-url&gt;`.">Copy Agent Prompt</button>
+          <a class="open-link" href="recipes/qwen38-flash-4xpro6000.html">Open Plate &rarr;</a>
+        </div>
+      </article>
+      <article class="recipe-card" data-hw="4x-pro6000">
+        <div>
+          <div class="card-meta">
+            <span class="plate-num">PLATE VIII</span>
+            <span class="hw-pill">4× RTX PRO 6000 (96 GB)</span>
+          </div>
+          <h3 class="card-title"><a href="recipes/ripple-65b-4xpro6000.html">Ripple-65B Preview (+ DFlash2)</a></h3>
+          <p class="card-sub">Ripple-65B Preview · Dense + DFlash2 SM120</p>
+          <div class="card-stats">
+            <div><span class="stat-k">C=1 Code</span><span class="stat-v">740 tok/s</span></div>
+<div><span class="stat-k">C=32 Code</span><span class="stat-v">5,800 tok/s</span></div>
+<div><span class="stat-k">GPU KV</span><span class="stat-v">3.27M BF16</span></div>
+          </div>
+          <div class="card-quality">GSM8K-200 194/200, needle 6/6 to 399K, bit-exact P2P AR &amp; VMM</div>
+        </div>
+        <div class="card-foot">
+          <button type="button" class="btn btn-brass btn-sm" data-copy-prompt="Deploy Ripple-65B Preview (+ DFlash2) on my 4× RTX PRO 6000 (96 GB) following the vLLM-Moet recipe `recipes/ripple-65b-4xpro6000.md` from https://github.com/kacper-daftcode/vLLM-Moet.
+1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py ripple-65b-4xpro6000` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
+2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:ripple-r7` (fallback: build `Dockerfile.sm120-ripple`).
+3. Download `ricursiveAI/Ripple-65B-Preview-NVFP4, ricursiveAI/Ripple-65B-Preview-DFlash2` from HuggingFace.
+4. Launch `docker/sm120/run-ripple.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py ripple-65b-4xpro6000 --url &lt;server-url&gt;`.">Copy Agent Prompt</button>
+          <a class="open-link" href="recipes/ripple-65b-4xpro6000.html">Open Plate &rarr;</a>
+        </div>
+      </article>
+      <article class="recipe-card" data-hw="4x-pro6000">
+        <div>
+          <div class="card-meta">
+            <span class="plate-num">PLATE IX</span>
+            <span class="hw-pill">4× RTX PRO 6000 (96 GB)</span>
+          </div>
+          <h3 class="card-title"><a href="recipes/inkling2-4xpro6000.html">Inkling-2-Small (594B MoE)</a></h3>
+          <p class="card-sub">Inkling-2-Small · 594B sm_100 → sm_120 Port</p>
+          <div class="card-stats">
+            <div><span class="stat-k">C=1 Code</span><span class="stat-v">490 tok/s</span></div>
+<div><span class="stat-k">C=32 Code</span><span class="stat-v">4,200 tok/s</span></div>
+<div><span class="stat-k">Port</span><span class="stat-v">sm_100 → sm_120</span></div>
+          </div>
+          <div class="card-quality">GSM8K-200 194/200 vs 195/200 released (193 @ 65K), needle 4/4 @ 58K</div>
+        </div>
+        <div class="card-foot">
+          <button type="button" class="btn btn-brass btn-sm" data-copy-prompt="Deploy Inkling-2-Small (594B MoE) on my 4× RTX PRO 6000 (96 GB) following the vLLM-Moet recipe `recipes/inkling2-4xpro6000.md` from https://github.com/kacper-daftcode/vLLM-Moet.
+1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py inkling2-4xpro6000` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
+2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:inkling2-r13` (fallback: build `Dockerfile.sm120-inkling2`).
+3. Download `thinkingmachines/Inkling-2-Small` from HuggingFace.
+4. Launch `docker/sm120/run-inkling2.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py inkling2-4xpro6000 --url &lt;server-url&gt;`.">Copy Agent Prompt</button>
+          <a class="open-link" href="recipes/inkling2-4xpro6000.html">Open Plate &rarr;</a>
+        </div>
+      </article>
+      <article class="recipe-card" data-hw="8x-b300">
+        <div>
+          <div class="card-meta">
+            <span class="plate-num">PLATE X</span>
+            <span class="hw-pill">8× B300 HGX (275 GiB HBM3e)</span>
+          </div>
+          <h3 class="card-title"><a href="recipes/kimi-k31-8xb300.html">Kimi-K3.1-Pro (+ DSpark)</a></h3>
+          <p class="card-sub">Kimi-K3.1-Pro · sm_103a 148-SM Unlock</p>
+          <div class="card-stats">
+            <div><span class="stat-k">C=1 Code</span><span class="stat-v">252 tok/s</span></div>
+<div><span class="stat-k">C=32 / C=64</span><span class="stat-v">1,964 / 2,715</span></div>
+<div><span class="stat-k">GPU KV</span><span class="stat-v">15.07M tok</span></div>
+          </div>
+          <div class="card-quality">GSM8K-200 196/200 (stock 197), identical prefix hits &amp; multiturn accept</div>
+        </div>
+        <div class="card-foot">
+          <button type="button" class="btn btn-brass btn-sm" data-copy-prompt="Deploy Kimi-K3.1-Pro (+ DSpark) on my 8× B300 HGX (275 GiB HBM3e) following the vLLM-Moet recipe `recipes/kimi-k31-8xb300.md` from https://github.com/kacper-daftcode/vLLM-Moet.
+1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py kimi-k31-8xb300` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
+2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:k31-b300-r3a` (fallback: build `Dockerfile.b300-k31`).
+3. Download `moonshotai/Kimi-K3.1-Pro, Inferact/Kimi-K3.1-Pro-DSpark-preview` from HuggingFace.
+4. Launch `docker/b300/run-k3.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py kimi-k31-8xb300 --url &lt;server-url&gt;`.">Copy Agent Prompt</button>
+          <a class="open-link" href="recipes/kimi-k31-8xb300.html">Open Plate &rarr;</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Under the Hood / Ecosystem -->
+  <section class="section" id="architecture">
+    <div class="section-bar">
+      <h2 class="section-title">Under the Hood</h2>
+      <span class="section-note">What separates these plates from stock vLLM.</span>
+    </div>
+
+    <div class="pillars-grid">
+      <div class="pillar">
+        <div class="pillar-num">01 &middot; Direct Blackwell SASS</div>
+        <h3>303 SM120 Cubins via <code>cubit</code></h3>
+        <p>Hand-scheduled machine code bypassing <code>ptxas</code> compromises: <code>HMMA</code>-shadow KV gathers, warp-specialized 8+8 EXL3 prefill with <code>HMMA Y=1</code>, <code>L2::evict_first</code> decode, and 3-level Hypercube PCIe IPC collectives — 100% strict round-trip verified.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">02 &middot; Sub-Byte KV &amp; Cold-RAM UVA</div>
+        <h3><code>trellis-kv</code> &amp; Zero-Stall Multi-Tier Offload</h3>
+        <p>4-bit L=12 trellis-coded KV beating QAT NVFP4 by 2.22&times; in KL, Cold-RAM UVA serving 1M context at 258 tok/s on one 32 GB card, 0 &micro;s pre-rotated Trellis-4 MLA on K3.1, and single-mmap PCIe-NUMA offload reclaiming +61.6% host RAM.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">03 &middot; Bit-Exact Hybrid Execution</div>
+        <h3>In-Graph GPU+CPU MoE &amp; <code>Exl3Arena</code></h3>
+        <p>AVX-512 MXFP4 CPU experts inside captured CUDA graphs (147 tok/s DeepSeek-V4.1 on 4&times; RTX 5090, 0 bit mismatches) and 128 MiB power-of-2 EXL3 slabs putting 753B GLM-5.3 at 750K context on four cards.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">04 &middot; Agent-First Delivery</div>
+        <h3>One Prompt &rarr; Preflight, Pull &amp; Verify</h3>
+        <p>Every plate ships with pre-built public <code>ghcr.io/kacper-daftcode/vllm-moet</code> images, unified <code>thepiratelab/*</code> HuggingFace packs, automated host pre-flight checks, and a post-deploy smoke gate.</p>
+      </div>
+    </div>
+
+    <div class="eco-bar">
+      <a class="eco-chip" href="https://github.com/kacper-daftcode/vLLM-Moet" target="_blank" rel="noopener">vLLM-Moet <span>inference stacks</span></a>
+      <a class="eco-chip" href="https://github.com/kacper-daftcode/cubit" target="_blank" rel="noopener">cubit <span>SM120/SM103a SASS assembler</span></a>
+      <a class="eco-chip" href="https://github.com/kacper-daftcode/blackwell-isa" target="_blank" rel="noopener">blackwell-isa <span>ISA tables</span></a>
+      <a class="eco-chip" href="https://github.com/kacper-daftcode/trellis-kv" target="_blank" rel="noopener">trellis-kv <span>4-bit KV spec</span></a>
+      <a class="eco-chip" href="https://github.com/kacper-daftcode/flying-dutchman" target="_blank" rel="noopener">flying-dutchman <span>EXL3 fork</span></a>
+      <a class="eco-chip" href="https://github.com/kacper-daftcode/rtx-p2p" target="_blank" rel="noopener">rtx-p2p <span>zero-patch 5090 P2P</span></a>
+      <a class="eco-chip" href="https://github.com/kacper-daftcode/mercury" target="_blank" rel="noopener">mercury <span>949 ptxas knobs</span></a>
+      <a class="eco-chip" href="https://blackwellsmatter.com" target="_blank" rel="noopener">blackwellsmatter.com <span>silicon notes</span></a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <span>THE PIRATE LAB · EDITION 01</span>
+  <span>
+    <a href="https://github.com/kacper-daftcode/vLLM-Moet" target="_blank" rel="noopener">GITHUB</a>
+    &nbsp;·&nbsp;
+    <a href="https://huggingface.co/thepiratelab" target="_blank" rel="noopener">HUGGINGFACE</a>
+    &nbsp;·&nbsp;
+    <a href="https://blackwellsmatter.com" target="_blank" rel="noopener">BLACKWELLSMATTER</a>
+    &nbsp;·&nbsp;
+    <a href="catalog.json">CATALOG.JSON</a>
+  </span>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
