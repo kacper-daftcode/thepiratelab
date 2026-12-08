@@ -28,6 +28,7 @@ DEFAULT_CATALOG = "/workspace/vllm-moet/recipes/catalog.json"
 LOCAL_CATALOG = os.path.join(SITE_DIR, "catalog.local.json")
 PLATES_JSON = os.path.join(SITE_DIR, "assets", "plates.json")
 MOET_REPO = "https://github.com/kacper-daftcode/vLLM-Moet"
+CONTACT_EMAIL = "captain@piratelab.ai"  # shown in the footer of every page
 
 ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"]
 
@@ -443,6 +444,7 @@ def render_shell(
       <a href="https://github.com/kacper-daftcode" target="_blank" rel="noopener">GitHub</a>
       <a href="https://huggingface.co/thepiratelab" target="_blank" rel="noopener">Hugging Face</a>
       <a href="{prefix}catalog.json">catalog.json</a>
+      <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>
     </nav>
     <p class="footer-colophon">Set in Cormorant Garamond, Newsreader &amp; IBM Plex Mono. Plates drawn in ASCII.</p>
   </div>
