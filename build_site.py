@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Static site generator for https://thepiratelab.com.
 
-Reads the machine-readable recipe catalog (`recipes/catalog.json`) plus the
-generated ASCII plates (`assets/plates.json`) and emits:
+Reads the machine-readable recipe catalog of vLLM-Moet (`recipes/catalog.json`), the
+site's own `catalog.local.json` (plates for engines that live outside vLLM-Moet) and the
+generated ASCII plates (`assets/plates.json`), and emits:
   - index.html               (hero monograph plate + index of recipe plates)
   - recipes/<id>.html        (recipe monograph plate with the one-click agent prompt)
   - recipes/<id>/index.html  (clean URL alias so /recipes/<id> works on GitHub Pages)
-  - catalog.json             (local mirror of recipes/catalog.json)
+  - catalog.json             (the feed: the vLLM-Moet catalog followed by the local plates)
 
 Usage:
   python3 gen_ascii_plates.py
@@ -20,12 +21,13 @@ import html
 import json
 import os
 import re
-import shutil
 from typing import Any
 
 SITE_DIR = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_CATALOG = "/workspace/vllm-moet/recipes/catalog.json"
+LOCAL_CATALOG = os.path.join(SITE_DIR, "catalog.local.json")
 PLATES_JSON = os.path.join(SITE_DIR, "assets", "plates.json")
+MOET_REPO = "https://github.com/kacper-daftcode/vLLM-Moet"
 
 ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"]
 
@@ -269,6 +271,30 @@ RECIPE_META: dict[str, dict[str, Any]] = {
             "Companion opt-in <code>sm_103a</code> Q11/Q12 HBM3e VMM compression &amp; <code>cubit_cr5</code> Mode B stall-tightening modules live in <code>tools/k3_b300/</code>.",
         ],
     },
+    # --- plates from catalog.local.json (engines outside vLLM-Moet) ---
+    "heavymetal-m5max": {
+        "hw_group": "apple-silicon",
+        "binomial": "HeavyMetal · Qwen4-35B-A3B + Edge0-8B-A1B on native Metal 4.1",
+        "coords": "METAL 4.1 · NAX · 40 GPU CORES\n1M CTX · HMQ V2 FULL + LITE",
+        "topology": "m5max-unified",
+        "stats_short": [
+            ("C=1 / C=8", "120.4 / 151.0"),
+            ("100K Restore", "55.3 ms"),
+            ("Context", "1M in 5.67 GiB"),
+        ],
+        "hb_metrics": [
+            ("Decode · C=1", "120.4 tok/s", "Qwen4-35B-A3B · MTP3 K=3"),
+            ("Batch · C=8", "151.0 tok/s", "131.8 @ C=4 · aggregate"),
+            ("Prefix Restore", "55.3 ms", "100K tok · NVMe L2 cache"),
+            ("KV · 1M Context", "5.67 GiB", "4-bit trellis-kv · 22.72 dB"),
+        ],
+        "notes": [
+            "<strong>No runtime dependencies</strong>: C++20 / Objective-C++20 and Metal 4.1 only &mdash; no Python, PyTorch or Docker &mdash; with <code>heavymetal.metallib</code> embedded in the <code>hm</code> binary. Each engine picks its path by batch width: coalesced <code>uint4</code> register GEMV for <code>M&nbsp;≤&nbsp;4</code>, NAX <code>matmul2d</code> from the measured crossover at <code>M&nbsp;=&nbsp;8</code>.",
+            "<strong>Progressive HMQ v2</strong> splits Qwen4-35B-A3B into a 4-bit base (<code>~20.8&nbsp;GiB</code>) and a low-bit delta (<code>~8.6&nbsp;GiB</code>), so the Full (6b/8b) and Lite (4-bit) profiles are served from the same buffer with <code>+0&nbsp;B</code> of duplicated RAM &mdash; and a 64 GB Mac can skip the delta. The <code>38.15&nbsp;GiB</code> lossless BF16 PLE table stays on a CPU <code>mmap</code>, outside the GPU working set.",
+            "<strong>4-bit L=12 <code>trellis-kv</code></strong> (<code>132&nbsp;B/vec</code>, a 128-state Viterbi encoder inside <code>18,608&nbsp;B</code> of threadgroup memory) holds 1M context tokens in <code>5.67&nbsp;GiB</code> at <code>22.72&nbsp;dB</code> SQNR; the ten sparse-attention layers read it in <code>0.305&nbsp;ms</code> per token at 1M context. A two-tier prefix cache restores a 100K-token prefix from NVMe in <code>55.3&nbsp;ms</code>.",
+            "<strong>A laptop-native daemon</strong>: starts at <code>0&nbsp;GB</code> GPU RAM, wakes on the first request and unloads after <code>300&nbsp;s</code> idle (<code>60&nbsp;s</code> on battery). One port speaks OpenAI and Anthropic Messages, so Claude Code works against it out of the box; it enforces JSON Schema outputs and answers <code>POST /v1/decide</code> &mdash; three decisions in <code>36.4&nbsp;ms</code>, zero generated tokens. <code>Edge0-8B-A1B</code>, a <code>4.17&nbsp;GiB</code> 4-bit pack, covers Macs from 16 GB.",
+        ],
+    },
 }
 
 
@@ -430,6 +456,8 @@ def render_shell(
 
 def build_agent_prompt(rec: dict[str, Any]) -> str:
     """Build a crisp, self-contained, copy-paste prompt for coding agents."""
+    if rec.get("engine"):  # a plate from catalog.local.json carries its own prompt
+        return rec["agent_prompt"]
     hf_list = ", ".join(m["repo"] for m in rec["hf_models"])
     return (
         f"Deploy {rec['name']} on my {rec['hardware']} following the vLLM-Moet recipe "
@@ -449,6 +477,7 @@ HW_FILTERS = [
     ("8x-pro6000", "8× PRO 6000"),
     ("rtx-5090", "RTX 5090"),
     ("8x-b300", "8× B300"),
+    ("apple-silicon", "Apple Silicon"),
 ]
 
 PRINCIPLES = [
@@ -623,7 +652,8 @@ def build_recipe_page(
     meta = RECIPE_META[rid]
     roman = ROMAN[idx]
     prompt = build_agent_prompt(rec)
-    repo_base = "https://github.com/kacper-daftcode/vLLM-Moet/blob/main"
+    engine = rec.get("engine")  # set on plates from catalog.local.json; None for a vLLM-Moet recipe
+    repo_base = f"{rec.get('repo_url', MOET_REPO)}/blob/main"
     prefix = "../" * depth
     title, _detail = split_name(rec["name"])
 
@@ -640,13 +670,59 @@ def build_recipe_page(
     notes_html = "\n".join(f"<li>{n}</li>" for n in meta["notes"])
     hf_html = "<br>".join(
         f'<a href="https://huggingface.co/{esc(m["repo"])}" target="_blank" rel="noopener">{esc(m["repo"])}</a>'
-        f' <span class="dim">({esc(m["size_gb"])} GB)</span>'
+        f' <span class="dim">({esc(m.get("size") or str(m["size_gb"]) + " GB")})</span>'
         for m in rec["hf_models"]
     )
     req = rec["host_requirements"]
-    p2p_txt = "Required" if req.get("p2p_required") else "Not required (single GPU)"
-    if req.get("rtx_p2p_note"):
-        p2p_txt += f" · {req['rtx_p2p_note']}"
+
+    # What differs between a vLLM-Moet recipe (a container) and an engine built on the host:
+    # the two commands under the prompt, the names of the source documents, the manifest.
+    if engine:
+        inst = rec["install"]
+        checks = [(k, cmd) for k, cmd in inst["checks"]]
+        doc_labels = ("Quick start", "Architecture", "Engineering report")
+
+        def per_profile(key: str) -> str:
+            return "<br>".join(f'{esc(p[key])} <span class="dim">({esc(p["label"])})</span>' for p in req["profiles"])
+
+        manifest = [
+            ("Hardware", esc(rec["hardware"])),
+            ("Engine", f'<a href="{esc(rec["release_url"])}" target="_blank" rel="noopener">{esc(engine)} {esc(rec["engine_version"])}</a>'
+                       f' <span class="dim">(build from <code>{esc(inst["branch"])}</code>)</span>'),
+            ("Install", f'<code>{esc(inst["command"])}</code>'),
+            ("Hugging Face", hf_html),
+            ("Memory", per_profile("mac_ram")),
+            ("Free disk", per_profile("disk")),
+            ("System", f'{esc(inst["os"])} &middot; {esc(inst["toolchain"])}'),
+            ("Licence", esc(rec["license"])),
+        ]
+    else:
+        p2p_txt = "Required" if req.get("p2p_required") else "Not required (single GPU)"
+        if req.get("rtx_p2p_note"):
+            p2p_txt += f" · {req['rtx_p2p_note']}"
+        checks = [
+            ("Pre-flight", f"python3 tools/moet_preflight.py {rid}"),
+            ("Verify", f"python3 tools/moet_verify.py {rid} --url <url>"),
+        ]
+        doc_labels = ("Agent runbook", "Technical reference", "Benchmark record")
+        docker = rec["docker"]
+        manifest = [
+            ("Hardware", esc(rec["hardware"])),
+            ("GHCR image", f'<code>{esc(docker["ghcr_image"])}</code>'),
+            ("Dockerfile", f'<a href="{repo_base}/{esc(docker["dockerfile"])}" target="_blank" rel="noopener">{esc(docker["dockerfile"])}</a>'),
+            ("Launcher", f'<a href="{repo_base}/{esc(docker["launcher"])}" target="_blank" rel="noopener">{esc(docker["launcher"])}</a>'),
+            ("Hugging Face", hf_html),
+            ("Host RAM", f'{esc(req["min_ram_gb"])} GiB min &middot; {esc(req["recommended_ram_gb"])} GiB recommended'),
+            ("Free disk", f'&ge; {esc(req["disk_gb"])} GB'),
+            ("PCIe P2P", esc(p2p_txt)),
+            ("Driver", esc(req.get("driver_min", "590.x+"))),
+        ]
+    checks_html = "\n        ".join(f"<span><b>{esc(k)}</b> <code>{esc(cmd)}</code></span>" for k, cmd in checks)
+    docs_html = "\n      ".join(
+        f'<a href="{repo_base}/{esc(rec[key])}" target="_blank" rel="noopener">{label} {icon("out")}</a>'
+        for label, key in zip(doc_labels, ("recipe_doc", "reference_doc", "latest_benchmark"))
+    )
+    manifest_html = "\n        ".join(f'<tr><th scope="row">{k}</th><td>{v}</td></tr>' for k, v in manifest)
 
     topo_art = plates["topologies"][meta["topology"]]
     coords_html = "<br>".join(esc(line) for line in [rec["hardware"], *meta["coords"].split("\n")])
@@ -689,17 +765,14 @@ def build_recipe_page(
       </div>
       <pre class="prompt-body" id="agent-prompt-text" tabindex="0">{esc(prompt)}</pre>
       <div class="prompt-foot">
-        <span><b>Pre-flight</b> <code>python3 tools/moet_preflight.py {esc(rid)}</code></span>
-        <span><b>Verify</b> <code>python3 tools/moet_verify.py {esc(rid)} --url &lt;url&gt;</code></span>
+        {checks_html}
       </div>
     </div>
 
     <p class="quality-gate"><span>Quality gate</span>{esc(rec['headline']['quality_gate'])}</p>
 
     <nav class="plate-links" aria-label="Source documents">
-      <a href="{repo_base}/{esc(rec['recipe_doc'])}" target="_blank" rel="noopener">Agent runbook {icon('out')}</a>
-      <a href="{repo_base}/{esc(rec['reference_doc'])}" target="_blank" rel="noopener">Technical reference {icon('out')}</a>
-      <a href="{repo_base}/{esc(rec['latest_benchmark'])}" target="_blank" rel="noopener">Benchmark record {icon('out')}</a>
+      {docs_html}
     </nav>
 
     <footer class="plate-colophon">
@@ -724,15 +797,7 @@ def build_recipe_page(
     <aside class="ledger-box" aria-label="Artifact and host manifest">
       <h2>Artifact &amp; host manifest</h2>
       <table class="spec-table">
-        <tr><th scope="row">Hardware</th><td>{esc(rec['hardware'])}</td></tr>
-        <tr><th scope="row">GHCR image</th><td><code>{esc(rec['docker']['ghcr_image'])}</code></td></tr>
-        <tr><th scope="row">Dockerfile</th><td><a href="{repo_base}/{esc(rec['docker']['dockerfile'])}" target="_blank" rel="noopener">{esc(rec['docker']['dockerfile'])}</a></td></tr>
-        <tr><th scope="row">Launcher</th><td><a href="{repo_base}/{esc(rec['docker']['launcher'])}" target="_blank" rel="noopener">{esc(rec['docker']['launcher'])}</a></td></tr>
-        <tr><th scope="row">Hugging Face</th><td>{hf_html}</td></tr>
-        <tr><th scope="row">Host RAM</th><td>{esc(req['min_ram_gb'])} GiB min &middot; {esc(req['recommended_ram_gb'])} GiB recommended</td></tr>
-        <tr><th scope="row">Free disk</th><td>&ge; {esc(req['disk_gb'])} GB</td></tr>
-        <tr><th scope="row">PCIe P2P</th><td>{esc(p2p_txt)}</td></tr>
-        <tr><th scope="row">Driver</th><td>{esc(req.get('driver_min', '590.x+'))}</td></tr>
+        {manifest_html}
       </table>
     </aside>
   </section>
@@ -744,7 +809,8 @@ def build_recipe_page(
 """
     return render_shell(
         f"Plate {roman}: {rec['name']} — The Pirate Lab",
-        f"{rec['name']} on {rec['hardware']}: {rec['headline']['decode_c1']}. Copy-paste agent deployment prompt backed by vLLM-Moet.",
+        rec.get("summary")
+        or f"{rec['name']} on {rec['hardware']}: {rec['headline']['decode_c1']}. Copy-paste agent deployment prompt backed by vLLM-Moet.",
         body,
         depth=depth,
         canonical=rec.get("blog_url") or f"https://thepiratelab.com/recipes/{rid}",
@@ -814,11 +880,24 @@ def main() -> None:
 
     with open(args.catalog, encoding="utf-8") as fh:
         catalog = json.load(fh)
+    with open(LOCAL_CATALOG, encoding="utf-8") as fh:
+        local = json.load(fh)
     with open(PLATES_JSON, encoding="utf-8") as fh:
         plates = json.load(fh)
 
-    # Mirror catalog.json at site root for direct API / blog access
-    shutil.copyfile(args.catalog, os.path.join(SITE_DIR, "catalog.json"))
+    # The vLLM-Moet recipes come first, then the plates of the other engines (catalog.local.json).
+    clash = {rec["id"] for rec in catalog["recipes"]} & {rec["id"] for rec in local["recipes"]}
+    if clash:
+        raise SystemExit(f"catalog.local.json repeats ids of the vLLM-Moet catalog: {sorted(clash)}")
+    catalog["recipes"] = catalog["recipes"] + local["recipes"]
+    unknown = [rec["id"] for rec in catalog["recipes"] if rec["id"] not in RECIPE_META]
+    if unknown:
+        raise SystemExit(f"no RECIPE_META entry for: {unknown}")
+
+    # The feed at the site root, for direct API / blog access. It is written the way the vLLM-Moet
+    # file is (2-space indent, UTF-8), so that part of it stays byte-for-byte what upstream publishes.
+    with open(os.path.join(SITE_DIR, "catalog.json"), "w", encoding="utf-8") as fh:
+        fh.write(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n")
 
     # Emit index.html
     index_html = build_index(catalog, plates)

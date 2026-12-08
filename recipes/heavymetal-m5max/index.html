@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plate XI: HeavyMetal (Qwen4-35B-A3B + Edge0-8B-A1B) — The Pirate Lab</title>
+<meta name="description" content="HeavyMetal, a native C++20 + Metal 4.1 inference engine and macOS daemon for Apple Silicon: Qwen4-35B-A3B at 120.4 tok/s (C=1) with 1M context in 5.67 GiB on an M5 Max. Copy-paste agent install prompt.">
+<meta name="theme-color" content="#070907">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://thepiratelab.com/recipes/heavymetal-m5max">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<meta property="og:site_name" content="The Pirate Lab">
+<meta property="og:title" content="Plate XI: HeavyMetal (Qwen4-35B-A3B + Edge0-8B-A1B) — The Pirate Lab">
+<meta property="og:description" content="HeavyMetal, a native C++20 + Metal 4.1 inference engine and macOS daemon for Apple Silicon: Qwen4-35B-A3B at 120.4 tok/s (C=1) with 1M context in 5.67 GiB on an M5 Max. Copy-paste agent install prompt.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://thepiratelab.com/recipes/heavymetal-m5max">
+<meta property="og:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Plate XI: HeavyMetal (Qwen4-35B-A3B + Edge0-8B-A1B) — The Pirate Lab">
+<meta name="twitter:description" content="HeavyMetal, a native C++20 + Metal 4.1 inference engine and macOS daemon for Apple Silicon: Qwen4-35B-A3B at 120.4 tok/s (C=1) with 1M context in 5.67 GiB on an M5 Max. Copy-paste agent install prompt.">
+<meta name="twitter:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add("js");setTimeout(function(){document.documentElement.classList.add("plates-ready")},2600);</script>
+<link rel="stylesheet" href="../../assets/style.css?v=cd6015ec23">
+</head>
+<body class="page-recipe">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../index.html" aria-label="The Pirate Lab, home">
+      <svg class="brand-glyph" viewBox="0 0 32 32" width="20" height="20" aria-hidden="true" focusable="false"><path d="M16.9 5.2c5.2 2.6 6.9 8.2 5.6 14.1h-5.6z" fill="#ece6d8"/><path d="M14.9 8.2c-3.9 2.4-5.4 6.5-5 11.1h5z" fill="#9ba88e"/><path d="M15.9 4v16" stroke="#cdb583" stroke-width="1.1" stroke-linecap="round"/><path d="M5.2 21.4h21.6l-2.9 5.1H8.2z" fill="#cdb583"/></svg>
+      <span class="brand-mark">The Pirate Lab</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="../../index.html#plates" aria-current="true">Plates</a>
+      <a href="../../index.html#architecture">Black Magic</a>
+      <a href="https://github.com/kacper-daftcode" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://huggingface.co/thepiratelab" target="_blank" rel="noopener">Hugging Face</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../index.html">The Pirate Lab</a><span aria-hidden="true">/</span><a href="../../index.html#plates">Plates</a><span aria-hidden="true">/</span><span aria-current="page">Plate XI</span>
+  </nav>
+
+  <section class="monograph-plate recipe-plate" aria-labelledby="plate-title">
+    <header class="plate-head">
+      <div class="plate-title-group">
+        <p class="plate-kicker">Recipe Monograph <span aria-hidden="true">&middot;</span> Plate XI</p>
+        <h1 class="plate-title" id="plate-title">HeavyMetal</h1>
+        <p class="plate-binomial">Qwen4-35B-A3B + Edge0-8B-A1B on native Metal 4.1</p>
+      </div>
+      <p class="plate-coords">Apple M5 Max (128 GB unified memory)<br>METAL 4.1 · NAX · 40 GPU CORES<br>1M CTX · HMQ V2 FULL + LITE</p>
+    </header>
+
+    <dl class="herobox-metrics">
+      <div class="hb-metric">
+        <dt class="hb-label">Decode · C=1</dt>
+        <dd class="hb-value">120.4 tok/s</dd>
+        <dd class="hb-sub">Qwen4-35B-A3B · MTP3 K=3</dd>
+      </div>
+      <div class="hb-metric">
+        <dt class="hb-label">Batch · C=8</dt>
+        <dd class="hb-value">151.0 tok/s</dd>
+        <dd class="hb-sub">131.8 @ C=4 · aggregate</dd>
+      </div>
+      <div class="hb-metric">
+        <dt class="hb-label">Prefix Restore</dt>
+        <dd class="hb-value">55.3 ms</dd>
+        <dd class="hb-sub">100K tok · NVMe L2 cache</dd>
+      </div>
+      <div class="hb-metric">
+        <dt class="hb-label">KV · 1M Context</dt>
+        <dd class="hb-value">5.67 GiB</dd>
+        <dd class="hb-sub">4-bit trellis-kv · 22.72 dB</dd>
+      </div>
+    </dl>
+
+    <div class="prompt-folio">
+      <div class="prompt-head">
+        <p class="prompt-title">Agent deployment prompt <span>Paste into Cursor, Claude Code or Codex</span></p>
+        <button type="button" class="copy-btn copy-btn--solid" data-copy-prompt="1" data-copy-target="agent-prompt-text"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span></button>
+      </div>
+      <pre class="prompt-body" id="agent-prompt-text" tabindex="0">Install HeavyMetal on my Apple Silicon Mac following the README of https://github.com/kacper-daftcode/HeavyMetal.
+1. Check prerequisites before downloading anything: macOS 26+, an Xcode 26+ SDK that accepts `xcrun -sdk macosx metal -std=metal4.1`, CMake &gt;= 3.24, and enough unified memory and free disk for the profile I can run (edge0: 16 GB RAM, 4.17 GiB disk; qwen4-lite: 64 GB, ~59 GiB; qwen4 full: 96–128 GB, 67.59 GiB).
+2. Clone the repo (branch `main`) and run `./scripts/install.sh --test` to build `hm`, run the CTest suite and install it to `~/.local/bin`.
+3. Pull the pre-packaged HMQ checkpoints that fit (each is verified against its BLAKE3 checksums): `hm pull edge0`, plus `hm pull qwen4` on 96 GB or more, or `hm pull qwen4-lite` on 64 GB.
+4. Run `hm doctor`, start the daemon with `hm service install`, and verify with `hm service status` and one `&quot;model&quot;: &quot;auto&quot;` request to `http://localhost:8080/v1/chat/completions`.</pre>
+      <div class="prompt-foot">
+        <span><b>Build &amp; test</b> <code>./scripts/install.sh --test</code></span>
+        <span><b>Verify</b> <code>hm doctor</code></span>
+      </div>
+    </div>
+
+    <p class="quality-gate"><span>Quality gate</span>KL 0.03210 vs BF16 teacher (94.29% top-1, 99.87% top-5); 6b/8b weights at 1.18× the BF16 KL floor, below official FP8 W8A16; 18/18 CTest suites</p>
+
+    <nav class="plate-links" aria-label="Source documents">
+      <a href="https://github.com/kacper-daftcode/HeavyMetal/blob/main/README.md" target="_blank" rel="noopener">Quick start <svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M3 9l6-6M4.2 3H9v4.8" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a href="https://github.com/kacper-daftcode/HeavyMetal/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener">Architecture <svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M3 9l6-6M4.2 3H9v4.8" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a href="https://github.com/kacper-daftcode/HeavyMetal/blob/main/docs/HeavyMetal-Qwen4-35B-A3B-M5Max-Metal41-Report.pdf" target="_blank" rel="noopener">Engineering report <svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M3 9l6-6M4.2 3H9v4.8" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </nav>
+
+    <footer class="plate-colophon">
+      <span>METAL_4.1</span>
+      <span>The Pirate Lab Archive</span>
+      <span>Plate XI</span>
+    </footer>
+  </section>
+
+  <section class="detail-grid">
+    <article class="ledger-box">
+      <h2>What makes this plate fast</h2>
+      <ul class="notes-list">
+        <li><strong>No runtime dependencies</strong>: C++20 / Objective-C++20 and Metal 4.1 only &mdash; no Python, PyTorch or Docker &mdash; with <code>heavymetal.metallib</code> embedded in the <code>hm</code> binary. Each engine picks its path by batch width: coalesced <code>uint4</code> register GEMV for <code>M&nbsp;≤&nbsp;4</code>, NAX <code>matmul2d</code> from the measured crossover at <code>M&nbsp;=&nbsp;8</code>.</li>
+<li><strong>Progressive HMQ v2</strong> splits Qwen4-35B-A3B into a 4-bit base (<code>~20.8&nbsp;GiB</code>) and a low-bit delta (<code>~8.6&nbsp;GiB</code>), so the Full (6b/8b) and Lite (4-bit) profiles are served from the same buffer with <code>+0&nbsp;B</code> of duplicated RAM &mdash; and a 64 GB Mac can skip the delta. The <code>38.15&nbsp;GiB</code> lossless BF16 PLE table stays on a CPU <code>mmap</code>, outside the GPU working set.</li>
+<li><strong>4-bit L=12 <code>trellis-kv</code></strong> (<code>132&nbsp;B/vec</code>, a 128-state Viterbi encoder inside <code>18,608&nbsp;B</code> of threadgroup memory) holds 1M context tokens in <code>5.67&nbsp;GiB</code> at <code>22.72&nbsp;dB</code> SQNR; the ten sparse-attention layers read it in <code>0.305&nbsp;ms</code> per token at 1M context. A two-tier prefix cache restores a 100K-token prefix from NVMe in <code>55.3&nbsp;ms</code>.</li>
+<li><strong>A laptop-native daemon</strong>: starts at <code>0&nbsp;GB</code> GPU RAM, wakes on the first request and unloads after <code>300&nbsp;s</code> idle (<code>60&nbsp;s</code> on battery). One port speaks OpenAI and Anthropic Messages, so Claude Code works against it out of the box; it enforces JSON Schema outputs and answers <code>POST /v1/decide</code> &mdash; three decisions in <code>36.4&nbsp;ms</code>, zero generated tokens. <code>Edge0-8B-A1B</code>, a <code>4.17&nbsp;GiB</code> 4-bit pack, covers Macs from 16 GB.</li>
+      </ul>
+      <figure class="specimen">
+        <pre class="topo-art" aria-hidden="true">
+  <span class="w-hi">+</span><span class="w-mid">------------------------------------------------</span><span class="w-hi">+</span>
+  <span class="w-mid">|</span><span class="s-sh">:...=.:.:.#.:.:.#.:.#...:.:.=.=.:...:.#.=.:.#.:.</span><span class="w-mid">|</span>
+  <span class="w-mid">|</span><span class="s-sh">...#.</span><span class="s-hi">M5 MAX · 40 GPU CORES · METAL 4.1 NAX</span><span class="s-sh">.#.#..</span><span class="w-mid">|</span>
+  <span class="w-mid">|</span><span class="s-sh">:.:.#.:.#.:.#...=.#.=.:.=.#.=.:.:.......:.#.:.#.</span><span class="w-mid">|</span>
+  <span class="w-hi">+</span><span class="w-mid">------------------------------------------------</span><span class="w-hi">+</span>
+            <span class="w-mid">||</span>                          <span class="w-mid">||</span>
+            <span class="w-mid">||</span>   <span class="p-bone">zero-copy MTLBuffer</span>    <span class="w-mid">||</span>
+            <span class="w-mid">||</span>                          <span class="w-mid">||</span>
+  <span class="w-hi">+</span><span class="w-mid">---------------------</span><span class="w-hi">+</span>    <span class="w-hi">+</span><span class="w-mid">---------------------</span><span class="w-hi">+</span>
+  <span class="w-mid">|</span><span class="s-sh">=.:.=.:.#.:.:.#.=...:</span><span class="w-mid">|</span>    <span class="w-mid">|</span><span class="s-sh">#.=.:.=.:.:.=.:...#.:</span><span class="w-mid">|</span>
+  <span class="w-mid">|</span><span class="s-sh">.</span><span class="s-hi">128G UNIFIED MEMORY</span><span class="s-sh">.</span><span class="w-mid">|</span><span class="w-hi">&lt;==&gt;</span><span class="w-mid">|</span><span class="s-sh">.=</span><span class="s-mid">NVMe PREFIX CACHE</span><span class="s-sh">:.</span><span class="w-mid">|</span>
+  <span class="w-mid">|</span><span class="s-sh">#.=.#.=.:.:.:.=.:.:.:</span><span class="w-mid">|</span>    <span class="w-mid">|</span><span class="s-sh">..=.=.#.:...=.#.:.=.:</span><span class="w-mid">|</span>
+  <span class="w-hi">+</span><span class="w-mid">---------------------</span><span class="w-hi">+</span>    <span class="w-hi">+</span><span class="w-mid">---------------------</span><span class="w-hi">+</span>
+</pre>
+        <figcaption>Fig. XI &mdash; hardware topology specimen</figcaption>
+      </figure>
+    </article>
+
+    <aside class="ledger-box" aria-label="Artifact and host manifest">
+      <h2>Artifact &amp; host manifest</h2>
+      <table class="spec-table">
+        <tr><th scope="row">Hardware</th><td>Apple M5 Max (128 GB unified memory)</td></tr>
+        <tr><th scope="row">Engine</th><td><a href="https://github.com/kacper-daftcode/HeavyMetal/releases/tag/v0.2.0" target="_blank" rel="noopener">HeavyMetal v0.2.0</a> <span class="dim">(build from <code>main</code>)</span></td></tr>
+        <tr><th scope="row">Install</th><td><code>./scripts/install.sh --test</code></td></tr>
+        <tr><th scope="row">Hugging Face</th><td><a href="https://huggingface.co/thepiratelab/Qwen4-35B-A3B-HMQ-v2" target="_blank" rel="noopener">thepiratelab/Qwen4-35B-A3B-HMQ-v2</a> <span class="dim">(67.6 GiB)</span><br><a href="https://huggingface.co/thepiratelab/Edge0-8B-A1B-HMQ" target="_blank" rel="noopener">thepiratelab/Edge0-8B-A1B-HMQ</a> <span class="dim">(4.17 GiB)</span></td></tr>
+        <tr><th scope="row">Memory</th><td>16 GB+ <span class="dim">(Edge0)</span><br>64 GB+ <span class="dim">(Qwen4 Lite)</span><br>96–128 GB <span class="dim">(Qwen4 Full)</span></td></tr>
+        <tr><th scope="row">Free disk</th><td>4.17 GiB <span class="dim">(Edge0)</span><br>~59 GiB <span class="dim">(Qwen4 Lite)</span><br>67.59 GiB <span class="dim">(Qwen4 Full)</span></td></tr>
+        <tr><th scope="row">System</th><td>macOS 26+ &middot; Xcode 26+ SDK (Metal 4.1) · CMake ≥ 3.24</td></tr>
+        <tr><th scope="row">Licence</th><td>Apache-2.0</td></tr>
+      </table>
+    </aside>
+  </section>
+
+  <nav class="plate-nav" aria-label="Plate pagination">
+    <a href="../../recipes/kimi-k31-8xb300.html"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M10.5 6h-9M5 2.5 1.5 6 5 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small>Plate X</small>Kimi-K3.1-Pro (+ DSpark)</span></a>
+    <a href="../../index.html#plates"><span><small>Index</small>Back to the archive</span><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  </nav>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p class="footer-brand">The Pirate Lab <span>Edition 01</span></p>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="https://github.com/kacper-daftcode" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://huggingface.co/thepiratelab" target="_blank" rel="noopener">Hugging Face</a>
+      <a href="../../catalog.json">catalog.json</a>
+    </nav>
+    <p class="footer-colophon">Set in Cormorant Garamond, Newsreader &amp; IBM Plex Mono. Plates drawn in ASCII.</p>
+  </div>
+</footer>
+
+<script src="../../assets/app.js?v=ce09c12698" defer></script>
+</body>
+</html>

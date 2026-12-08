@@ -468,6 +468,99 @@
         "short_summary": "**252** C=1 (+77% vs stock) · **1,964** C=32 · **15.1M** GPU KV (`sm_103a` 148-SM unlock)"
       },
       "agent_prompt": "Deploy Kimi-K3.1-Pro with DSpark on my 8× B300 HGX using `recipes/kimi-k31-8xb300.md` from https://github.com/kacper-daftcode/vLLM-Moet. Verify 8× B300 + NVLink/Fabric Manager, pull `ghcr.io/kacper-daftcode/vllm-moet:k31-b300-r3a`, download `moonshotai/Kimi-K3.1-Pro` and `Inferact/Kimi-K3.1-Pro-DSpark-preview`, launch `docker/b300/run-k3.sh` with `DECODE_BACKEND=latency_specialized`, and run the verification gate."
+    },
+    {
+      "id": "heavymetal-m5max",
+      "name": "HeavyMetal (Qwen4-35B-A3B + Edge0-8B-A1B)",
+      "summary": "HeavyMetal, a native C++20 + Metal 4.1 inference engine and macOS daemon for Apple Silicon: Qwen4-35B-A3B at 120.4 tok/s (C=1) with 1M context in 5.67 GiB on an M5 Max. Copy-paste agent install prompt.",
+      "engine": "HeavyMetal",
+      "engine_version": "v0.2.0",
+      "repo_url": "https://github.com/kacper-daftcode/HeavyMetal",
+      "release_url": "https://github.com/kacper-daftcode/HeavyMetal/releases/tag/v0.2.0",
+      "license": "Apache-2.0",
+      "model": "thepiratelab/Qwen4-35B-A3B-HMQ-v2",
+      "hardware": "Apple M5 Max (128 GB unified memory)",
+      "arch": "metal_4.1",
+      "status": "active",
+      "blog_url": "https://thepiratelab.com/recipes/heavymetal-m5max",
+      "recipe_doc": "README.md",
+      "reference_doc": "docs/ARCHITECTURE.md",
+      "latest_benchmark": "docs/HeavyMetal-Qwen4-35B-A3B-M5Max-Metal41-Report.pdf",
+      "install": {
+        "branch": "main",
+        "command": "./scripts/install.sh --test",
+        "checks": [
+          [
+            "Build & test",
+            "./scripts/install.sh --test"
+          ],
+          [
+            "Verify",
+            "hm doctor"
+          ]
+        ],
+        "os": "macOS 26+",
+        "toolchain": "Xcode 26+ SDK (Metal 4.1) · CMake ≥ 3.24"
+      },
+      "hf_models": [
+        {
+          "repo": "thepiratelab/Qwen4-35B-A3B-HMQ-v2",
+          "role": "hmq_v2_progressive_pack",
+          "size_gb": 72.6,
+          "size": "67.6 GiB",
+          "pull": "hm pull qwen4",
+          "pull_lite": "hm pull qwen4-lite",
+          "unified_layout": "weights_base.hmq (4-bit base, ~20.8 GiB) + weights_delta.hmq (low-bit refinement, ~8.6 GiB) + ple.bin (lossless BF16 PLE, 38.15 GiB)"
+        },
+        {
+          "repo": "thepiratelab/Edge0-8B-A1B-HMQ",
+          "role": "hmq_v1_4bit_pack",
+          "size_gb": 4.5,
+          "size": "4.17 GiB",
+          "pull": "hm pull edge0",
+          "base_model": "inclusionAI/Edge0-8B-A1B-preview",
+          "unified_layout": "weights.hmq (HMQ v1 AFFINE4_G64, 4.17 GiB) + tokenizer + manifest.json with BLAKE3-256 checksums"
+        }
+      ],
+      "host_requirements": {
+        "min_ram_gb": 16,
+        "recommended_ram_gb": 128,
+        "disk_gb": 78,
+        "profiles": [
+          {
+            "id": "edge0-8b-a1b",
+            "label": "Edge0",
+            "disk": "4.17 GiB",
+            "active_ram": "~5–6 GiB",
+            "mac_ram": "16 GB+"
+          },
+          {
+            "id": "qwen4-35b-a3b-lite",
+            "label": "Qwen4 Lite",
+            "disk": "~59 GiB",
+            "active_ram": "~26–35 GiB",
+            "mac_ram": "64 GB+"
+          },
+          {
+            "id": "qwen4-35b-a3b",
+            "label": "Qwen4 Full",
+            "disk": "67.59 GiB",
+            "active_ram": "~44–87 GiB",
+            "mac_ram": "96–128 GB"
+          }
+        ],
+        "extra": "The daemon starts at 0 GB GPU RAM; models load on the first request and unload after 300 s idle (60 s on battery)"
+      },
+      "headline": {
+        "decode_c1": "120.4 tok/s at C=1 (Qwen4-35B-A3B, native MTP3 K=3)",
+        "decode_multi": "131.8 @ C=4 · 151.0 @ C=8 (continuous batching, aggregate)",
+        "prefill": "100K-token prefix restored from NVMe in 55.3 ms (11.24 GiB/s)",
+        "kv_context": "1M context in 5.67 GiB (4-bit L=12 Trellis-KV, 22.72 dB SQNR)",
+        "quality_gate": "KL 0.03210 vs BF16 teacher (94.29% top-1, 99.87% top-5); 6b/8b weights at 1.18× the BF16 KL floor, below official FP8 W8A16; 18/18 CTest suites",
+        "short_summary": "**120.4** C=1 · **151.0** C=8 · **1M ctx** in 5.67 GiB on Apple M5 Max (Metal 4.1)",
+        "measured_in": "README.md, Measured Silicon Performance (Apple M5 Max, 128 GB) · docs/ARCHITECTURE.md"
+      },
+      "agent_prompt": "Install HeavyMetal on my Apple Silicon Mac following the README of https://github.com/kacper-daftcode/HeavyMetal.\n1. Check prerequisites before downloading anything: macOS 26+, an Xcode 26+ SDK that accepts `xcrun -sdk macosx metal -std=metal4.1`, CMake >= 3.24, and enough unified memory and free disk for the profile I can run (edge0: 16 GB RAM, 4.17 GiB disk; qwen4-lite: 64 GB, ~59 GiB; qwen4 full: 96–128 GB, 67.59 GiB).\n2. Clone the repo (branch `main`) and run `./scripts/install.sh --test` to build `hm`, run the CTest suite and install it to `~/.local/bin`.\n3. Pull the pre-packaged HMQ checkpoints that fit (each is verified against its BLAKE3 checksums): `hm pull edge0`, plus `hm pull qwen4` on 96 GB or more, or `hm pull qwen4-lite` on 64 GB.\n4. Run `hm doctor`, start the daemon with `hm service install`, and verify with `hm service status` and one `\"model\": \"auto\"` request to `http://localhost:8080/v1/chat/completions`."
     }
   ],
   "archived": [

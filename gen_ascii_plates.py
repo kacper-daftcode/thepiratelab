@@ -850,6 +850,16 @@ def generate_topology_plate(kind: str, seed: int = 7) -> str:
             draw_die(10, 2 + i * 13, 4, 11, f"B300·{i+4}", "s-mid")
         put_str(6, 7, "=========== NVLINK 5 · NVSWITCH ===========", "w-hi")
         put_str(8, 12, "SM_103A · 148-SM LATENCY SPECIALIZED", "p-bone")
+    elif kind == "m5max-unified":
+        # one die, one pool of memory: the weights are mapped, not copied, and the prefix cache spills to NVMe
+        draw_die(1, 2, 5, 50, "M5 MAX · 40 GPU CORES · METAL 4.1 NAX", "s-hi")
+        for rr in (6, 7, 8):
+            put_str(rr, 12, "||", "w-mid")
+            put_str(rr, 40, "||", "w-mid")
+        put_str(7, 17, "zero-copy MTLBuffer", "p-bone")
+        draw_die(9, 2, 5, 23, "128G UNIFIED MEMORY", "s-hi")
+        draw_die(9, 29, 5, 23, "NVMe PREFIX CACHE", "s-mid")
+        put_str(11, 25, "<==>", "w-hi")
     else:
         return generate_topology_plate("4x-ring", seed=seed)
 
@@ -883,7 +893,7 @@ def main() -> None:
         "hero_sm": render_ship_plate(132, 58),
         "topologies": {
             k: generate_topology_plate(k)
-            for k in ("4x-ring", "8x-hypercube", "1x-5090-uva", "hybrid-5090", "8x-b300")
+            for k in ("4x-ring", "8x-hypercube", "1x-5090-uva", "hybrid-5090", "8x-b300", "m5max-unified")
         },
     }
     out_path = os.path.join(OUT_DIR, "assets", "plates.json")

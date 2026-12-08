@@ -54,7 +54,7 @@
         <h1 class="plate-title" id="hero-title">The Pirate Lab</h1>
         <p class="plate-binomial">Navis nigra.</p>
       </div>
-      <p class="plate-coords">52&deg;13&prime;N &middot; 21&deg;00&prime;E<br>Inference Field Study<br>10 Plates &middot; Agent-Ready</p>
+      <p class="plate-coords">52&deg;13&prime;N &middot; 21&deg;00&prime;E<br>Inference Field Study<br>11 Plates &middot; Agent-Ready</p>
     </header>
 
     <div class="ascii-stage" role="img" aria-label="ASCII lithograph of the Flying Dutchman: a three-masted ship under full sail on a night sea, lanterns lit.">
@@ -239,7 +239,7 @@
   <section class="section" id="plates" aria-labelledby="plates-title">
     <header class="section-head">
       <div>
-        <p class="section-kicker">Index of Plates <span aria-hidden="true">&middot;</span> I&ndash;X</p>
+        <p class="section-kicker">Index of Plates <span aria-hidden="true">&middot;</span> I&ndash;XI</p>
         <h2 class="section-title" id="plates-title">Field Recipes</h2>
       </div>
       <p class="section-note">Every plate is a measured, reproducible stack. Copy its prompt into Cursor, Claude Code or Codex and point the agent at your machine.</p>
@@ -247,9 +247,9 @@
 
     <div class="filter-row">
       <div class="filters" role="group" aria-label="Filter plates by hardware">
-        <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">All <sup>10</sup></button><button type="button" class="filter-btn" data-filter="4x-pro6000" aria-pressed="false">4× PRO 6000 <sup>5</sup></button><button type="button" class="filter-btn" data-filter="8x-pro6000" aria-pressed="false">8× PRO 6000 <sup>2</sup></button><button type="button" class="filter-btn" data-filter="rtx-5090" aria-pressed="false">RTX 5090 <sup>2</sup></button><button type="button" class="filter-btn" data-filter="8x-b300" aria-pressed="false">8× B300 <sup>1</sup></button>
+        <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">All <sup>11</sup></button><button type="button" class="filter-btn" data-filter="4x-pro6000" aria-pressed="false">4× PRO 6000 <sup>5</sup></button><button type="button" class="filter-btn" data-filter="8x-pro6000" aria-pressed="false">8× PRO 6000 <sup>2</sup></button><button type="button" class="filter-btn" data-filter="rtx-5090" aria-pressed="false">RTX 5090 <sup>2</sup></button><button type="button" class="filter-btn" data-filter="8x-b300" aria-pressed="false">8× B300 <sup>1</sup></button><button type="button" class="filter-btn" data-filter="apple-silicon" aria-pressed="false">Apple Silicon <sup>1</sup></button>
       </div>
-      <p class="filter-count" id="visible-count" aria-live="polite">10 plates</p>
+      <p class="filter-count" id="visible-count" aria-live="polite">11 plates</p>
     </div>
 
     <ol class="plate-ledger" aria-label="Recipe plates">
@@ -420,6 +420,23 @@
 2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:k31-b300-r3a` (fallback: build `Dockerfile.b300-k31`).
 3. Download `moonshotai/Kimi-K3.1-Pro, Inferact/Kimi-K3.1-Pro-DSpark-preview` from HuggingFace.
 4. Launch `docker/b300/run-k3.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py kimi-k31-8xb300 --url &lt;server-url&gt;`."><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for Kimi-K3.1-Pro (+ DSpark) on 8× B300 HGX (275 GiB HBM3e)</span></button>
+          <span class="row-arrow" aria-hidden="true"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </div>
+      </li>
+      <li class="plate-row" data-hw="apple-silicon">
+        <span class="row-num" aria-hidden="true">XI</span>
+        <div class="row-name">
+          <h3 class="row-title"><a href="recipes/heavymetal-m5max.html"><span class="visually-hidden">Plate XI: </span>HeavyMetal</a></h3>
+          <p class="row-sub">Qwen4-35B-A3B + Edge0-8B-A1B on native Metal 4.1</p>
+        </div>
+        <p class="row-hw"><span>Apple M5 Max</span><span class="dim">128 GB unified memory</span></p>
+        <dl class="row-stats"><div class="row-stat"><dt>C=1 / C=8</dt><dd>120.4 / 151.0</dd></div><div class="row-stat"><dt>100K Restore</dt><dd>55.3 ms</dd></div><div class="row-stat"><dt>Context</dt><dd>1M in 5.67 GiB</dd></div></dl>
+        <div class="row-actions">
+          <button type="button" class="copy-btn" data-copy-prompt="Install HeavyMetal on my Apple Silicon Mac following the README of https://github.com/kacper-daftcode/HeavyMetal.
+1. Check prerequisites before downloading anything: macOS 26+, an Xcode 26+ SDK that accepts `xcrun -sdk macosx metal -std=metal4.1`, CMake &gt;= 3.24, and enough unified memory and free disk for the profile I can run (edge0: 16 GB RAM, 4.17 GiB disk; qwen4-lite: 64 GB, ~59 GiB; qwen4 full: 96–128 GB, 67.59 GiB).
+2. Clone the repo (branch `main`) and run `./scripts/install.sh --test` to build `hm`, run the CTest suite and install it to `~/.local/bin`.
+3. Pull the pre-packaged HMQ checkpoints that fit (each is verified against its BLAKE3 checksums): `hm pull edge0`, plus `hm pull qwen4` on 96 GB or more, or `hm pull qwen4-lite` on 64 GB.
+4. Run `hm doctor`, start the daemon with `hm service install`, and verify with `hm service status` and one `&quot;model&quot;: &quot;auto&quot;` request to `http://localhost:8080/v1/chat/completions`."><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for HeavyMetal (Qwen4-35B-A3B + Edge0-8B-A1B) on Apple M5 Max (128 GB unified memory)</span></button>
           <span class="row-arrow" aria-hidden="true"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </div>
       </li>
