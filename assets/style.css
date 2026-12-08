@@ -1249,3 +1249,11 @@ html:not(.js) .copy-btn { display: none; }
   .row-stat dd { font-size: 12px; }
   .spec-table th { width: 38%; white-space: normal; }
 }
+
+@media (max-width: 359px) {
+  /* the narrowest phones: the bar still holds the name and its two links without a sideways scroll */
+  .topbar-inner { gap: 12px; }
+  .brand-mark { font-size: 13.5px; letter-spacing: 0.12em; }
+  .nav-links { gap: 10px; }
+  .nav-links a { letter-spacing: 0.12em; }
+}
