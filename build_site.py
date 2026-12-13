@@ -44,7 +44,7 @@ FONTS_HEAD = (
 RECIPE_META: dict[str, dict[str, Any]] = {
     "deepseek-v41-4xpro6000": {
         "hw_group": "4x-pro6000",
-        "binomial": "DeepSeek-V4.1-Flash · sm_120 native (-r39)",
+        "binomial": "DeepSeek-V4.1-Flash · sm_120 native (-r41)",
         "coords": "SM_120 · TP4 · 512K CTX\nDSPARK K=7 · REBAR 128G",
         "topology": "4x-ring",
         "stats_short": [
@@ -60,9 +60,9 @@ RECIPE_META: dict[str, dict[str, Any]] = {
         ],
         "notes": [
             "<code>sparse_mla_prefill_v46.cubin</code>: hand-scheduled SM120 SASS overlapping all 8 KV gathers inside <code>HMMA</code> shadows with <code>LDSM.16.M88.4</code> and zero hazards.",
-            "L3 zero-MOV spliced <code>fc1</code>/<code>fc2</code> cubins + bit-exact cooperative 4-warp fused <code>wo_a</code> MXFP8 GEMV+quant (<code>-r39</code>, 172/172 layers active).",
-            "<code>ce_comm_v2</code> ring collectives, GDDR7 VMM scale compression (fail-closed anti-P2P guard), 2 MiB host PTEs for Engram, and 1:1 128 GiB ReBAR BAR1; local <code>-r40</code> source builds add Wave-2 <code>twoshot</code> TP4 AR (+2.76% batch C=4&ndash;16, +3.02% C=8, opt-in <code>M_MAX=256</code> +2.00% steady C=32, 20/20 bit-exact).",
-            "<strong>4.2× GPU KV</strong> vs official vLLM formats via native SM120 NVFP4 (<code>288 B</code>) + MXFP4 indexer (<code>68 B</code>) records; 100% greedy bit-exact from <code>-r33</code> through <code>-r39</code>.",
+            "Native <code>cubit_cr17_r2</code> SM120 <code>fc1</code>/<code>fc2</code>/<code>fz</code> prefill cubins + bit-exact cooperative 4-warp fused <code>wo_a</code> MXFP8 GEMV+quant (<code>v3c</code>, 0 <code>__raw__</code>, 172/172 layers active).",
+            "<code>ce_comm_v2</code> ring collectives, default Wave-2 <code>twoshot</code> TP4 P2P AR (<code>-r41</code>: +2.76% batch C=4&ndash;16, +3.02% C=8, opt-in <code>M_MAX=256</code> +2.00% steady C=32, 20/20 bit-exact), GDDR7 VMM scale compression (fail-closed anti-P2P guard), 2 MiB host PTEs for Engram, and 1:1 128 GiB ReBAR BAR1.",
+            "<strong>4.2× GPU KV</strong> vs official vLLM formats via native SM120 NVFP4 (<code>288 B</code>) + MXFP4 indexer (<code>68 B</code>) records; 100% greedy bit-exact from <code>-r33</code> through <code>-r41</code>.",
         ],
     },
     "deepseek-v41-hybrid-5090": {
