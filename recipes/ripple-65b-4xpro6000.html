@@ -122,7 +122,7 @@
         <li>PCIe P2P push all-reduce (shared with DeepSeek, bit-exact with NCCL) cuts 170 per-step all-reduces (+14% at C=8).</li>
 <li>Schedule-aware dynamic DFlash2 drafter (<code>k=15/11/7</code> by batch size) keeps <code>k=15</code> single-stream speed while gaining +6.5% at C=32.</li>
 <li>Two-microbatch TP decode (<code>DECODE_UBATCH=2</code>) overlaps half-batch all-reduces with GEMMs at 16–32 concurrent requests.</li>
-<li>Optional MXFP8 attention projection repacking + opt-in SM120 GDDR7 hardware VMM scale compression (<code>-r7</code>, 20/20 greedy bit-exact); GSM8K-200 <code>194/200</code>, needle 6/6 to 399K.</li>
+<li>Optional MXFP8 attention projection repacking + SM120 GDDR7 hardware VMM scale compression (<code>-r7</code>: 54/54 grants/GPU, 20/20 greedy bit-exact); local <code>-r8</code> source builds add Wave-2 <code>twoshot</code> TP4 AR (+5.64% core C=1&ndash;8, +8.6% C=8, 60/60 waves, 20/20 bit-exact) + anti-P2P VMM guard; GSM8K-200 <code>194/200</code>, needle 6/6 to 399K.</li>
       </ul>
       <figure class="specimen">
         <pre class="topo-art" aria-hidden="true">

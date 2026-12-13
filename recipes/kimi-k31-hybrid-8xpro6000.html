@@ -80,7 +80,7 @@
       <div class="hb-metric">
         <dt class="hb-label">GPU KV Pool</dt>
         <dd class="hb-value">1.45M tok</dd>
-        <dd class="hb-sub">2.76× @ 524K + Dual-NUMA NVMe</dd>
+        <dd class="hb-sub">2.76× text (986K w/ ViT) + NVMe</dd>
       </div>
     </dl>
 
@@ -122,7 +122,7 @@
         <li>Runs 1T+ <code>moonshotai/Kimi-K3.1-Pro</code> (896 experts, 93 layers) on 8× PCIe PRO 6000 via Plan M3d EXL3 + EWMA MXFP4 hybrid MoE + dual-socket AVX-512 &amp; PCIe UVA decode split.</li>
 <li><strong>3-level Hypercube PCIe IPC DCP LSE Reduce-Scatter</strong> (<code>PIX→PHB→SYS</code>) replaces flat 8×8 BAR1 incast (<strong>11.68×</strong> at T=8, cutting xGMI traffic 4×) alongside 3-stage 4+4 PCIe IPC AllGather.</li>
 <li>1-launch fused SM120 EXL3 K=6 decode (<code>1,962→654</code> launches/step), <code>6→3</code> EXL3 MoE fusion, and <strong>400 B Trellis-4 MLA KV</strong> with offline <code>0 µs</code> pre-rotated <code>W_UK_T</code>/<code>W_UV</code>.</li>
-<li><code>r18</code> wires the 5-layer GQA SW2048 <code>Inferact/Kimi-K3.1-Pro-DSpark</code> drafter (<code>k≤7</code>, +25.7% C=1, +2.73× GPU KV); OOC 6/6 exact (<code>615/615</code> &amp; <code>397/397</code>).</li>
+<li><code>r18</code> wires the 5-layer GQA SW2048 <code>Inferact/Kimi-K3.1-Pro-DSpark</code> drafter (<code>k≤7</code>, +25.7% C=1, +2.73× GPU KV) and enables MoonViT3d vision by default (<code>LANGUAGE_ONLY=0</code>: <code>986K</code> KV, 1241×1754 OCR in <code>2.57 s</code>; <code>LANGUAGE_ONLY=1</code> reclaims <code>1.45M</code> KV); OOC 6/6 exact (<code>615/615</code> &amp; <code>397/397</code>).</li>
       </ul>
       <figure class="specimen">
         <pre class="topo-art" aria-hidden="true">

@@ -61,7 +61,7 @@ RECIPE_META: dict[str, dict[str, Any]] = {
         "notes": [
             "<code>sparse_mla_prefill_v46.cubin</code>: hand-scheduled SM120 SASS overlapping all 8 KV gathers inside <code>HMMA</code> shadows with <code>LDSM.16.M88.4</code> and zero hazards.",
             "L3 zero-MOV spliced <code>fc1</code>/<code>fc2</code> cubins + bit-exact cooperative 4-warp fused <code>wo_a</code> MXFP8 GEMV+quant (<code>-r39</code>, 172/172 layers active).",
-            "<code>ce_comm_v2</code> ring collectives, GDDR7 VMM scale compression, 2 MiB host PTEs for Engram, and 1:1 128 GiB ReBAR BAR1.",
+            "<code>ce_comm_v2</code> ring collectives, GDDR7 VMM scale compression (fail-closed anti-P2P guard), 2 MiB host PTEs for Engram, and 1:1 128 GiB ReBAR BAR1; local <code>-r40</code> source builds add Wave-2 <code>twoshot</code> TP4 AR (+2.76% batch C=4&ndash;16, +3.02% C=8, opt-in <code>M_MAX=256</code> +2.00% steady C=32, 20/20 bit-exact).",
             "<strong>4.2× GPU KV</strong> vs official vLLM formats via native SM120 NVFP4 (<code>288 B</code>) + MXFP4 indexer (<code>68 B</code>) records; 100% greedy bit-exact from <code>-r33</code> through <code>-r39</code>.",
         ],
     },
@@ -148,13 +148,13 @@ RECIPE_META: dict[str, dict[str, Any]] = {
             ("Decode · C=1", "60.6 tok/s", "61.4 math · 69.3 verbatim"),
             ("Batch · C=8", "89.8 tok/s", "67.6 @ C=2 · FULL CG C=1..8"),
             ("DCP Collectives", "11.68×", "3-level Hypercube (−15.4 ms)"),
-            ("GPU KV Pool", "1.45M tok", "2.76× @ 524K + Dual-NUMA NVMe"),
+            ("GPU KV Pool", "1.45M tok", "2.76× text (986K w/ ViT) + NVMe"),
         ],
         "notes": [
             "Runs 1T+ <code>moonshotai/Kimi-K3.1-Pro</code> (896 experts, 93 layers) on 8× PCIe PRO 6000 via Plan M3d EXL3 + EWMA MXFP4 hybrid MoE + dual-socket AVX-512 &amp; PCIe UVA decode split.",
             "<strong>3-level Hypercube PCIe IPC DCP LSE Reduce-Scatter</strong> (<code>PIX→PHB→SYS</code>) replaces flat 8×8 BAR1 incast (<strong>11.68×</strong> at T=8, cutting xGMI traffic 4×) alongside 3-stage 4+4 PCIe IPC AllGather.",
             "1-launch fused SM120 EXL3 K=6 decode (<code>1,962→654</code> launches/step), <code>6→3</code> EXL3 MoE fusion, and <strong>400 B Trellis-4 MLA KV</strong> with offline <code>0 µs</code> pre-rotated <code>W_UK_T</code>/<code>W_UV</code>.",
-            "<code>r18</code> wires the 5-layer GQA SW2048 <code>Inferact/Kimi-K3.1-Pro-DSpark</code> drafter (<code>k≤7</code>, +25.7% C=1, +2.73× GPU KV); OOC 6/6 exact (<code>615/615</code> &amp; <code>397/397</code>).",
+            "<code>r18</code> wires the 5-layer GQA SW2048 <code>Inferact/Kimi-K3.1-Pro-DSpark</code> drafter (<code>k≤7</code>, +25.7% C=1, +2.73× GPU KV) and enables MoonViT3d vision by default (<code>LANGUAGE_ONLY=0</code>: <code>986K</code> KV, 1241×1754 OCR in <code>2.57 s</code>; <code>LANGUAGE_ONLY=1</code> reclaims <code>1.45M</code> KV); OOC 6/6 exact (<code>615/615</code> &amp; <code>397/397</code>).",
         ],
     },
     "qwen4-35b-exl3-1x5090": {
@@ -177,12 +177,12 @@ RECIPE_META: dict[str, dict[str, Any]] = {
             "<strong>4-bit L=12 <code>trellis-kv</code> QSA</strong> (<code>132 B/vec</code>, single-launch 36 KB fused-SMEM K+V Viterbi encoder) beats Qwen4's own QAT-trained NVFP4 KV by <strong>2.22× lower pure-KV KL</strong> (and −19% end-to-end KL vs FP8+NVFP4).",
             "<strong>Cold-RAM NUMA-local UVA</strong> attends directly over PCIe Gen5 x16 via 2-stage physical-block deduplication + <code>uint4</code> burst-gather — unlocking <strong>native 1M context at 258 tok/s on a single 32 GB GPU</strong>.",
             "Exact-mmap lossless BF16 PLE (<code>38.15 GiB</code>) bypasses PyTorch 64 GiB power-of-two rounding (−25.85 GiB), fitting full 1M context on a <strong>64 GB workstation</strong>.",
-            "Direct <code>cubit</code> SM120 SASS <code>L2::evict_first</code> MoE + <code>HMMA.16816</code> K=7 dense + zero-reg <code>LDG.E.NA.128</code> BF16 warp-GEMV; self-contained image bakes <code>exllamav3</code> on Python 3.14.",
+            "Direct <code>cubit</code> SM120 SASS <code>L2::evict_first</code> MoE + <code>HMMA.16816</code> K=7 dense (<code>-r2</code> rebuilt on <code>cubit cr7</code> with <code>K7_HOIST_UR=1</code>, 0 bit diffs) + default <code>HOST_2M_PTE=uvm</code> 2 MiB host PTEs + zero-reg <code>LDG.E.NA.128</code> BF16 warp-GEMV; self-contained image bakes <code>exllamav3</code> on Python 3.14.",
         ],
     },
     "qwen38-flash-4xpro6000": {
         "hw_group": "4x-pro6000",
-        "binomial": "Qwen3.8-Flash-Next-FP8 · 177B-A6B SM120",
+        "binomial": "Qwen3.8-Flash-Next-FP8 · 177B-A6B SM120 (-r2)",
         "coords": "SM_120 · TP4 · 256K CTX\n98.5 STEPS/S · BIT-EXACT",
         "topology": "4x-ring",
         "stats_short": [
@@ -199,8 +199,8 @@ RECIPE_META: dict[str, dict[str, Any]] = {
         "notes": [
             "TP-shards the 51 GB n-gram PLE table directly onto the 4 GPUs, removing the <code>1.2 ms/step</code> <code>cuStreamWaitValue32</code> CPU-offload graph stall (+10% decode, +15% prefill).",
             "Unlocks vLLM's CuTe-DSL skinny GEMM (upstream gated to B300) with SM120-tuned plans for ~480 BF16 decode projections per step.",
-            "Custom SM120 FP8 <code>[32,32]</code> block-scaled MoE GEMV with fused <code>silu·up</code> + UE8M0 quantization in the down pass — <strong>bit-exact</strong> vs Triton (0 differing elements).",
-            "Pinned non-blocking PLE short-conv copies + tuned Triton prefill configs; every change sits behind a runtime kill switch.",
+            "Custom SM120 FP8 <code>[32,32]</code> block-scaled MoE GEMV with fused <code>silu·up</code> + UE8M0 quantization in the down pass — upgraded in <code>-r2</code> with V2 <code>LDG.E.NA.128</code> + <code>L2::evict_first</code> kernels (<code>w13</code> −17.8% @ M=4, 1.87 TB/s, <strong>bit-exact</strong> vs Triton).",
+            "Bit-exact TP4 PCIe P2P push all-reduce (<code>H=2560</code>, PDL+XOR, −15%..−31% vs NCCL; +3.7%..+16.9% live <code>-r2</code> E2E A/B vs <code>-r1</code>) + pinned non-blocking PLE copies + runtime kill switches.",
         ],
     },
     "ripple-65b-4xpro6000": {
@@ -223,7 +223,7 @@ RECIPE_META: dict[str, dict[str, Any]] = {
             "PCIe P2P push all-reduce (shared with DeepSeek, bit-exact with NCCL) cuts 170 per-step all-reduces (+14% at C=8).",
             "Schedule-aware dynamic DFlash2 drafter (<code>k=15/11/7</code> by batch size) keeps <code>k=15</code> single-stream speed while gaining +6.5% at C=32.",
             "Two-microbatch TP decode (<code>DECODE_UBATCH=2</code>) overlaps half-batch all-reduces with GEMMs at 16–32 concurrent requests.",
-            "Optional MXFP8 attention projection repacking + opt-in SM120 GDDR7 hardware VMM scale compression (<code>-r7</code>, 20/20 greedy bit-exact); GSM8K-200 <code>194/200</code>, needle 6/6 to 399K.",
+            "Optional MXFP8 attention projection repacking + SM120 GDDR7 hardware VMM scale compression (<code>-r7</code>: 54/54 grants/GPU, 20/20 greedy bit-exact); local <code>-r8</code> source builds add Wave-2 <code>twoshot</code> TP4 AR (+5.64% core C=1&ndash;8, +8.6% C=8, 60/60 waves, 20/20 bit-exact) + anti-P2P VMM guard; GSM8K-200 <code>194/200</code>, needle 6/6 to 399K.",
         ],
     },
     "inkling2-4xpro6000": {
@@ -269,7 +269,7 @@ RECIPE_META: dict[str, dict[str, Any]] = {
             "Unlocks vLLM's <code>latency_specialized</code> fused CuTe DSL decode path on 148-SM HGX B300 (upstream grid table hardcoded 152-SM GB300 and refused to boot).",
             "Adds fused DSpark drafter SwiGLU &amp; single-launch context-KV kernels, TP-sharded rank-512 Markov head, and fused prep/resample chains.",
             "Fixes Kimi K3.1 Chat &amp; Responses API compatibility for Codex/agent clients (<code>developer</code> role + tool-result rejoining).",
-            "Companion opt-in <code>sm_103a</code> Q11/Q12 HBM3e VMM compression &amp; <code>cubit_cr5</code> Mode B stall-tightening modules live in <code>tools/k3_b300/</code>.",
+            "Companion opt-in <code>sm_103a</code> toolkit in <code>tools/k3_b300/</code> &amp; <code>docs/sm103a-microarch.md</code>: Q11/Q12 HBM3e VMM compression, safe <code>48 MiB</code> L2 persist cap (below the <code>63.25 MiB</code> 8/16-way half-L2 cliff), <code>cubit</code> Mode A/B scheduling, and 21-rule SASS auditor.",
         ],
     },
     # --- plates from catalog.local.json (engines outside vLLM-Moet) ---
@@ -461,15 +461,25 @@ def build_agent_prompt(rec: dict[str, Any]) -> str:
     if rec.get("engine"):  # a plate from catalog.local.json carries its own prompt
         return rec["agent_prompt"]
     hf_list = ", ".join(m["repo"] for m in rec["hf_models"])
+    docker = rec["docker"]
+    if docker.get("ghcr_published", True):
+        img_step = (
+            f"2. Pull the pre-built image `{docker['ghcr_image']}` "
+            f"(fallback: build `{docker['dockerfile']}`)."
+        )
+    else:
+        img_step = (
+            f"2. Build `{docker['dockerfile']}` locally "
+            f"(pre-built `{docker['ghcr_image']}` is pending upload)."
+        )
     return (
         f"Deploy {rec['name']} on my {rec['hardware']} following the vLLM-Moet recipe "
         f"`{rec['recipe_doc']}` from https://github.com/kacper-daftcode/vLLM-Moet.\n"
         f"1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py {rec['id']}` "
         f"to check free GPUs, PCIe P2P, RAM, and disk before downloading.\n"
-        f"2. Pull the pre-built image `{rec['docker']['ghcr_image']}` "
-        f"(fallback: build `{rec['docker']['dockerfile']}`).\n"
+        f"{img_step}\n"
         f"3. Download `{hf_list}` from HuggingFace.\n"
-        f"4. Launch `{rec['docker']['launcher']}` with the recipe's verified flags and pass "
+        f"4. Launch `{docker['launcher']}` with the recipe's verified flags and pass "
         f"`python3 tools/moet_verify.py {rec['id']} --url <server-url>`."
     )
 
@@ -708,9 +718,12 @@ def build_recipe_page(
         ]
         doc_labels = ("Agent runbook", "Technical reference", "Benchmark record")
         docker = rec["docker"]
+        ghcr_cell = f'<code>{esc(docker["ghcr_image"])}</code>'
+        if not docker.get("ghcr_published", True):
+            ghcr_cell += ' <span class="dim">(pending upload &mdash; build locally)</span>'
         manifest = [
             ("Hardware", esc(rec["hardware"])),
-            ("GHCR image", f'<code>{esc(docker["ghcr_image"])}</code>'),
+            ("GHCR image", ghcr_cell),
             ("Dockerfile", f'<a href="{repo_base}/{esc(docker["dockerfile"])}" target="_blank" rel="noopener">{esc(docker["dockerfile"])}</a>'),
             ("Launcher", f'<a href="{repo_base}/{esc(docker["launcher"])}" target="_blank" rel="noopener">{esc(docker["launcher"])}</a>'),
             ("Hugging Face", hf_html),

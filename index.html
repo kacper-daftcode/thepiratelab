@@ -359,7 +359,7 @@
         <span class="row-num" aria-hidden="true">VII</span>
         <div class="row-name">
           <h3 class="row-title"><a href="recipes/qwen38-flash-4xpro6000.html"><span class="visually-hidden">Plate VII: </span>Qwen3.8-Flash-Next-FP8</a></h3>
-          <p class="row-sub">177B-A6B SM120</p>
+          <p class="row-sub">177B-A6B SM120 (-r2)</p>
         </div>
         <p class="row-hw"><span>4× RTX PRO 6000</span><span class="dim">96 GB</span></p>
         <dl class="row-stats"><div class="row-stat"><dt>C=1 Code</dt><dd>346 tok/s</dd></div><div class="row-stat"><dt>Step Rate</dt><dd>98.5 / 65 stk</dd></div><div class="row-stat"><dt>GPU KV</dt><dd>2.28M tok</dd></div></dl>
@@ -417,7 +417,7 @@
         <div class="row-actions">
           <button type="button" class="copy-btn" data-copy-prompt="Deploy Kimi-K3.1-Pro (+ DSpark) on my 8× B300 HGX (275 GiB HBM3e) following the vLLM-Moet recipe `recipes/kimi-k31-8xb300.md` from https://github.com/kacper-daftcode/vLLM-Moet.
 1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py kimi-k31-8xb300` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
-2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:k31-b300-r3a` (fallback: build `Dockerfile.b300-k31`).
+2. Build `Dockerfile.b300-k31` locally (pre-built `ghcr.io/kacper-daftcode/vllm-moet:k31-b300-r3a` is pending upload).
 3. Download `moonshotai/Kimi-K3.1-Pro, Inferact/Kimi-K3.1-Pro-DSpark-preview` from HuggingFace.
 4. Launch `docker/b300/run-k3.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py kimi-k31-8xb300 --url &lt;server-url&gt;`."><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for Kimi-K3.1-Pro (+ DSpark) on 8× B300 HGX (275 GiB HBM3e)</span></button>
           <span class="row-arrow" aria-hidden="true"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></span>

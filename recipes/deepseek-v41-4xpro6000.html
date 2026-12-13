@@ -121,7 +121,7 @@
       <ul class="notes-list">
         <li><code>sparse_mla_prefill_v46.cubin</code>: hand-scheduled SM120 SASS overlapping all 8 KV gathers inside <code>HMMA</code> shadows with <code>LDSM.16.M88.4</code> and zero hazards.</li>
 <li>L3 zero-MOV spliced <code>fc1</code>/<code>fc2</code> cubins + bit-exact cooperative 4-warp fused <code>wo_a</code> MXFP8 GEMV+quant (<code>-r39</code>, 172/172 layers active).</li>
-<li><code>ce_comm_v2</code> ring collectives, GDDR7 VMM scale compression, 2 MiB host PTEs for Engram, and 1:1 128 GiB ReBAR BAR1.</li>
+<li><code>ce_comm_v2</code> ring collectives, GDDR7 VMM scale compression (fail-closed anti-P2P guard), 2 MiB host PTEs for Engram, and 1:1 128 GiB ReBAR BAR1; local <code>-r40</code> source builds add Wave-2 <code>twoshot</code> TP4 AR (+2.76% batch C=4&ndash;16, +3.02% C=8, opt-in <code>M_MAX=256</code> +2.00% steady C=32, 20/20 bit-exact).</li>
 <li><strong>4.2× GPU KV</strong> vs official vLLM formats via native SM120 NVFP4 (<code>288 B</code>) + MXFP4 indexer (<code>68 B</code>) records; 100% greedy bit-exact from <code>-r33</code> through <code>-r39</code>.</li>
       </ul>
       <figure class="specimen">
