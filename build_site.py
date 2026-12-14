@@ -44,7 +44,7 @@ FONTS_HEAD = (
 RECIPE_META: dict[str, dict[str, Any]] = {
     "deepseek-v41-4xpro6000": {
         "hw_group": "4x-pro6000",
-        "binomial": "DeepSeek-V4.1-Flash · sm_120 native (-r41)",
+        "binomial": "DeepSeek-V4.1-Flash · sm_120 native (-r42)",
         "coords": "SM_120 · TP4 · 512K CTX\nDSPARK K=7 · REBAR 128G",
         "topology": "4x-ring",
         "stats_short": [
@@ -60,9 +60,9 @@ RECIPE_META: dict[str, dict[str, Any]] = {
         ],
         "notes": [
             "<code>sparse_mla_prefill_v46.cubin</code>: hand-scheduled SM120 SASS overlapping all 8 KV gathers inside <code>HMMA</code> shadows with <code>LDSM.16.M88.4</code> and zero hazards.",
-            "Native <code>cubit_cr17_r2</code> SM120 <code>fc1</code>/<code>fc2</code>/<code>fz</code> prefill cubins + bit-exact cooperative 4-warp fused <code>wo_a</code> MXFP8 GEMV+quant (<code>v3c</code>, 0 <code>__raw__</code>, 172/172 layers active).",
-            "<code>ce_comm_v2</code> ring collectives, default Wave-2 <code>twoshot</code> TP4 P2P AR (<code>-r41</code>: +2.76% batch C=4&ndash;16, +3.02% C=8, opt-in <code>M_MAX=256</code> +2.00% steady C=32, 20/20 bit-exact), GDDR7 VMM scale compression (fail-closed anti-P2P guard), 2 MiB host PTEs for Engram, and 1:1 128 GiB ReBAR BAR1.",
-            "<strong>4.2× GPU KV</strong> vs official vLLM formats via native SM120 NVFP4 (<code>288 B</code>) + MXFP4 indexer (<code>68 B</code>) records; 100% greedy bit-exact from <code>-r33</code> through <code>-r41</code>.",
+            "Native <code>cubit</code> SM120 <code>fc1</code>/<code>fc2</code>/<code>fz</code> prefill cubins (0 <code>__raw__</code>, 0 <code>CCTL.IVALL</code> in <code>fc2_sum_item</code>) + bit-exact cooperative 4-warp fused <code>wo_a</code> MXFP8 GEMV+quant (<code>v3c</code>, 172/172 layers active).",
+            "<code>ce_comm_v2</code> ring collectives, default Wave-2 <code>twoshot</code> TP4 P2P AR (<code>-r42</code>: relaxed GPU/sys spin-polls, FIFO Ticket Lock, +2.76% batch C=4&ndash;16, +3.02% C=8, opt-in <code>M_MAX=256</code> +2.00% steady C=32, 20/20 bit-exact), GDDR7 VMM scale compression (fail-closed anti-P2P guard), 2 MiB host PTEs for Engram, <code>CUDA_DEVICE_MAX_CONNECTIONS=32</code>, and 1:1 128 GiB ReBAR BAR1.",
+            "<strong>4.2× GPU KV</strong> vs official vLLM formats via native SM120 NVFP4 (<code>288 B</code>) + MXFP4 indexer (<code>68 B</code>) records; 100% greedy bit-exact from <code>-r33</code> through <code>-r42</code>.",
         ],
     },
     "deepseek-v41-hybrid-5090": {
@@ -107,7 +107,7 @@ RECIPE_META: dict[str, dict[str, Any]] = {
         "notes": [
             "Per-expert sensitivity-mixed EXL3 MUL1 (<code>3.08 bpw</code>: 1,536 experts at <code>K=4</code> across 70 mixed layers) cuts <code>13.5 GiB</code> while <em>lowering</em> KL vs BF16 by <code>−7.54%</code> over <code>3.24 bpw</code>.",
             "<code>Exl3Arena</code> packs mixed-K trellis &amp; scale slices into exact 128 MiB power-of-2 slabs, reclaiming <code>1.14 GiB/card</code> from PyTorch allocator rounding and unlocking <strong>750K context on 4 cards</strong>.",
-            "Warp-specialized 8+8 SASS prefill (<code>x4c-ws8-v3</code>, <code>HMMA Y=1</code>), <code>L2::evict_first</code> decode cubins (<code>m8_l2ef</code>), deterministic <code>x4c_out</code> gather (zero <code>atomicAdd</code>), and <code>DCP=2</code> replica-pair indexer split.",
+            "Warp-specialized 8+8 SASS prefill (<code>x4c-ws8-v3</code>, <code>HMMA Y=1</code>), <code>L2::evict_first</code> decode cubins (<code>m8_l2ef</code>), zero-spill deterministic <code>x4c_out</code> gather (<code>glm53-exl3-r2</code>: 0 <code>LDL</code>/<code>STL</code>, zero <code>atomicAdd</code>, UDP <code>FastDiv</code>), and <code>DCP=2</code> replica-pair indexer split.",
             "NUMA-local single-mmap CPU KV offload auto-sizes to host RAM (60 KiB/tok at <code>DCP=2</code>); 3/3 exact chat needle @ 500K &amp; 750K with 0 preemptions and 0 Xids.",
         ],
     },
@@ -128,10 +128,10 @@ RECIPE_META: dict[str, dict[str, Any]] = {
             ("GPU + CPU KV", "7.44M tok", "2.91M GPU + 4.53M RAM (1M)"),
         ],
         "notes": [
-            "Same self-contained <code>glm53-exl3-r1</code> image and unified <code>thepiratelab/GLM-5.3-EXL3-3.08bpw</code> pack scaled across 8× PCIe cards (<code>TP4×PP2</code>, 41/37 partition, <code>DCP=1</code>).",
+            "Same self-contained <code>glm53-exl3-r2</code> image and unified <code>thepiratelab/GLM-5.3-EXL3-3.08bpw</code> pack scaled across 8× PCIe cards (<code>TP4×PP2</code>, 41/37 partition, <code>DCP=1</code>).",
             "Single-mmap PCIe-NUMA offload via <code>sched_setaffinity</code> balances <code>270 + 270 GiB</code> across dual sockets under default Docker seccomp — <strong>+61.6% CPU KV</strong> (<code>4.53M</code> tokens) and <code>479K</code>-token reload in <code>1.55 s</code> (59× vs cold).",
             "<code>TQ_FAIR</code> time-slicing keeps active decoders smooth at <code>65 tok/s</code> (ITL p95 <code>46 ms</code>) right beside cold 131K prefills.",
-            "Self-contained image bakes public <code>flying-dutchman@v1.5.0-glm53</code>, <code>libexl3_x4c_fast.so</code>, and all 8 <code>cubit</code>-verified SM120 cubins.",
+            "Self-contained image bakes public <code>flying-dutchman@v1.5.0-glm53</code>, zero-spill <code>libexl3_x4c_fast.so</code> (UDP <code>FastDiv</code>, <code>CUDA_DEVICE_MAX_CONNECTIONS=32</code>), and all 8 <code>cubit</code>-verified SM120 cubins.",
         ],
     },
     "kimi-k31-hybrid-8xpro6000": {
@@ -269,7 +269,7 @@ RECIPE_META: dict[str, dict[str, Any]] = {
             "Unlocks vLLM's <code>latency_specialized</code> fused CuTe DSL decode path on 148-SM HGX B300 (upstream grid table hardcoded 152-SM GB300 and refused to boot).",
             "Adds fused DSpark drafter SwiGLU &amp; single-launch context-KV kernels, TP-sharded rank-512 Markov head, and fused prep/resample chains.",
             "Fixes Kimi K3.1 Chat &amp; Responses API compatibility for Codex/agent clients (<code>developer</code> role + tool-result rejoining).",
-            "Companion opt-in <code>sm_103a</code> toolkit in <code>tools/k3_b300/</code> &amp; <code>docs/sm103a-microarch.md</code>: Q11/Q12 HBM3e VMM compression, safe <code>48 MiB</code> L2 persist cap (below the <code>63.25 MiB</code> 8/16-way half-L2 cliff), <code>cubit</code> Mode A/B scheduling, and 21-rule SASS auditor.",
+            "Companion opt-in <code>sm_103a</code> toolkit in <code>tools/k3_b300/</code> &amp; <code>docs/sm103a-microarch.md</code>: Q11/Q12 HBM3e VMM compression, safe <code>48 MiB</code> L2 persist cap (below the <code>63.25 MiB</code> 8/16-way half-L2 cliff), <code>cubit</code> Mode A/B scheduling, and 29-rule SASS auditor.",
         ],
     },
     # --- plates from catalog.local.json (engines outside vLLM-Moet) ---

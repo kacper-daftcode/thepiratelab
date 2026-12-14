@@ -91,7 +91,7 @@
       </div>
       <pre class="prompt-body" id="agent-prompt-text" tabindex="0">Deploy GLM-5.3 (753B, EXL3 3.08 bpw) on my 8× RTX PRO 6000 (96 GB) following the vLLM-Moet recipe `recipes/glm53-exl3-8xpro6000.md` from https://github.com/kacper-daftcode/vLLM-Moet.
 1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py glm53-exl3-8xpro6000` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
-2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:glm53-exl3-r1` (fallback: build `Dockerfile.sm120-glm53`).
+2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:glm53-exl3-r2` (fallback: build `Dockerfile.sm120-glm53`).
 3. Download `thepiratelab/GLM-5.3-EXL3-3.08bpw` from HuggingFace.
 4. Launch `docker/sm120/run-glm53-exl3.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py glm53-exl3-8xpro6000 --url &lt;server-url&gt;`.</pre>
       <div class="prompt-foot">
@@ -119,10 +119,10 @@
     <article class="ledger-box">
       <h2>What makes this plate fast</h2>
       <ul class="notes-list">
-        <li>Same self-contained <code>glm53-exl3-r1</code> image and unified <code>thepiratelab/GLM-5.3-EXL3-3.08bpw</code> pack scaled across 8× PCIe cards (<code>TP4×PP2</code>, 41/37 partition, <code>DCP=1</code>).</li>
+        <li>Same self-contained <code>glm53-exl3-r2</code> image and unified <code>thepiratelab/GLM-5.3-EXL3-3.08bpw</code> pack scaled across 8× PCIe cards (<code>TP4×PP2</code>, 41/37 partition, <code>DCP=1</code>).</li>
 <li>Single-mmap PCIe-NUMA offload via <code>sched_setaffinity</code> balances <code>270 + 270 GiB</code> across dual sockets under default Docker seccomp — <strong>+61.6% CPU KV</strong> (<code>4.53M</code> tokens) and <code>479K</code>-token reload in <code>1.55 s</code> (59× vs cold).</li>
 <li><code>TQ_FAIR</code> time-slicing keeps active decoders smooth at <code>65 tok/s</code> (ITL p95 <code>46 ms</code>) right beside cold 131K prefills.</li>
-<li>Self-contained image bakes public <code>flying-dutchman@v1.5.0-glm53</code>, <code>libexl3_x4c_fast.so</code>, and all 8 <code>cubit</code>-verified SM120 cubins.</li>
+<li>Self-contained image bakes public <code>flying-dutchman@v1.5.0-glm53</code>, zero-spill <code>libexl3_x4c_fast.so</code> (UDP <code>FastDiv</code>, <code>CUDA_DEVICE_MAX_CONNECTIONS=32</code>), and all 8 <code>cubit</code>-verified SM120 cubins.</li>
       </ul>
       <figure class="specimen">
         <pre class="topo-art" aria-hidden="true">
@@ -148,7 +148,7 @@
       <h2>Artifact &amp; host manifest</h2>
       <table class="spec-table">
         <tr><th scope="row">Hardware</th><td>8× RTX PRO 6000 (96 GB)</td></tr>
-        <tr><th scope="row">GHCR image</th><td><code>ghcr.io/kacper-daftcode/vllm-moet:glm53-exl3-r1</code></td></tr>
+        <tr><th scope="row">GHCR image</th><td><code>ghcr.io/kacper-daftcode/vllm-moet:glm53-exl3-r2</code></td></tr>
         <tr><th scope="row">Dockerfile</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/Dockerfile.sm120-glm53" target="_blank" rel="noopener">Dockerfile.sm120-glm53</a></td></tr>
         <tr><th scope="row">Launcher</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/docker/sm120/run-glm53-exl3.sh" target="_blank" rel="noopener">docker/sm120/run-glm53-exl3.sh</a></td></tr>
         <tr><th scope="row">Hugging Face</th><td><a href="https://huggingface.co/thepiratelab/GLM-5.3-EXL3-3.08bpw" target="_blank" rel="noopener">thepiratelab/GLM-5.3-EXL3-3.08bpw</a> <span class="dim">(315 GB)</span></td></tr>

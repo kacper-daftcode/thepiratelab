@@ -56,7 +56,7 @@
       <div class="plate-title-group">
         <p class="plate-kicker">Recipe Monograph <span aria-hidden="true">&middot;</span> Plate I</p>
         <h1 class="plate-title" id="plate-title">DeepSeek-V4.1-Flash</h1>
-        <p class="plate-binomial">sm_120 native (-r41)</p>
+        <p class="plate-binomial">sm_120 native (-r42)</p>
       </div>
       <p class="plate-coords">4× RTX PRO 6000 (96 GB)<br>SM_120 · TP4 · 512K CTX<br>DSPARK K=7 · REBAR 128G</p>
     </header>
@@ -91,7 +91,7 @@
       </div>
       <pre class="prompt-body" id="agent-prompt-text" tabindex="0">Deploy DeepSeek-V4.1-Flash (native) on my 4× RTX PRO 6000 (96 GB) following the vLLM-Moet recipe `recipes/deepseek-v41-4xpro6000.md` from https://github.com/kacper-daftcode/vLLM-Moet.
 1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py deepseek-v41-4xpro6000` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
-2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:dsv41-r41` (fallback: build `Dockerfile.sm120-dsv41-nightly`).
+2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:dsv41-r42` (fallback: build `Dockerfile.sm120-dsv41-nightly`).
 3. Download `deepseek-ai/DeepSeek-V4.1-Flash-1017` from HuggingFace.
 4. Launch `docker/sm120/run-dsv41.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py deepseek-v41-4xpro6000 --url &lt;server-url&gt;`.</pre>
       <div class="prompt-foot">
@@ -100,7 +100,7 @@
       </div>
     </div>
 
-    <p class="quality-gate"><span>Quality gate</span>bit-exact (-r33..-r41), GSM8K-200 194/200, needle PASS @ 400K</p>
+    <p class="quality-gate"><span>Quality gate</span>bit-exact (-r33..-r42), GSM8K-200 194/200, needle PASS @ 400K</p>
 
     <nav class="plate-links" aria-label="Source documents">
       <a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/recipes/deepseek-v41-4xpro6000.md" target="_blank" rel="noopener">Agent runbook <svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M3 9l6-6M4.2 3H9v4.8" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -120,9 +120,9 @@
       <h2>What makes this plate fast</h2>
       <ul class="notes-list">
         <li><code>sparse_mla_prefill_v46.cubin</code>: hand-scheduled SM120 SASS overlapping all 8 KV gathers inside <code>HMMA</code> shadows with <code>LDSM.16.M88.4</code> and zero hazards.</li>
-<li>Native <code>cubit_cr17_r2</code> SM120 <code>fc1</code>/<code>fc2</code>/<code>fz</code> prefill cubins + bit-exact cooperative 4-warp fused <code>wo_a</code> MXFP8 GEMV+quant (<code>v3c</code>, 0 <code>__raw__</code>, 172/172 layers active).</li>
-<li><code>ce_comm_v2</code> ring collectives, default Wave-2 <code>twoshot</code> TP4 P2P AR (<code>-r41</code>: +2.76% batch C=4&ndash;16, +3.02% C=8, opt-in <code>M_MAX=256</code> +2.00% steady C=32, 20/20 bit-exact), GDDR7 VMM scale compression (fail-closed anti-P2P guard), 2 MiB host PTEs for Engram, and 1:1 128 GiB ReBAR BAR1.</li>
-<li><strong>4.2× GPU KV</strong> vs official vLLM formats via native SM120 NVFP4 (<code>288 B</code>) + MXFP4 indexer (<code>68 B</code>) records; 100% greedy bit-exact from <code>-r33</code> through <code>-r41</code>.</li>
+<li>Native <code>cubit</code> SM120 <code>fc1</code>/<code>fc2</code>/<code>fz</code> prefill cubins (0 <code>__raw__</code>, 0 <code>CCTL.IVALL</code> in <code>fc2_sum_item</code>) + bit-exact cooperative 4-warp fused <code>wo_a</code> MXFP8 GEMV+quant (<code>v3c</code>, 172/172 layers active).</li>
+<li><code>ce_comm_v2</code> ring collectives, default Wave-2 <code>twoshot</code> TP4 P2P AR (<code>-r42</code>: relaxed GPU/sys spin-polls, FIFO Ticket Lock, +2.76% batch C=4&ndash;16, +3.02% C=8, opt-in <code>M_MAX=256</code> +2.00% steady C=32, 20/20 bit-exact), GDDR7 VMM scale compression (fail-closed anti-P2P guard), 2 MiB host PTEs for Engram, <code>CUDA_DEVICE_MAX_CONNECTIONS=32</code>, and 1:1 128 GiB ReBAR BAR1.</li>
+<li><strong>4.2× GPU KV</strong> vs official vLLM formats via native SM120 NVFP4 (<code>288 B</code>) + MXFP4 indexer (<code>68 B</code>) records; 100% greedy bit-exact from <code>-r33</code> through <code>-r42</code>.</li>
       </ul>
       <figure class="specimen">
         <pre class="topo-art" aria-hidden="true">
@@ -148,7 +148,7 @@
       <h2>Artifact &amp; host manifest</h2>
       <table class="spec-table">
         <tr><th scope="row">Hardware</th><td>4× RTX PRO 6000 (96 GB)</td></tr>
-        <tr><th scope="row">GHCR image</th><td><code>ghcr.io/kacper-daftcode/vllm-moet:dsv41-r41</code></td></tr>
+        <tr><th scope="row">GHCR image</th><td><code>ghcr.io/kacper-daftcode/vllm-moet:dsv41-r42</code></td></tr>
         <tr><th scope="row">Dockerfile</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/Dockerfile.sm120-dsv41-nightly" target="_blank" rel="noopener">Dockerfile.sm120-dsv41-nightly</a></td></tr>
         <tr><th scope="row">Launcher</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/docker/sm120/run-dsv41.sh" target="_blank" rel="noopener">docker/sm120/run-dsv41.sh</a></td></tr>
         <tr><th scope="row">Hugging Face</th><td><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017" target="_blank" rel="noopener">deepseek-ai/DeepSeek-V4.1-Flash-1017</a> <span class="dim">(510 GB)</span></td></tr>
