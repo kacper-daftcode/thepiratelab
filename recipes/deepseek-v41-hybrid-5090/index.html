@@ -3,23 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Plate II: DeepSeek-V4.1-Flash (MoET Hybrid) — The Pirate Lab</title>
-<meta name="description" content="DeepSeek-V4.1-Flash (MoET Hybrid) on 1–4× RTX 5090 (32 GB) / 1–2× PRO 6000: 147 tok/s short · 94 BRRR · 84–86.5 mixed soak (4× 5090). Copy-paste agent deployment prompt backed by vLLM-Moet.">
+<title>Plate II: DeepSeek-V4.1-Flash-1214 (MoET Hybrid) — The Pirate Lab</title>
+<meta name="description" content="DeepSeek-V4.1-Flash-1214 (MoET Hybrid) on 1–4× RTX 5090 (32 GB) / 1–2× PRO 6000: 147 tok/s short · 94 BRRR · 84–86.5 mixed soak (4× 5090). Copy-paste agent deployment prompt backed by vLLM-Moet.">
 <meta name="theme-color" content="#070907">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://thepiratelab.com/recipes/deepseek-v41-hybrid-5090">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <meta property="og:site_name" content="The Pirate Lab">
-<meta property="og:title" content="Plate II: DeepSeek-V4.1-Flash (MoET Hybrid) — The Pirate Lab">
-<meta property="og:description" content="DeepSeek-V4.1-Flash (MoET Hybrid) on 1–4× RTX 5090 (32 GB) / 1–2× PRO 6000: 147 tok/s short · 94 BRRR · 84–86.5 mixed soak (4× 5090). Copy-paste agent deployment prompt backed by vLLM-Moet.">
+<meta property="og:title" content="Plate II: DeepSeek-V4.1-Flash-1214 (MoET Hybrid) — The Pirate Lab">
+<meta property="og:description" content="DeepSeek-V4.1-Flash-1214 (MoET Hybrid) on 1–4× RTX 5090 (32 GB) / 1–2× PRO 6000: 147 tok/s short · 94 BRRR · 84–86.5 mixed soak (4× 5090). Copy-paste agent deployment prompt backed by vLLM-Moet.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://thepiratelab.com/recipes/deepseek-v41-hybrid-5090">
 <meta property="og:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Plate II: DeepSeek-V4.1-Flash (MoET Hybrid) — The Pirate Lab">
-<meta name="twitter:description" content="DeepSeek-V4.1-Flash (MoET Hybrid) on 1–4× RTX 5090 (32 GB) / 1–2× PRO 6000: 147 tok/s short · 94 BRRR · 84–86.5 mixed soak (4× 5090). Copy-paste agent deployment prompt backed by vLLM-Moet.">
+<meta name="twitter:title" content="Plate II: DeepSeek-V4.1-Flash-1214 (MoET Hybrid) — The Pirate Lab">
+<meta name="twitter:description" content="DeepSeek-V4.1-Flash-1214 (MoET Hybrid) on 1–4× RTX 5090 (32 GB) / 1–2× PRO 6000: 147 tok/s short · 94 BRRR · 84–86.5 mixed soak (4× 5090). Copy-paste agent deployment prompt backed by vLLM-Moet.">
 <meta name="twitter:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -55,7 +55,7 @@
     <header class="plate-head">
       <div class="plate-title-group">
         <p class="plate-kicker">Recipe Monograph <span aria-hidden="true">&middot;</span> Plate II</p>
-        <h1 class="plate-title" id="plate-title">DeepSeek-V4.1-Flash</h1>
+        <h1 class="plate-title" id="plate-title">DeepSeek-V4.1-Flash-1214</h1>
         <p class="plate-binomial">MoET GPU+CPU Hybrid</p>
       </div>
       <p class="plate-coords">1–4× RTX 5090 (32 GB) / 1–2× PRO 6000<br>SM_120 · AVX-512 · 512K CTX<br>128–512 GB RAM / NVME TIERS</p>
@@ -89,10 +89,10 @@
         <p class="prompt-title">Agent deployment prompt <span>Paste into Cursor, Claude Code or Codex</span></p>
         <button type="button" class="copy-btn copy-btn--solid" data-copy-prompt="1" data-copy-target="agent-prompt-text"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span></button>
       </div>
-      <pre class="prompt-body" id="agent-prompt-text" tabindex="0">Deploy DeepSeek-V4.1-Flash (MoET Hybrid) on my 1–4× RTX 5090 (32 GB) / 1–2× PRO 6000 following the vLLM-Moet recipe `recipes/deepseek-v41-hybrid-5090.md` from https://github.com/kacper-daftcode/vLLM-Moet.
+      <pre class="prompt-body" id="agent-prompt-text" tabindex="0">Deploy DeepSeek-V4.1-Flash-1214 (MoET Hybrid) on my 1–4× RTX 5090 (32 GB) / 1–2× PRO 6000 following the vLLM-Moet recipe `recipes/deepseek-v41-hybrid-5090.md` from https://github.com/kacper-daftcode/vLLM-Moet.
 1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py deepseek-v41-hybrid-5090` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
 2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:dsv41-hybrid-znver4-r39` (fallback: build `Dockerfile.sm120-dsv41-nightly`).
-3. Download `deepseek-ai/DeepSeek-V4.1-Flash-1017` from HuggingFace.
+3. Download `deepseek-ai/DeepSeek-V4.1-Flash-1214` from HuggingFace.
 4. Launch `docker/sm120/run-dsv41-5090.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py deepseek-v41-hybrid-5090 --url &lt;server-url&gt;`.</pre>
       <div class="prompt-foot">
         <span><b>Pre-flight</b> <code>python3 tools/moet_preflight.py deepseek-v41-hybrid-5090</code></span>
@@ -151,7 +151,7 @@
         <tr><th scope="row">GHCR image</th><td><code>ghcr.io/kacper-daftcode/vllm-moet:dsv41-hybrid-znver4-r39</code></td></tr>
         <tr><th scope="row">Dockerfile</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/Dockerfile.sm120-dsv41-nightly" target="_blank" rel="noopener">Dockerfile.sm120-dsv41-nightly</a></td></tr>
         <tr><th scope="row">Launcher</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/docker/sm120/run-dsv41-5090.sh" target="_blank" rel="noopener">docker/sm120/run-dsv41-5090.sh</a></td></tr>
-        <tr><th scope="row">Hugging Face</th><td><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017" target="_blank" rel="noopener">deepseek-ai/DeepSeek-V4.1-Flash-1017</a> <span class="dim">(510 GB)</span></td></tr>
+        <tr><th scope="row">Hugging Face</th><td><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214" target="_blank" rel="noopener">deepseek-ai/DeepSeek-V4.1-Flash-1214</a> <span class="dim">(510 GB)</span></td></tr>
         <tr><th scope="row">Host RAM</th><td>128 GiB min &middot; 512 GiB recommended</td></tr>
         <tr><th scope="row">Free disk</th><td>&ge; 900 GB</td></tr>
         <tr><th scope="row">PCIe P2P</th><td>Required · Consumer RTX 5090 needs https://github.com/kacper-daftcode/rtx-p2p for PCIe P2P</td></tr>
@@ -161,7 +161,7 @@
   </section>
 
   <nav class="plate-nav" aria-label="Plate pagination">
-    <a href="../../recipes/deepseek-v41-4xpro6000.html"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M10.5 6h-9M5 2.5 1.5 6 5 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small>Plate I</small>DeepSeek-V4.1-Flash (native)</span></a>
+    <a href="../../recipes/deepseek-v41-4xpro6000.html"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M10.5 6h-9M5 2.5 1.5 6 5 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small>Plate I</small>DeepSeek-V4.1-Flash-1214 (native)</span></a>
     <a href="../../recipes/glm53-exl3-4xpro6000.html"><span><small>Plate III</small>GLM-5.3 (753B, EXL3 3.08 bpw)</span><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   </nav>
 

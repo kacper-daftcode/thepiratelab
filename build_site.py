@@ -44,30 +44,30 @@ FONTS_HEAD = (
 RECIPE_META: dict[str, dict[str, Any]] = {
     "deepseek-v41-4xpro6000": {
         "hw_group": "4x-pro6000",
-        "binomial": "DeepSeek-V4.1-Flash · sm_120 native (-r42)",
+        "binomial": "DeepSeek-V4.1-Flash-1214 · sm_120 native (-r43)",
         "coords": "SM_120 · TP4 · 512K CTX\nDSPARK K=7 · REBAR 128G",
         "topology": "4x-ring",
         "stats_short": [
-            ("C=1 BRRR", "865 p50 / 887 p1"),
-            ("Prefill", "37.1K tok/s"),
-            ("GPU KV", "6.30M tok"),
+            ("C=1 BRRR", "859 p50 / 895–907 p1"),
+            ("C=8 BRRR", "2,184 tok/s"),
+            ("GSM8K-200", "198/200 (99.0%)"),
         ],
         "hb_metrics": [
-            ("Decode · C=1", "865 tok/s", "887 p1 BRRR · 830.3 greedy"),
-            ("Decode · C=8", "2,095 tok/s", "BRRR aggregate · 260/stream"),
-            ("Fresh Prefill", "37.1K tok/s", "65K×8 36.4K (>2.0× stock)"),
+            ("Decode · C=1", "859 tok/s", "895 p1 BRRR (907 isol) · 811 greedy"),
+            ("Decode · C=8", "2,184 tok/s", "BRRR 2K · 2,160 @ 16K · 2,078 @ 65K"),
+            ("Fresh Prefill", "36.8K tok/s", "37.1K pk @ 20K · 36.3K @ 65K×8"),
             ("KV Capacity", "6.30M tok", "512K ctx + 64 GiB RAM + FS"),
         ],
         "notes": [
-            "<code>sparse_mla_prefill_v46.cubin</code>: hand-scheduled SM120 SASS overlapping all 8 KV gathers inside <code>HMMA</code> shadows with <code>LDSM.16.M88.4</code> and zero hazards.",
-            "Native <code>cubit</code> SM120 <code>fc1</code>/<code>fc2</code>/<code>fz</code> prefill cubins (0 <code>__raw__</code>, 0 <code>CCTL.IVALL</code> in <code>fc2_sum_item</code>) + bit-exact cooperative 4-warp fused <code>wo_a</code> MXFP8 GEMV+quant (<code>v3c</code>, 172/172 layers active).",
-            "<code>ce_comm_v2</code> ring collectives, default Wave-2 <code>twoshot</code> TP4 P2P AR (<code>-r42</code>: relaxed GPU/sys spin-polls, FIFO Ticket Lock, +2.76% batch C=4&ndash;16, +3.02% C=8, opt-in <code>M_MAX=256</code> +2.00% steady C=32, 20/20 bit-exact), GDDR7 VMM scale compression (fail-closed anti-P2P guard), 2 MiB host PTEs for Engram, <code>CUDA_DEVICE_MAX_CONNECTIONS=32</code>, and 1:1 128 GiB ReBAR BAR1.",
-            "<strong>4.2× GPU KV</strong> vs official vLLM formats via native SM120 NVFP4 (<code>288 B</code>) + MXFP4 indexer (<code>68 B</code>) records; 100% greedy bit-exact from <code>-r33</code> through <code>-r42</code>.",
+            "Certified on <code>deepseek-ai/DeepSeek-V4.1-Flash-1214</code> (510 GB, 48 updated shards; <strong>GSM8K-200 <code>198/200</code> = 99.0%</strong>, 6/6 needle PASS to 400K, 4/4 greedy deterministic, <code>0</code> new Xids) — pushing C=8 BRRR to <strong>2,184 / 2,160 / 2,078 tok/s</strong> (+3.5&ndash;4.2% vs <code>-r39</code>) and C=8 greedy <code>code_fib</code> to <strong>1,196.8 tok/s</strong> (+10.0%, ITL p50 <code>4.41 ms</code>).",
+            "<code>sparse_mla_prefill_v46.cubin</code>: hand-scheduled SM120 SASS overlapping all 8 KV gathers inside <code>HMMA</code> shadows with <code>LDSM.16.M88.4</code> and zero hazards, paired with repaired <code>-r43</code> native <code>cubit</code> <code>CUBIT_WAIT_POLICY=1</code> 0-<code>CCTL.IVALL</code> <code>fc1</code>/<code>fc2</code>/<code>fz</code> schedules (0 <code>__raw__</code>, fail-closed splice guards, <code>−3.7..−7.4%</code> vs <code>-r42</code>) and bit-exact cooperative 4-warp fused <code>wo_a</code> MXFP8 GEMV+quant (<code>v3c</code>, 172/172 layers active).",
+            "<code>ce_comm_v2</code> ring collectives, default Wave-2 <code>twoshot</code> TP4 P2P AR (relaxed GPU/sys spin-polls, FIFO Ticket Lock, +2.76% batch C=4&ndash;16, opt-in <code>M_MAX=256</code> +2.00% steady C=32), GDDR7 VMM scale compression (fail-closed anti-P2P guard), 2 MiB host PTEs for Engram, opt-in step 63 Zero-Plane <code>12+4</code> (default OFF), <code>CUDA_DEVICE_MAX_CONNECTIONS=32</code>, and 1:1 128 GiB ReBAR BAR1.",
+            "<strong>4.2× GPU KV</strong> vs official vLLM formats via native SM120 NVFP4 (<code>288 B</code>) + MXFP4 indexer (<code>68 B</code>) records; <code>+2.18%</code> clock-normalized C=1 step rate (<code>0.05212 steps/s/MHz</code>) and <code>+2.87%/MHz</code> C=8 vs <code>-r39</code>.",
         ],
     },
     "deepseek-v41-hybrid-5090": {
         "hw_group": "rtx-5090",
-        "binomial": "DeepSeek-V4.1-Flash · MoET GPU+CPU Hybrid",
+        "binomial": "DeepSeek-V4.1-Flash-1214 · MoET GPU+CPU Hybrid",
         "coords": "SM_120 · AVX-512 · 512K CTX\n128–512 GB RAM / NVME TIERS",
         "topology": "hybrid-5090",
         "stats_short": [

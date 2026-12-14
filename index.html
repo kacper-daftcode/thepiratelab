@@ -256,34 +256,34 @@
       <li class="plate-row" data-hw="4x-pro6000">
         <span class="row-num" aria-hidden="true">I</span>
         <div class="row-name">
-          <h3 class="row-title"><a href="recipes/deepseek-v41-4xpro6000.html"><span class="visually-hidden">Plate I: </span>DeepSeek-V4.1-Flash</a></h3>
-          <p class="row-sub">sm_120 native (-r42)</p>
+          <h3 class="row-title"><a href="recipes/deepseek-v41-4xpro6000.html"><span class="visually-hidden">Plate I: </span>DeepSeek-V4.1-Flash-1214</a></h3>
+          <p class="row-sub">sm_120 native (-r43)</p>
         </div>
         <p class="row-hw"><span>4× RTX PRO 6000</span><span class="dim">96 GB</span></p>
-        <dl class="row-stats"><div class="row-stat"><dt>C=1 BRRR</dt><dd>865 p50 / 887 p1</dd></div><div class="row-stat"><dt>Prefill</dt><dd>37.1K tok/s</dd></div><div class="row-stat"><dt>GPU KV</dt><dd>6.30M tok</dd></div></dl>
+        <dl class="row-stats"><div class="row-stat"><dt>C=1 BRRR</dt><dd>859 p50 / 895–907 p1</dd></div><div class="row-stat"><dt>C=8 BRRR</dt><dd>2,184 tok/s</dd></div><div class="row-stat"><dt>GSM8K-200</dt><dd>198/200 (99.0%)</dd></div></dl>
         <div class="row-actions">
-          <button type="button" class="copy-btn" data-copy-prompt="Deploy DeepSeek-V4.1-Flash (native) on my 4× RTX PRO 6000 (96 GB) following the vLLM-Moet recipe `recipes/deepseek-v41-4xpro6000.md` from https://github.com/kacper-daftcode/vLLM-Moet.
+          <button type="button" class="copy-btn" data-copy-prompt="Deploy DeepSeek-V4.1-Flash-1214 (native) on my 4× RTX PRO 6000 (96 GB) following the vLLM-Moet recipe `recipes/deepseek-v41-4xpro6000.md` from https://github.com/kacper-daftcode/vLLM-Moet.
 1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py deepseek-v41-4xpro6000` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
-2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:dsv41-r42` (fallback: build `Dockerfile.sm120-dsv41-nightly`).
-3. Download `deepseek-ai/DeepSeek-V4.1-Flash-1017` from HuggingFace.
-4. Launch `docker/sm120/run-dsv41.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py deepseek-v41-4xpro6000 --url &lt;server-url&gt;`."><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for DeepSeek-V4.1-Flash (native) on 4× RTX PRO 6000 (96 GB)</span></button>
+2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:dsv41-r43` (fallback: build `Dockerfile.sm120-dsv41-nightly`).
+3. Download `deepseek-ai/DeepSeek-V4.1-Flash-1214` from HuggingFace.
+4. Launch `docker/sm120/run-dsv41.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py deepseek-v41-4xpro6000 --url &lt;server-url&gt;`."><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for DeepSeek-V4.1-Flash-1214 (native) on 4× RTX PRO 6000 (96 GB)</span></button>
           <span class="row-arrow" aria-hidden="true"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </div>
       </li>
       <li class="plate-row" data-hw="rtx-5090">
         <span class="row-num" aria-hidden="true">II</span>
         <div class="row-name">
-          <h3 class="row-title"><a href="recipes/deepseek-v41-hybrid-5090.html"><span class="visually-hidden">Plate II: </span>DeepSeek-V4.1-Flash</a></h3>
+          <h3 class="row-title"><a href="recipes/deepseek-v41-hybrid-5090.html"><span class="visually-hidden">Plate II: </span>DeepSeek-V4.1-Flash-1214</a></h3>
           <p class="row-sub">MoET GPU+CPU Hybrid</p>
         </div>
         <p class="row-hw"><span>1–4× RTX 5090 (32 GB)</span><span class="dim">1–2× PRO 6000</span></p>
         <dl class="row-stats"><div class="row-stat"><dt>C=1 Short</dt><dd>147 tok/s</dd></div><div class="row-stat"><dt>BRRR / Soak</dt><dd>94 / 86.5</dd></div><div class="row-stat"><dt>Context</dt><dd>512K bit-exact</dd></div></dl>
         <div class="row-actions">
-          <button type="button" class="copy-btn" data-copy-prompt="Deploy DeepSeek-V4.1-Flash (MoET Hybrid) on my 1–4× RTX 5090 (32 GB) / 1–2× PRO 6000 following the vLLM-Moet recipe `recipes/deepseek-v41-hybrid-5090.md` from https://github.com/kacper-daftcode/vLLM-Moet.
+          <button type="button" class="copy-btn" data-copy-prompt="Deploy DeepSeek-V4.1-Flash-1214 (MoET Hybrid) on my 1–4× RTX 5090 (32 GB) / 1–2× PRO 6000 following the vLLM-Moet recipe `recipes/deepseek-v41-hybrid-5090.md` from https://github.com/kacper-daftcode/vLLM-Moet.
 1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py deepseek-v41-hybrid-5090` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
 2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:dsv41-hybrid-znver4-r39` (fallback: build `Dockerfile.sm120-dsv41-nightly`).
-3. Download `deepseek-ai/DeepSeek-V4.1-Flash-1017` from HuggingFace.
-4. Launch `docker/sm120/run-dsv41-5090.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py deepseek-v41-hybrid-5090 --url &lt;server-url&gt;`."><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for DeepSeek-V4.1-Flash (MoET Hybrid) on 1–4× RTX 5090 (32 GB) / 1–2× PRO 6000</span></button>
+3. Download `deepseek-ai/DeepSeek-V4.1-Flash-1214` from HuggingFace.
+4. Launch `docker/sm120/run-dsv41-5090.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py deepseek-v41-hybrid-5090 --url &lt;server-url&gt;`."><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for DeepSeek-V4.1-Flash-1214 (MoET Hybrid) on 1–4× RTX 5090 (32 GB) / 1–2× PRO 6000</span></button>
           <span class="row-arrow" aria-hidden="true"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </div>
       </li>
