@@ -825,6 +825,12 @@ def generate_topology_plate(kind: str, seed: int = 7) -> str:
             put_str(rr, 40, "||", "w-mid")
         # the specimen is shared by every 4-card plate, so it names the hardware, not one stack's collectives
         put_str(7, 21, "PCIe P2P RING", "p-bone")
+    elif kind == "2x-pair":
+        # two cards and the one link between them: the smallest tensor-parallel machine
+        draw_die(4, 5, 5, 16, "GPU0 · SM120", "s-hi")
+        draw_die(4, 33, 5, 16, "GPU1 · SM120", "s-hi")
+        put_str(6, 21, "<== P2P ==>", "w-hi")
+        put_str(11, 16, "PCIe P2P · FULL DUPLEX", "p-bone")
     elif kind == "8x-hypercube":
         for i, (r0, c0) in enumerate([(1, 2), (1, 15), (1, 28), (1, 41), (9, 2), (9, 15), (9, 28), (9, 41)]):
             draw_die(r0, c0, 5, 11, f"SM120·{i}", "s-hi" if i < 4 else "s-mid")
@@ -894,7 +900,7 @@ def main() -> None:
         "hero_sm": render_ship_plate(132, 58),
         "topologies": {
             k: generate_topology_plate(k)
-            for k in ("4x-ring", "8x-hypercube", "1x-5090-uva", "hybrid-5090", "8x-b300", "m5max-unified")
+            for k in ("4x-ring", "2x-pair", "8x-hypercube", "1x-5090-uva", "hybrid-5090", "8x-b300", "m5max-unified")
         },
     }
     out_path = os.path.join(OUT_DIR, "assets", "plates.json")

@@ -291,6 +291,48 @@ RECIPE_META: dict[str, dict[str, Any]] = {
         ],
         "quality_gate": "GSM8K 99/100 (99.0%) · needle-in-a-haystack 3/3 up to 250K · tool calling and Pixtral vision pass",
     },
+    "nemochonk-nano-4x5090": {
+        "hw_group": "rtx-5090",
+        "subtitle": "Mistral 5 Nano · 1M context and vision",
+        "coords": "SM_120 · TP4 · 1M CTX\n32 GDP · 8 DSA · 28 MOE",
+        "topology": "4x-ring",
+        "summary": "NemoChonk-Nano-95B-A7B (Mistral 5 Nano) on 4× RTX 5090: 415–524 tok/s on one stream and 1,392 tok/s on 16, with a 1M-token context and Pixtral vision.",
+        "stats": {"one": "415–524 tok/s", "many": (16, "1,392 tok/s"), "context": "1M"},
+        "hb_metrics": [
+            ("1 stream", "415–524 tok/s", "207.7 decode steps/s"),
+            ("16 streams", "1,392 tok/s", "1,146 at 8, 2 draft tokens"),
+            ("Prefill", "19.3K tok/s", "cold 47K-token prompt"),
+            ("GPU KV cache", "1.09M tok", "1M context + vision"),
+        ],
+        "notes": [
+            "Mistral 5 Nano (95.2B total, 6.7B active: 32 Householder GDP layers, 8 sparse-MQA layers, 28 MXFP4 routed-MoE layers) on four consumer cards: decode runs at <strong>207.7 steps/s</strong> against <code>102.1</code> for a plain <code>sm_120</code> port, both at a 400 W cap.",
+            "Serving the checkpoint's own BF16 trunk replaces 106 small-batch MXFP8 linear calls per step (<code>15.6 µs</code> each) with cuBLAS BF16 (<code>4.8 µs</code>): <code>170.5</code> to <code>195.4 steps/s</code>, with the weights exactly as released.",
+            "Three kernels close the rest of the gap: the indexer projection drops from <code>27.5</code> to <code>2.3 µs</code>, the MoE gate reads its weights in BF16 (half the memory traffic), and target-verify logits use a bit-exact PCIe P2P all-gather in place of an <code>88.2 µs</code> NCCL one.",
+            "PCIe P2P all-reduce on consumer RTX 5090s (unlocked by <code>rtx-p2p</code>, no driver patches) is bit-exact with NCCL at all 64 batch sizes. Two draft tokens instead of three (<code>SPEC_TOKENS=2</code>) give the peak multi-stream figures: <code>1,146 tok/s</code> on 8 streams, <code>1,392</code> on 16.",
+        ],
+        "quality_gate": "GSM8K 98–99/100 · needle-in-a-haystack 3/3 up to 262K · tool calling and Pixtral vision pass",
+    },
+    "nemochonk-nano-2x5090": {
+        "hw_group": "rtx-5090",
+        "subtitle": "Mistral 5 Nano · all in 64 GB of VRAM",
+        "coords": "SM_120 · TP2 · 49K CTX\nFULL MTP IN 64 GB VRAM",
+        "topology": "2x-pair",
+        "summary": "NemoChonk-Nano-95B-A7B (Mistral 5 Nano) on 2× RTX 5090: the full 95B model and its MTP drafter in 64 GB of VRAM, 254–393 tok/s on one stream.",
+        "stats": {"one": "254–393 tok/s", "many": (4, "534 tok/s"), "context": "49K"},
+        "hb_metrics": [
+            ("1 stream", "254–393 tok/s", "153.8 decode steps/s"),
+            ("4 streams", "534 tok/s", "843 on GSM8K at 8 streams"),
+            ("Prefill", "13.4K tok/s", "cold 47K-token prompt"),
+            ("VRAM per GPU", "28.4 GiB", "whole model + MTP drafter"),
+        ],
+        "notes": [
+            "The full 95B model and its MTP drafter stay resident in two 32 GB cards (<code>28.4 GiB</code> each) with no CPU offload: dropping two unused MTP placeholder tensors removes the <code>1.50 GiB</code> load-time spike that otherwise does not fit.",
+            "A native two-card all-reduce: single-peer, full-duplex PCIe P2P with the wide-residual update fused in, bit-exact with NCCL at all 64 batch sizes.",
+            "Decode runs at <strong>135.5 steps/s</strong> against <code>81.7</code> for a plain port with the same three draft tokens (400 W cap). Two draft tokens raise it to <code>153.8 steps/s</code>, the setting behind the figures above.",
+            "Two presets: the BF16 trunk for speed (<code>49K</code> context), or the MXFP8 trunk with an NVFP4 draft head for room (<code>93K</code> KV tokens, <code>65K</code> context, <code>126.8 steps/s</code>). GSM8K is <code>99/100</code> on both.",
+        ],
+        "quality_gate": "GSM8K 99/100 · needle-in-a-haystack 2/2 up to 41K (49K with the MXFP8 trunk) · tool calling passes",
+    },
     # --- plates from catalog.local.json (engines outside vLLM-Moet); their summary and quality
     #     gate live in that file ---
     "heavymetal-m5max": {
@@ -404,13 +446,14 @@ def dim_bracket(text: str) -> str:
 
 
 def linkify(text: str) -> str:
-    """Escape `text` for HTML, turning a bare URL into a link named by its last path segment."""
+    """Escape `text` for HTML, turning a bare URL into a link named by its last path segment
+    (a short name, so the link is kept on one line)."""
     out, pos = [], 0
     for m in re.finditer(r"https?://[^\s)]+", text):
         url = m.group(0).rstrip(".,;")
         name = url.rstrip("/").rsplit("/", 1)[-1]
         out.append(esc(text[pos:m.start()]))
-        out.append(f'<a href="{esc(url)}" target="_blank" rel="noopener">{esc(name)}</a>')
+        out.append(f'<a class="nw" href="{esc(url)}" target="_blank" rel="noopener">{esc(name)}</a>')
         pos = m.start() + len(url)
     out.append(esc(text[pos:]))
     return "".join(out)
@@ -428,18 +471,25 @@ def plate_stats(meta: dict[str, Any]) -> list[tuple[str, str]]:
     return [("1 stream", stats["one"]), (f"{streams} streams", many), ("Context", stats["context"])]
 
 
+def decode_speed(meta: dict[str, Any]) -> float:
+    """What a plate is ranked by: its single-stream decode speed in tok/s, a range by its low end."""
+    return float(re.match(r"[\d.,]+", meta["stats"]["one"]).group(0).replace(",", ""))
+
+
 def index_order(recipes: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """The order of the index, and so the plate numbers: A–Z by model name (numbers inside a name
-    compare as numbers), a model's plates in the order of the hardware filter."""
+    """The order of the index, and so the plate numbers: the fastest single stream first. Equal
+    speeds go A–Z by model name (numbers inside a name compare as numbers), then in the order of
+    the hardware filter."""
     hw_rank = {key: i for i, (key, _) in enumerate(HW_FILTERS)}
 
     def natural(text: str) -> list[tuple[int, Any]]:
         return [(0, int(tok)) if tok.isdigit() else (1, tok) for tok in re.findall(r"\d+|\D+", text.casefold())]
 
-    return sorted(
-        recipes,
-        key=lambda rec: (natural(plate_title(rec)), hw_rank[RECIPE_META[rec["id"]]["hw_group"]], rec["id"]),
-    )
+    def key(rec: dict[str, Any]) -> tuple[Any, ...]:
+        meta = RECIPE_META[rec["id"]]
+        return (-decode_speed(meta), natural(plate_title(rec)), hw_rank[meta["hw_group"]], rec["id"])
+
+    return sorted(recipes, key=key)
 
 
 def art_frame(plate: dict[str, Any], size: str) -> str:
@@ -683,7 +733,7 @@ def build_index(recipes: list[dict[str, Any]], plates: dict[str, Any]) -> str:
   <section class="section" id="plates" aria-labelledby="plates-title">
     <header class="section-head">
       <div>
-        <p class="section-kicker">Index of Plates <span aria-hidden="true">&middot;</span> I&ndash;{roman(n)}</p>
+        <p class="section-kicker">Index of Plates <span aria-hidden="true">&middot;</span> I&ndash;{roman(n)} <span aria-hidden="true">&middot;</span> <span class="nw">fastest first</span></p>
         <h2 class="section-title" id="plates-title">Field Recipes</h2>
       </div>
       <p class="section-note">Every plate is a measured, reproducible stack. Copy its prompt into Cursor, Claude Code or Codex and point the agent at your machine.</p>
@@ -693,7 +743,7 @@ def build_index(recipes: list[dict[str, Any]], plates: dict[str, Any]) -> str:
       <div class="filters" role="group" aria-label="Filter plates by hardware">
         {filters_html}
       </div>
-      <p class="filter-count" aria-live="polite"><span id="visible-count">{n} plates</span> <span aria-hidden="true">&middot;</span> <span class="visually-hidden">in alphabetical order, </span>A&ndash;Z</p>
+      <p class="filter-count" id="visible-count" aria-live="polite">{n} plates</p>
     </div>
 
     <ol class="plate-ledger" aria-label="Recipe plates">{"".join(rows_html)}

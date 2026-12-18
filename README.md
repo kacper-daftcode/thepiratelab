@@ -33,6 +33,9 @@ repo) and this repo's `catalog.local.json` for plates of engines that live elsew
   the index, and the font-aware reveal of the lithograph. The site works without it.
 - `tools/render_previews.py` — re-renders `previews/*.png` from the real pages with headless
   Chrome (see the docstring for the two commands).
+- `tools/audit_layout.py` — loads every built page in the same headless Chrome at 25 viewport
+  widths (320–1920 px) and reports any text that leaves its box, runs into its neighbour or wraps
+  where it should not.
 
 ## Rebuilding after a `vLLM-Moet` recipe update
 
@@ -46,11 +49,13 @@ are this repo's. When the measurements of a recipe change, update its block in `
 match; a new recipe needs a block of its own. The build prints every editorial problem and writes
 nothing until there are none.
 
-After a visual change, refresh the social card and the recipe preview:
+Then check the layout of what was built, and after a visual change refresh the social card and the
+recipe preview:
 
 ```bash
 docker run -d --rm --name tpl-chrome -p 127.0.0.1:9222:9222 -v "$PWD":/site:ro chromedp/headless-shell:latest
-python3 tools/render_previews.py
+python3 tools/audit_layout.py      # every page at 25 widths; exits 1 on any overflow, overlap or stray wrap
+python3 tools/render_previews.py   # only after a visual change
 docker stop tpl-chrome
 ```
 
@@ -69,11 +74,12 @@ The numbers on the HeavyMetal plate are the ones its README publishes for releas
 
 ## Order of the index
 
-The plates are listed A–Z by model name (numbers inside a name compare as numbers, so `Qwen3.8`
-comes before `Qwen4`); the plates of one model follow the order of the hardware filter. The order
-is computed by `index_order()`, whatever order the catalogs keep, and the filter row states it.
-A plate's numeral is its position in that list, so it moves when a plate is added before it: link
-to a plate by its id (`/recipes/<id>`), never by its number.
+The best results come first: the plates are ranked by single-stream decode speed, the first figure
+of every row (`stats.one`), so the column reads downwards from the fastest. A range counts by its
+low end; equal speeds go A–Z by model name, then in the order of the hardware filter. The order is
+computed by `index_order()`, whatever order the catalogs keep, and the heading of the index states
+it ("I–XIV · fastest first"). A plate's numeral is its rank, so it moves when a faster plate arrives
+or a plate is re-measured: link to a plate by its id (`/recipes/<id>`), never by its number.
 
 ## Editorial rules
 
@@ -92,7 +98,10 @@ A plate is read by an engineer who knows inference but has never seen this lab's
 - **The same three figures in every index row**: decode speed on one stream, on N streams, and the
   context window (`stats`). Both speeds must also appear among the four figures of the plate
   (`hb_metrics`), so the index never claims what the plate does not show. A range (`251–291 tok/s`)
-  is for figures the catalog itself reports per workload.
+  is for figures the catalog itself reports per workload. The single-stream figure also ranks the
+  plate, so it is the catalog's lead figure for the recipe's default launch settings, low end first
+  when it is a range. A peak that needs another setting goes on the plate with that setting named,
+  and a host condition that matters (a raised power limit) goes in the figure's annotation.
 - **Budgets.** Subtitle 44 characters; coords two lines of 30; index figure 13; plate figure:
   label 13, value 13, annotation 26; four notes of at most 500 characters and 8 `<code>` spans
   each; quality gate 150; summary 90–170. They are what fits each cell on one line at the
@@ -106,8 +115,8 @@ two instead of listing switches.
 ## Design notes
 
 - The index row and the head of a plate are sized for the budgets above: change a budget and the
-  layout together, then check 320–1440 px. Figures in the index are clipped with an ellipsis rather
-  than allowed to run into their neighbour.
+  layout together, then run `tools/audit_layout.py`. Figures in the index are clipped with an
+  ellipsis rather than allowed to run into their neighbour.
 
 - Never put a CSS `filter` (or a lingering CSS animation) on an ancestor of `.ascii-art`:
   Chromium then skips the `background-clip: text` paint and the plate disappears.
