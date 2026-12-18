@@ -9,6 +9,9 @@ generated ASCII plates (`assets/plates.json`), and emits:
   - recipes/<id>/index.html  (clean URL alias so /recipes/<id> works on GitHub Pages)
   - catalog.json             (the feed: the vLLM-Moet catalog followed by the local plates)
 
+The catalogs supply the facts; the words of each plate are in RECIPE_META below and are checked
+against the house style (README.md, "Editorial rules") before anything is written.
+
 Usage:
   python3 gen_ascii_plates.py
   python3 build_site.py [--catalog /workspace/vllm-moet/recipes/catalog.json]
@@ -30,8 +33,6 @@ PLATES_JSON = os.path.join(SITE_DIR, "assets", "plates.json")
 MOET_REPO = "https://github.com/kacper-daftcode/vLLM-Moet"
 CONTACT_EMAIL = "captain@piratelab.ai"  # shown in the footer of every page
 
-ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"]
-
 FONTS_HEAD = (
     '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
     '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
@@ -40,207 +41,205 @@ FONTS_HEAD = (
     '&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">'
 )
 
-# Bespoke archival metadata & concise technical monograph notes per recipe id
+# The editorial layer: what each plate says about itself. All of it is public copy, so it follows
+# the house style in README.md ("Editorial rules") and is checked by lint_editorial() below: the
+# build stops rather than publish a plate that breaks it.
+#
+#   hw_group      key of HW_FILTERS (the hardware filter of the index)
+#   subtitle      the italic line under the model name: what this plate is, in a few words
+#   coords        two lines of tracked metadata for the head of the plate
+#   topology      key of "topologies" in assets/plates.json (the specimen figure)
+#   summary       one sentence for <meta name="description"> and link previews
+#   stats         the three figures of the index row, the same three on every plate: decode speed
+#                 on one stream, on N streams as (N, value), and the context window
+#   hb_metrics    the four figures at the head of the plate: (label, value, annotation); the two
+#                 decode figures of `stats` must be among them
+#   notes         "What makes this plate fast": four short paragraphs (inline HTML)
+#   quality_gate  the one-line quality record under the prompt (falls back to the catalog's)
+#   name          only where the catalog's recipe name breaks the house style: the name the agent
+#                 prompt uses instead
 RECIPE_META: dict[str, dict[str, Any]] = {
     "deepseek-v41-4xpro6000": {
         "hw_group": "4x-pro6000",
-        "binomial": "DeepSeek-V4.1-Flash-1214 · sm_120 native (-r43)",
+        "subtitle": "Official checkpoint on native sm_120",
         "coords": "SM_120 · TP4 · 512K CTX\nDSPARK K=7 · REBAR 128G",
         "topology": "4x-ring",
-        "stats_short": [
-            ("C=1 BRRR", "859 p50 / 895–907 p1"),
-            ("C=8 BRRR", "2,184 tok/s"),
-            ("GSM8K-200", "198/200 (99.0%)"),
-        ],
+        "summary": "DeepSeek-V4.1-Flash on 4× RTX PRO 6000: 859 tok/s on one stream, 2,184 tok/s on eight and 512K context. One prompt deploys the native sm_120 stack.",
+        "stats": {"one": "859 tok/s", "many": (8, "2,184 tok/s"), "context": "512K"},
         "hb_metrics": [
-            ("Decode · C=1", "859 tok/s", "895 p1 BRRR (907 isol) · 811 greedy"),
-            ("Decode · C=8", "2,184 tok/s", "BRRR 2K · 2,160 @ 16K · 2,078 @ 65K"),
-            ("Fresh Prefill", "36.8K tok/s", "37.1K pk @ 20K · 36.3K @ 65K×8"),
-            ("KV Capacity", "6.30M tok", "512K ctx + 64 GiB RAM + FS"),
+            ("1 stream", "859 tok/s", "5-run median · best 895"),
+            ("8 streams", "2,184 tok/s", "2,160 at 16K, 2,078 at 65K"),
+            ("Prefill", "36.8K tok/s", "20K prompt · 36.3K at 65K"),
+            ("GPU KV cache", "6.30M tok", "4.2× the official formats"),
         ],
         "notes": [
-            "Certified on <code>deepseek-ai/DeepSeek-V4.1-Flash-1214</code> (510 GB, 48 updated shards; <strong>GSM8K-200 <code>198/200</code> = 99.0%</strong>, 6/6 needle PASS to 400K, 4/4 greedy deterministic, <code>0</code> new Xids) — pushing C=8 BRRR to <strong>2,184 / 2,160 / 2,078 tok/s</strong> (+3.5&ndash;4.2% vs <code>-r39</code>) and C=8 greedy <code>code_fib</code> to <strong>1,196.8 tok/s</strong> (+10.0%, ITL p50 <code>4.41 ms</code>).",
-            "<code>sparse_mla_prefill_v46.cubin</code>: hand-scheduled SM120 SASS overlapping all 8 KV gathers inside <code>HMMA</code> shadows with <code>LDSM.16.M88.4</code> and zero hazards, paired with repaired <code>-r43</code> native <code>cubit</code> <code>CUBIT_WAIT_POLICY=1</code> 0-<code>CCTL.IVALL</code> <code>fc1</code>/<code>fc2</code>/<code>fz</code> schedules (0 <code>__raw__</code>, fail-closed splice guards, <code>−3.7..−7.4%</code> vs <code>-r42</code>) and bit-exact cooperative 4-warp fused <code>wo_a</code> MXFP8 GEMV+quant (<code>v3c</code>, 172/172 layers active).",
-            "<code>ce_comm_v2</code> ring collectives, default Wave-2 <code>twoshot</code> TP4 P2P AR (relaxed GPU/sys spin-polls, FIFO Ticket Lock, +2.76% batch C=4&ndash;16, opt-in <code>M_MAX=256</code> +2.00% steady C=32), GDDR7 VMM scale compression (fail-closed anti-P2P guard), 2 MiB host PTEs for Engram, opt-in step 63 Zero-Plane <code>12+4</code> (default OFF), <code>CUDA_DEVICE_MAX_CONNECTIONS=32</code>, and 1:1 128 GiB ReBAR BAR1.",
-            "<strong>4.2× GPU KV</strong> vs official vLLM formats via native SM120 NVFP4 (<code>288 B</code>) + MXFP4 indexer (<code>68 B</code>) records; <code>+2.18%</code> clock-normalized C=1 step rate (<code>0.05212 steps/s/MHz</code>) and <code>+2.87%/MHz</code> C=8 vs <code>-r39</code>.",
+            "The official full-precision <code>deepseek-ai/DeepSeek-V4.1-Flash-1214</code> checkpoint, measured with Fraser Price's unmodified public BRRR bench (sampled code generation, 425 W power limit): <strong>859 tok/s</strong> on one stream and <strong>2,184 tok/s</strong> across eight.",
+            "<code>sparse_mla_prefill_v46.cubin</code> is hand-scheduled SM120 SASS that hides all 8 KV gathers inside <code>HMMA</code> shadows (<code>LDSM.16.M88.4</code>, zero hazards); <code>cubit</code>-scheduled <code>fc1</code>/<code>fc2</code> expert kernels and a cooperative 4-warp fused <code>wo_a</code> MXFP8 GEMV + quantizer run bit-exact on all 172 layers.",
+            "<code>ce_comm_v2</code> ring collectives and a two-shot PCIe P2P all-reduce carry the tensor-parallel traffic; GDDR7 hardware VMM compression, 2 MiB host pages for the Engram table and a 1:1 128 GiB resizable BAR clear the memory path.",
+            "<strong>4.2× the GPU KV capacity</strong> of the official vLLM formats (<code>6.30M</code> tokens) from native SM120 NVFP4 KV records (<code>288 B</code>) and an MXFP4 indexer (<code>68 B</code>), with host-RAM and disk tiers behind it.",
         ],
+        "quality_gate": "GSM8K-200 198/200 (99.0%) · needle-in-a-haystack 6/6 up to 400K · greedy decoding deterministic 4/4",
     },
     "deepseek-v41-hybrid-5090": {
         "hw_group": "rtx-5090",
-        "binomial": "DeepSeek-V4.1-Flash-1214 · MoET GPU+CPU Hybrid",
-        "coords": "SM_120 · AVX-512 · 512K CTX\n128–512 GB RAM / NVME TIERS",
+        "subtitle": "MoET GPU + CPU hybrid",
+        "coords": "SM_120 · AVX-512 · 512K CTX\n128–512 GB RAM · NVME TIERS",
         "topology": "hybrid-5090",
-        "stats_short": [
-            ("C=1 Short", "147 tok/s"),
-            ("BRRR / Soak", "94 / 86.5"),
-            ("Context", "512K bit-exact"),
-        ],
+        "summary": "DeepSeek-V4.1-Flash on 1–4× RTX 5090: a bit-exact GPU + CPU hybrid MoE that serves 512K context from 32 GB cards at up to 147 tok/s. One-prompt agent deployment.",
+        "stats": {"one": "94–147 tok/s", "many": (8, "166 tok/s"), "context": "512K"},
         "hb_metrics": [
-            ("Decode · C=1", "147 tok/s", "94 BRRR · 84–86.5 mixed soak"),
-            ("Decode · C=4–8", "166 tok/s", "BRRR aggregate on 4× 5090"),
-            ("Fresh Prefill", "4.7K tok/s", "flat 8K–512K (PCIe-bound)"),
-            ("Memory Tiers", "128–512 GB", "512K ctx · io_uring NVMe"),
+            ("1 stream", "94–147 tok/s", "code bench – short prompts"),
+            ("8 streams", "166 tok/s", "155 tok/s at 4 streams"),
+            ("Prefill", "4.7K tok/s", "flat from 8K to 512K"),
+            ("Host RAM", "128–512 GB", "NVMe tiers below 512 GB"),
         ],
         "notes": [
             "Dense weights, KV cache, and hot/LRU experts stay in 32 GB VRAM while every routed miss executes on <strong>AVX-512 MXFP4 CPU kernels inside the captured CUDA graph</strong>.",
             "<strong>Bit-identical</strong> to the all-resident GPU path: 0 mismatches across ~19K MoE calls per rank; HumanEval <code>160/164</code> and MATH-500 L5 <code>55/60</code> match native.",
             "<code>ENGRAM_MODE=nvme</code> streams Engram and cold experts via <code>io_uring</code>, scaling gracefully from 512 GB down to 128 GB hosts and 1–4× RTX 5090 or 1–2× PRO 6000.",
-            "Built on the full <code>-r39</code> image stack; consumer RTX 5090 P2P unlocked with zero driver patches via <code>rtx-p2p</code>.",
+            "Built on the native DeepSeek stack and measured on the <code>Flash-1017</code> release (<code>Flash-1214</code> is a drop-in checkpoint with the identical weight layout); consumer RTX 5090 PCIe P2P is unlocked without driver patches by <code>rtx-p2p</code>.",
         ],
+        "quality_gate": "Bit-exact against the all-GPU path (0 mismatches) · HumanEval 160/164 · MATH-500 level 5 55/60",
     },
     "glm53-exl3-4xpro6000": {
         "hw_group": "4x-pro6000",
-        "binomial": "GLM-5.3 · 753B EXL3 3.08 bpw · 4-Card Lean",
+        "subtitle": "753B · EXL3 3.08 bpw · four cards",
         "coords": "SM_120 · TP4×PP1 · DCP=2\n750K CTX · EXL3ARENA 128M",
         "topology": "4x-ring",
-        "stats_short": [
-            ("C=1 / C=32", "118 / 646"),
-            ("Prefill", "2.73K tok/s"),
-            ("Context", "750K (839K KV)"),
-        ],
+        "summary": "GLM-5.3 (753B) on 4× RTX PRO 6000: an EXL3 3.08 bpw pack with 750K context, 118 tok/s on one stream and 646 tok/s on 32. One-prompt agent deployment.",
+        "stats": {"one": "118 tok/s", "many": (32, "646 tok/s"), "context": "750K"},
         "hb_metrics": [
-            ("Decode · C=1", "118 tok/s", "25.3 ms/step · MTP3"),
-            ("Decode · C=32", "646 tok/s", "137.0 ms/step · m8_l2ef"),
-            ("Cold Prefill", "2.73K tok/s", "750K needle in 340.9 s (2.2K)"),
-            ("GPU KV Pool", "838,912 tok", "750K ctx · +50% vs 3.24 bpw"),
+            ("1 stream", "118 tok/s", "25.3 ms per step"),
+            ("32 streams", "646 tok/s", "340–360 tok/s at 8 streams"),
+            ("Prefill", "2.73K tok/s", "64K prompt · 2.20K at 750K"),
+            ("GPU KV cache", "838,912 tok", "750K context on four cards"),
         ],
         "notes": [
             "Per-expert sensitivity-mixed EXL3 MUL1 (<code>3.08 bpw</code>: 1,536 experts at <code>K=4</code> across 70 mixed layers) cuts <code>13.5 GiB</code> while <em>lowering</em> KL vs BF16 by <code>−7.54%</code> over <code>3.24 bpw</code>.",
             "<code>Exl3Arena</code> packs mixed-K trellis &amp; scale slices into exact 128 MiB power-of-2 slabs, reclaiming <code>1.14 GiB/card</code> from PyTorch allocator rounding and unlocking <strong>750K context on 4 cards</strong>.",
-            "Warp-specialized 8+8 SASS prefill (<code>x4c-ws8-v3</code>, <code>HMMA Y=1</code>), <code>L2::evict_first</code> decode cubins (<code>m8_l2ef</code>), zero-spill deterministic <code>x4c_out</code> gather (<code>glm53-exl3-r2</code>: 0 <code>LDL</code>/<code>STL</code>, zero <code>atomicAdd</code>, UDP <code>FastDiv</code>), and <code>DCP=2</code> replica-pair indexer split.",
-            "NUMA-local single-mmap CPU KV offload auto-sizes to host RAM (60 KiB/tok at <code>DCP=2</code>); 3/3 exact chat needle @ 500K &amp; 750K with 0 preemptions and 0 Xids.",
+            "Warp-specialized 8+8 SASS prefill (<code>x4c-ws8-v3</code>, <code>HMMA Y=1</code>), <code>L2::evict_first</code> decode cubins (<code>m8_l2ef</code>), a deterministic zero-spill <code>x4c_out</code> gather (no <code>atomicAdd</code>), and a <code>DCP=2</code> replica-pair indexer split.",
+            "NUMA-local single-mmap CPU KV offload auto-sizes to host RAM (60 KiB/tok at <code>DCP=2</code>); exact needle retrieval 3/3 at both 500K and 750K.",
         ],
+        "quality_gate": "Needle-in-a-haystack 3/3 at 500K and 750K · 7.54% lower KL than the 3.24 bpw pack",
     },
     "glm53-exl3-8xpro6000": {
         "hw_group": "8x-pro6000",
-        "binomial": "GLM-5.3 · 753B EXL3 3.08 bpw · 8-Card Full",
+        "subtitle": "753B · EXL3 3.08 bpw · eight cards",
         "coords": "SM_120 · TP4×PP2 · DCP=1\n1M CTX · 2.91M+4.53M KV",
         "topology": "8x-hypercube",
-        "stats_short": [
-            ("C=1 / C=32", "166 / 1,087"),
-            ("Prefill", "6.0K tok/s"),
-            ("KV Pool", "2.91M + 4.53M"),
-        ],
+        "summary": "GLM-5.3 (753B) on 8× RTX PRO 6000: 1M context, 166 tok/s on one stream and 1,087 tok/s on 32, with 7.44M tokens of GPU + host KV cache. One-prompt agent deployment.",
+        "stats": {"one": "166 tok/s", "many": (32, "1,087 tok/s"), "context": "1M"},
         "hb_metrics": [
-            ("Decode · C=1", "166 tok/s", "18 ms/step · MTP3"),
-            ("Decode · C=32", "1,087 tok/s", "up to 1,122 on m8_l2ef"),
-            ("Cold Prefill", "6.0K tok/s", "5.73K @ 262K · 5.26K @ 500K"),
-            ("GPU + CPU KV", "7.44M tok", "2.91M GPU + 4.53M RAM (1M)"),
+            ("1 stream", "166 tok/s", "18 ms per step"),
+            ("32 streams", "1,087 tok/s", "512 tok/s at 8 streams"),
+            ("Prefill", "6.0K tok/s", "5.26K tok/s at 500K"),
+            ("KV cache", "7.44M tok", "2.91M GPU + 4.53M host RAM"),
         ],
         "notes": [
-            "Same self-contained <code>glm53-exl3-r2</code> image and unified <code>thepiratelab/GLM-5.3-EXL3-3.08bpw</code> pack scaled across 8× PCIe cards (<code>TP4×PP2</code>, 41/37 partition, <code>DCP=1</code>).",
+            "The same self-contained image and unified <code>thepiratelab/GLM-5.3-EXL3-3.08bpw</code> pack as the 4-card plate, scaled across 8× PCIe cards (<code>TP4×PP2</code>, 41/37 layer partition, <code>DCP=1</code>).",
             "Single-mmap PCIe-NUMA offload via <code>sched_setaffinity</code> balances <code>270 + 270 GiB</code> across dual sockets under default Docker seccomp — <strong>+61.6% CPU KV</strong> (<code>4.53M</code> tokens) and <code>479K</code>-token reload in <code>1.55 s</code> (59× vs cold).",
             "<code>TQ_FAIR</code> time-slicing keeps active decoders smooth at <code>65 tok/s</code> (ITL p95 <code>46 ms</code>) right beside cold 131K prefills.",
-            "Self-contained image bakes public <code>flying-dutchman@v1.5.0-glm53</code>, zero-spill <code>libexl3_x4c_fast.so</code> (UDP <code>FastDiv</code>, <code>CUDA_DEVICE_MAX_CONNECTIONS=32</code>), and all 8 <code>cubit</code>-verified SM120 cubins.",
+            "The image is self-contained: public <code>flying-dutchman@v1.5.0-glm53</code>, the zero-spill <code>libexl3_x4c_fast.so</code> gather library and all 8 <code>cubit</code>-verified SM120 cubins are baked in.",
         ],
+        "quality_gate": "Needle-in-a-haystack 3/3 at 229K (41.7 s) · 7.54% lower KL than the 3.24 bpw pack",
     },
     "kimi-k31-hybrid-8xpro6000": {
         "hw_group": "8x-pro6000",
-        "binomial": "Kimi-K3.1-Pro · 1T+ Hybrid r18 on PCIe SM120",
-        "coords": "SM_120 · TP8 · HYPERCUBE\n1.45M GPU KV · GQA DSPARK",
+        "name": "Kimi-K3.1-Pro (Hybrid + DSpark)",
+        "subtitle": "1T+ hybrid MoE over PCIe",
+        "coords": "SM_120 · TP8 · 524K CTX\nHYPERCUBE · 1.45M GPU KV",
         "topology": "8x-hypercube",
-        "stats_short": [
-            ("C=1 Code", "60.6 tok/s"),
-            ("C=8 CB", "89.8 tok/s"),
-            ("GPU KV", "1.45M tok"),
-        ],
+        "summary": "Kimi-K3.1-Pro (1T+ parameters) on 8× RTX PRO 6000 over plain PCIe: a GPU + CPU hybrid MoE with 1.45M tokens of GPU KV cache and 60.6 tok/s. One-prompt agent deployment.",
+        "stats": {"one": "60.6 tok/s", "many": (8, "89.8 tok/s"), "context": "524K"},
         "hb_metrics": [
-            ("Decode · C=1", "60.6 tok/s", "61.4 math · 69.3 verbatim"),
-            ("Batch · C=8", "89.8 tok/s", "67.6 @ C=2 · FULL CG C=1..8"),
-            ("DCP Collectives", "11.68×", "3-level Hypercube (−15.4 ms)"),
-            ("GPU KV Pool", "1.45M tok", "2.76× text (986K w/ ViT) + NVMe"),
+            ("1 stream", "60.6 tok/s", "code · 69.3 on verbatim"),
+            ("8 streams", "89.8 tok/s", "67.6 tok/s at 2 streams"),
+            ("Collectives", "11.68×", "hypercube reduce-scatter"),
+            ("GPU KV cache", "1.45M tok", "986K with vision enabled"),
         ],
         "notes": [
-            "Runs 1T+ <code>moonshotai/Kimi-K3.1-Pro</code> (896 experts, 93 layers) on 8× PCIe PRO 6000 via Plan M3d EXL3 + EWMA MXFP4 hybrid MoE + dual-socket AVX-512 &amp; PCIe UVA decode split.",
-            "<strong>3-level Hypercube PCIe IPC DCP LSE Reduce-Scatter</strong> (<code>PIX→PHB→SYS</code>) replaces flat 8×8 BAR1 incast (<strong>11.68×</strong> at T=8, cutting xGMI traffic 4×) alongside 3-stage 4+4 PCIe IPC AllGather.",
-            "1-launch fused SM120 EXL3 K=6 decode (<code>1,962→654</code> launches/step), <code>6→3</code> EXL3 MoE fusion, and <strong>400 B Trellis-4 MLA KV</strong> with offline <code>0 µs</code> pre-rotated <code>W_UK_T</code>/<code>W_UV</code>.",
-            "<code>r18</code> wires the 5-layer GQA SW2048 <code>Inferact/Kimi-K3.1-Pro-DSpark</code> drafter (<code>k≤7</code>, +25.7% C=1, +2.73× GPU KV) and enables MoonViT3d vision by default (<code>LANGUAGE_ONLY=0</code>: <code>986K</code> KV, 1241×1754 OCR in <code>2.57 s</code>; <code>LANGUAGE_ONLY=1</code> reclaims <code>1.45M</code> KV); OOC 6/6 exact (<code>615/615</code> &amp; <code>397/397</code>).",
+            "Runs the 1T+ parameter <code>moonshotai/Kimi-K3.1-Pro</code> (896 experts, 93 layers) on 8× PCIe RTX PRO 6000 with an EXL3 + MXFP4 hybrid MoE, split between the GPUs and an in-graph dual-socket AVX-512 CPU tier.",
+            "A <strong>3-level hypercube reduce-scatter</strong> over PCIe (<code>PIX→PHB→SYS</code>) replaces the flat 8×8 BAR1 incast: <strong>11.68×</strong> faster with 4× less inter-socket traffic, alongside a 3-stage 4+4 all-gather.",
+            "Single-launch fused EXL3 decode cuts kernel launches per step from <code>1,962</code> to <code>654</code>, with <code>6→3</code> MoE fusion and a <strong>400 B Trellis-4 MLA KV</strong> record whose <code>W_UK_T</code>/<code>W_UV</code> rotation is done offline (0 µs at runtime).",
+            "The 5-layer <code>Inferact/Kimi-K3.1-Pro-DSpark</code> drafter (<code>k≤7</code>) adds <strong>+25.7%</strong> single-stream speed and 2.73× the GPU KV pool; MoonViT3d vision is on by default (<code>986K</code> KV tokens, a 1241×1754 page OCRs in <code>2.57 s</code>) and <code>LANGUAGE_ONLY=1</code> reclaims the full <code>1.45M</code>.",
         ],
+        "quality_gate": "Output parity 6/6 exact on held-out prompts (615/615 and 397/397) · 0 bit differences",
     },
     "qwen4-35b-exl3-1x5090": {
         "hw_group": "rtx-5090",
-        "binomial": "Qwen4-35B-A3B · EXL3 5.75-d7 + trellis-kv UVA",
-        "coords": "SM_120 · 1× RTX 5090 32G\n1M CTX ON 64 GB RAM PC",
+        "subtitle": "EXL3 5.75-d7 · 4-bit trellis-kv",
+        "coords": "SM_120 · COLD-RAM UVA\n1M CTX ON A 64 GB RAM PC",
         "topology": "1x-5090-uva",
-        "stats_short": [
-            ("C=1 / C=8", "392 / 1,308"),
-            ("1M Decode", "258 tok/s"),
-            ("Context", "1M on 1× 32G"),
-        ],
+        "summary": "Qwen4-35B-A3B on one RTX 5090: 392 tok/s on one stream, 1,308 tok/s on eight, and a native 1M-token context on a 32 GB card with 4-bit trellis-kv.",
+        "stats": {"one": "392 tok/s", "many": (8, "1,308 tok/s"), "context": "1M"},
         "hb_metrics": [
-            ("Decode · C=1", "392 tok/s", "404 peak @ 600W · 368 @ 400W"),
-            ("Decode · C=8", "1,308 tok/s", "1,321 peak · 958 @ C=4"),
-            ("1M Prefill/Dec", "2.73K / 258", "366 s cold 1M · needle PASS"),
-            ("KV Pool (1M)", "3.93M tok", "1.17M on 64 GB RAM PC"),
+            ("1 stream", "392 tok/s", "600 W · 368 at stock 400 W"),
+            ("8 streams", "1,308 tok/s", "958 tok/s at 4 streams"),
+            ("At 1M context", "258 tok/s", "1M cold prefill in 366 s"),
+            ("KV cache", "3.93M tok", "host RAM · 1.17M at 64 GB"),
         ],
         "notes": [
             "<strong>4-bit L=12 <code>trellis-kv</code> QSA</strong> (<code>132 B/vec</code>, single-launch 36 KB fused-SMEM K+V Viterbi encoder) beats Qwen4's own QAT-trained NVFP4 KV by <strong>2.22× lower pure-KV KL</strong> (and −19% end-to-end KL vs FP8+NVFP4).",
             "<strong>Cold-RAM NUMA-local UVA</strong> attends directly over PCIe Gen5 x16 via 2-stage physical-block deduplication + <code>uint4</code> burst-gather — unlocking <strong>native 1M context at 258 tok/s on a single 32 GB GPU</strong>.",
             "Exact-mmap lossless BF16 PLE (<code>38.15 GiB</code>) bypasses PyTorch 64 GiB power-of-two rounding (−25.85 GiB), fitting full 1M context on a <strong>64 GB workstation</strong>.",
-            "Direct <code>cubit</code> SM120 SASS <code>L2::evict_first</code> MoE + <code>HMMA.16816</code> K=7 dense (<code>-r2</code> rebuilt on <code>cubit cr7</code> with <code>K7_HOIST_UR=1</code>, 0 bit diffs) + default <code>HOST_2M_PTE=uvm</code> 2 MiB host PTEs + zero-reg <code>LDG.E.NA.128</code> BF16 warp-GEMV; self-contained image bakes <code>exllamav3</code> on Python 3.14.",
+            "Direct <code>cubit</code> SM120 SASS: <code>L2::evict_first</code> routed MoE, <code>HMMA.16816</code> fused EXL3 dense (<code>K=7</code>) and a zero-register <code>LDG.E.NA.128</code> BF16 warp-GEMV on 2 MiB host pages; the self-contained image bakes <code>exllamav3</code> on Python 3.14.",
         ],
+        "quality_gate": "KL 0.01184, 19% below the official FP8 + NVFP4 KV stack (2.22× lower KV-only KL) · needle retrieval at 1M tokens",
     },
     "qwen38-flash-4xpro6000": {
         "hw_group": "4x-pro6000",
-        "binomial": "Qwen3.8-Flash-Next-FP8 · 177B-A6B SM120 (-r2)",
+        "subtitle": "177B-A6B · bit-exact sm_120 decode",
         "coords": "SM_120 · TP4 · 256K CTX\n98.5 STEPS/S · BIT-EXACT",
         "topology": "4x-ring",
-        "stats_short": [
-            ("C=1 Code", "346 tok/s"),
-            ("Step Rate", "98.5 / 65 stk"),
-            ("GPU KV", "2.28M tok"),
-        ],
+        "summary": "Qwen3.8-Flash-Next-FP8 on 4× RTX PRO 6000: bit-exact sm_120 decode at 98.5 steps/s (65 on stock vLLM), 243–346 tok/s on one stream and 256K context.",
+        "stats": {"one": "243–346 tok/s", "many": (8, "410–559 tok/s"), "context": "256K"},
         "hb_metrics": [
-            ("Decode · Code", "346 tok/s", "243 prose · vs 228/137 stock"),
-            ("Step Rate", "98.5 st/s", "10.15 ms/step (+52% vs stock)"),
-            ("Cold Prefill", "13.2K tok/s", "32K–64K · 256K context"),
-            ("GPU KV Pool", "2.28M tok", "8.7× @ 262K · GPU-resident PLE"),
+            ("1 stream", "243–346 tok/s", "prose – code, 98.5 steps/s"),
+            ("8 streams", "410–559 tok/s", "4.3K – 200-token prompts"),
+            ("Prefill", "13.2K tok/s", "cold 32K–64K prompts"),
+            ("GPU KV cache", "2.28M tok", "256K context · PLE on GPU"),
         ],
         "notes": [
             "TP-shards the 51 GB n-gram PLE table directly onto the 4 GPUs, removing the <code>1.2 ms/step</code> <code>cuStreamWaitValue32</code> CPU-offload graph stall (+10% decode, +15% prefill).",
             "Unlocks vLLM's CuTe-DSL skinny GEMM (upstream gated to B300) with SM120-tuned plans for ~480 BF16 decode projections per step.",
-            "Custom SM120 FP8 <code>[32,32]</code> block-scaled MoE GEMV with fused <code>silu·up</code> + UE8M0 quantization in the down pass — upgraded in <code>-r2</code> with V2 <code>LDG.E.NA.128</code> + <code>L2::evict_first</code> kernels (<code>w13</code> −17.8% @ M=4, 1.87 TB/s, <strong>bit-exact</strong> vs Triton).",
-            "Bit-exact TP4 PCIe P2P push all-reduce (<code>H=2560</code>, PDL+XOR, −15%..−31% vs NCCL; +3.7%..+16.9% live <code>-r2</code> E2E A/B vs <code>-r1</code>) + pinned non-blocking PLE copies + runtime kill switches.",
+            "Custom SM120 FP8 <code>[32,32]</code> block-scaled MoE GEMV with fused <code>silu·up</code> and UE8M0 quantization in the down pass, on <code>LDG.E.NA.128</code> + <code>L2::evict_first</code> kernels (<code>1.87 TB/s</code>) — <strong>bit-exact</strong> against Triton.",
+            "Bit-exact PCIe P2P push all-reduce, <strong>15–31% faster than NCCL</strong>, with pinned non-blocking PLE copies; decode runs at <code>98.5 steps/s</code> against <code>65</code> on the stock nightly, and every change sits behind a runtime switch.",
         ],
+        "quality_gate": "Bit-exact against the reference Triton FP8 MoE (0 differing elements) · needle retrieval at 27.6K and 91.9K",
     },
     "ripple-65b-4xpro6000": {
         "hw_group": "4x-pro6000",
-        "binomial": "Ripple-65B Preview · Dense + DFlash2 SM120",
+        "subtitle": "Dense 65B + DFlash2 drafter",
         "coords": "SM_120 · TP4 · 512K CTX\nDYN K=15/11/7 · UBATCH=2",
         "topology": "4x-ring",
-        "stats_short": [
-            ("C=1 Code", "740 tok/s"),
-            ("C=32 Code", "5,800 tok/s"),
-            ("GPU KV", "3.27M BF16"),
-        ],
+        "summary": "Ripple-65B Preview with its DFlash2 drafter on 4× RTX PRO 6000: 740 tok/s on one stream, 5,800 tok/s on 32 and 512K context. One-prompt agent deployment.",
+        "stats": {"one": "740 tok/s", "many": (32, "5,800 tok/s"), "context": "512K"},
         "hb_metrics": [
-            ("Decode · C=1", "740 tok/s", "630 on stock NVFP4 · 71 st/s"),
-            ("Decode · C=8", "3,350 tok/s", "3,050 NVFP4 · 48.4 steps/s"),
-            ("Decode · C=32", "5,800 tok/s", "5,100 NVFP4 · DECODE_UBATCH=2"),
-            ("GPU KV Pool", "3.27M tok", "512K ctx · BF16 KV"),
+            ("1 stream", "740 tok/s", "630 on stock checkpoint"),
+            ("8 streams", "3,350 tok/s", "3,050 on stock checkpoint"),
+            ("32 streams", "5,800 tok/s", "5,100 on stock checkpoint"),
+            ("GPU KV cache", "3.27M tok", "512K context · BF16 KV"),
         ],
         "notes": [
-            "PCIe P2P push all-reduce (shared with DeepSeek, bit-exact with NCCL) cuts 170 per-step all-reduces (+14% at C=8).",
-            "Schedule-aware dynamic DFlash2 drafter (<code>k=15/11/7</code> by batch size) keeps <code>k=15</code> single-stream speed while gaining +6.5% at C=32.",
+            "PCIe P2P push all-reduce (shared with DeepSeek, bit-exact with NCCL) cuts 170 per-step all-reduces (+14% at 8 streams).",
+            "Schedule-aware dynamic DFlash2 drafter (<code>k=15/11/7</code> by batch size) keeps <code>k=15</code> single-stream speed while gaining +6.5% at 32 streams.",
             "Two-microbatch TP decode (<code>DECODE_UBATCH=2</code>) overlaps half-batch all-reduces with GEMMs at 16–32 concurrent requests.",
-            "Optional MXFP8 attention projection repacking + SM120 GDDR7 hardware VMM scale compression (<code>-r7</code>: 54/54 grants/GPU, 20/20 greedy bit-exact); local <code>-r8</code> source builds add Wave-2 <code>twoshot</code> TP4 AR (+5.64% core C=1&ndash;8, +8.6% C=8, 60/60 waves, 20/20 bit-exact) + anti-P2P VMM guard; GSM8K-200 <code>194/200</code>, needle 6/6 to 399K.",
+            "An optional MXFP8 repack of the attention projections lifts single-stream decode from <code>630</code> to <code>740 tok/s</code>; GDDR7 hardware VMM compression of the scale tables is lossless (20/20 greedy runs bit-exact).",
         ],
+        "quality_gate": "GSM8K-200 194/200 · needle-in-a-haystack 6/6 up to 399K · all-reduce bit-exact with NCCL",
     },
     "inkling2-4xpro6000": {
         "hw_group": "4x-pro6000",
-        "binomial": "Inkling-2-Small · 594B sm_100 → sm_120 Port",
+        "subtitle": "594B MoE · sm_100 → sm_120 port",
         "coords": "SM_120 · TP4 EP · 65K CTX\nON-THE-FLY MXFP6 L40–47",
         "topology": "4x-ring",
-        "stats_short": [
-            ("C=1 Code", "490 tok/s"),
-            ("C=32 Code", "4,200 tok/s"),
-            ("Port", "sm_100 → sm_120"),
-        ],
+        "summary": "Inkling-2-Small (594B MoE) on 4× RTX PRO 6000: a day-0 sm_100 → sm_120 port at 490 tok/s on one stream and 4,200 tok/s on 32. One-prompt agent deployment.",
+        "stats": {"one": "490 tok/s", "many": (32, "4,200 tok/s"), "context": "65K"},
         "hb_metrics": [
-            ("Decode · C=1", "490 tok/s", "75 steps/s · DSpark k=7"),
-            ("Decode · C=8", "1,840 tok/s", "620 prose aggregate"),
-            ("Decode · C=32", "4,200 tok/s", "1,390 prose aggregate"),
-            ("VRAM Fit", "86.9 GiB/GPU", "−5.7 GiB via L40–47 e2m3"),
+            ("1 stream", "490 tok/s", "75 steps/s · DSpark k=7"),
+            ("8 streams", "1,840 tok/s", "620 tok/s on prose"),
+            ("32 streams", "4,200 tok/s", "1,390 tok/s on prose"),
+            ("VRAM per GPU", "86.9 GiB", "5.7 GiB saved by repacking"),
         ],
         "notes": [
             "Stock day-0 vLLM image refuses to load on <code>sm_120</code> (TRT-LLM-gen, Gluon <code>tcgen05</code>, and CuTe DSL kernels are <code>sm_100</code>-only).",
@@ -248,69 +247,63 @@ RECIPE_META: dict[str, dict[str, Any]] = {
             "On-the-fly 6-bit <code>e2m3</code> repacking for layers 40–47 saves <code>5.7 GiB/card</code> (76–79% weights exact; GSM8K-200 <code>194/200</code> vs <code>195/200</code> released), freeing room for 65K context + DSpark.",
             "Full vision tower + DSpark argmax TP + schedule-scoped CUDA graph capture included.",
         ],
+        "quality_gate": "GSM8K-200 194/200 (195/200 with the released weights) · needle-in-a-haystack 4/4 at 58K",
     },
     "kimi-k31-8xb300": {
         "hw_group": "8x-b300",
-        "binomial": "Kimi-K3.1-Pro · sm_103a 148-SM Unlock",
-        "coords": "SM_103A · 8× B300 HGX\n1M CTX · 15.07M GPU KV",
+        "subtitle": "sm_103a · 148-SM decode unlock",
+        "coords": "SM_103A · TP8 · DCP8\n1M CTX · 15.07M GPU KV",
         "topology": "8x-b300",
-        "stats_short": [
-            ("C=1 Code", "252 tok/s"),
-            ("C=32 / C=64", "1,964 / 2,715"),
-            ("GPU KV", "15.07M tok"),
-        ],
+        "summary": "Kimi-K3.1-Pro on 8× B300 HGX: 252 tok/s on one stream (+77% over stock vLLM), 2,715 tok/s on 64 and 1M context. One-prompt agent deployment.",
+        "stats": {"one": "252 tok/s", "many": (64, "2,715 tok/s"), "context": "1M"},
         "hb_metrics": [
-            ("Decode · C=1", "252 tok/s", "+77% vs 143 stock · 259 prose"),
-            ("Batch · C=32", "1,964 tok/s", "61.5/stream · p95 gap 50 ms"),
-            ("Batch · C=64", "2,715 tok/s", "42.5/stream (+36% vs stock)"),
-            ("GPU KV Pool", "15.07M tok", "1M ctx + NVMe disk tier"),
+            ("1 stream", "252 tok/s", "+77% vs stock · 259 prose"),
+            ("32 streams", "1,964 tok/s", "61.5 tok/s per stream"),
+            ("64 streams", "2,715 tok/s", "42.5 each · +36% vs stock"),
+            ("GPU KV cache", "15.07M tok", "1M context + NVMe tier"),
         ],
         "notes": [
             "Unlocks vLLM's <code>latency_specialized</code> fused CuTe DSL decode path on 148-SM HGX B300 (upstream grid table hardcoded 152-SM GB300 and refused to boot).",
             "Adds fused DSpark drafter SwiGLU &amp; single-launch context-KV kernels, TP-sharded rank-512 Markov head, and fused prep/resample chains.",
             "Fixes Kimi K3.1 Chat &amp; Responses API compatibility for Codex/agent clients (<code>developer</code> role + tool-result rejoining).",
-            "Companion opt-in <code>sm_103a</code> toolkit in <code>tools/k3_b300/</code> &amp; <code>docs/sm103a-microarch.md</code>: Q11/Q12 HBM3e VMM compression, safe <code>48 MiB</code> L2 persist cap (below the <code>63.25 MiB</code> 8/16-way half-L2 cliff), <code>cubit</code> Mode A/B scheduling, and 29-rule SASS auditor.",
+            "A companion opt-in <code>sm_103a</code> toolkit (<code>tools/k3_b300/</code>) adds HBM3e hardware VMM compression, a safe <code>48 MiB</code> L2-persist cap (below the <code>63.25 MiB</code> half-L2 cliff), <code>cubit</code> scheduling and a 29-rule SASS auditor.",
         ],
+        "quality_gate": "GSM8K-200 196/200 (stock 197/200) · prefix-cache hits and multi-turn acceptance identical to stock",
     },
     "nemochonk-flash-4xpro6000": {
         "hw_group": "4x-pro6000",
-        "binomial": "NemoChonk-Flash-422B-A24B · Mistral 5 sm_120 Native (-r8)",
-        "coords": "SM_120 · TP4 · 1M CTX (1.70× VRAM)\n40 GDP + 12 DSA + 36 MXFP4 MOE",
+        "subtitle": "Mistral 5 Flash · native sm_120",
+        "coords": "SM_120 · TP4 · 1M CTX\n40 GDP · 12 DSA · 36 MOE",
         "topology": "4x-ring",
-        "stats_short": [
-            ("C=1 Decode", "251–307 tok/s"),
-            ("C=8 / PF", "656 / 8.58K"),
-            ("GSM8K", "99/100 (99.0%)"),
-        ],
+        "summary": "NemoChonk-Flash-422B-A24B (Mistral 5 Flash) on 4× RTX PRO 6000: a native sm_120 stack with 1M context, 251–291 tok/s on one stream and 656 tok/s on eight.",
+        "stats": {"one": "251–291 tok/s", "many": (8, "656 tok/s"), "context": "1M"},
         "hb_metrics": [
-            ("Decode · C=1", "251–291 tok/s", "95.4 steps/s (k=3) · 306.5 pk (k=4)"),
-            ("Decode · C=8", "655.8 tok/s", "481–496 @ C=4 · 699 GSM8K agg"),
-            ("Cold Prefill", "8.58K tok/s", "0-SM CE-ALT on x8+3×x16 PCIe5"),
-            ("GPU KV Pool", "1.79M tok", "1M ctx · 1.70× full 1M in VRAM"),
+            ("1 stream", "251–291 tok/s", "95.4 decode steps/s"),
+            ("8 streams", "656 tok/s", "481–496 tok/s at 4 streams"),
+            ("Prefill", "8.58K tok/s", "cold 45K-token prompt"),
+            ("GPU KV cache", "1.79M tok", "1.70× a full 1M context"),
         ],
         "notes": [
-            "Day-0 port of Mistral 5 Flash (422B-A24B: 40 rank-3 Householder GDP + 12 DSA sparse-MQA + 36 MXFP4 latent MoE + 3-stream Wide Residual + Pixtral vision + MTP, 100% BF16 trunk) to 4× RTX PRO 6000 (<code>sm_120</code>), hitting <strong>95% of achievable GDDR7 memory bandwidth</strong> (<code>95.4 steps/s</code>, <code>10.48 ms/step</code>, <strong>+48.8%</strong> vs stock SM120).",
-            "Five native <code>sm_120a</code> CUDA engines: W4A8 <code>mma.sync kind::mxf8f6f4</code> MoE V2 with fused <code>clamped_relu2</code>+MXFP8 quant &amp; VMM scale compression; fused rank-3 Householder FP32 GDP decode (<code>3.8×</code>) + <code>w_decay_beta</code> (<code>11.5×</code>) &amp; <code>moe.gate</code> <code>cublasGemmEx</code> (<code>6.0×</code>); multi-width (<code>H=5632/1536</code>) Wave-2 PDL P2P AR + fused P2P AR+Wide-Residual (<code>2.21×</code>, bit-exact <code>M=1,4</code>) + <code>4.6 µs</code> single-CTA P2P local-argmax All-Gather; Zero-Plane <code>12+4</code> BF16 on trunk &amp; target <code>lm_head</code>; and <strong>100% lossless</strong> <code>draft_lm_head_quantization=&quot;nvfp4&quot;</code> (<code>124.9 µs</code>, <code>2.70×</code> vs ZPlane) verified by exact BF16 target.",
-            "Topology-aware 0-SM asymmetric Copy-Engine All-Reduce (<code>CE-ALT</code>, <code>1.21×</code> standalone vs NCCL) overlapped with <code>late_fork</code> Shortcut MoE, <code>shared_experts</code>, and <code>routed_epilogue</code> pushes cold prefill to <strong>8.58K tok/s</strong> even over asymmetric <code>1× x8 + 3× x16</code> PCIe Gen5.",
-            "Certified across all gates: <strong>GSM8K <code>99/100</code> (99.0%)</strong> on both BF16 and NVFP4 draft (identical single miss), <strong>3/3 NIAH to 250K</strong>, Tool Calling &amp; Pixtral Vision PASS, <strong><code>47/47</code> sections (<code>25,544/25,544</code> insns) PASS <code>cubit roundtrip-strict</code></strong>, surgical <code>sasskit</code>/<code>physopt</code> 5-SO patch (<code>473</code> sites, <code>0</code> rollbacks, <code>0</code> bit diffs), and <code>0</code> NVRM Xids.",
+            "Mistral's 422B-A24B hybrid (40 Householder GDP linear-attention layers, 12 sparse-MQA layers, 36 MXFP4 routed-MoE layers) ships for <code>sm_100</code> only. This is a complete native <code>sm_120</code> stack: <strong>95.4 decode steps/s</strong> at 425 W, against <code>64.1</code> for a plain port at 400 W.",
+            "Native <code>sm_120a</code> kernels cover the whole decode step: a W4A8 <code>mma.sync</code> MoE with fused activation and MXFP8 quantization, a fused rank-3 Householder GDP recurrence (<code>3.8×</code>), and a PCIe P2P all-reduce fused with the wide-residual update (<code>2.21×</code>, bit-exact). All 25,544 SASS instructions pass <code>cubit roundtrip-strict</code>.",
+            "The speculative draft runs on a weight-only NVFP4 copy of <code>lm_head</code> (<code>2.70×</code> faster) while the target verifies with the exact BF16 head, so output quality is untouched: GSM8K stays at <code>99/100</code> with the identical single miss. Four draft tokens (<code>SPEC_TOKENS=4</code>) peak at <code>306.5 tok/s</code>.",
+            "A topology-aware copy-engine all-reduce (<code>CE-ALT</code>) occupies <strong>zero SMs</strong>, so the routed-MoE side stream overlaps it; cold prefill reaches <strong>8.58K tok/s</strong> even on an asymmetric <code>1× x8 + 3× x16</code> PCIe Gen5 host.",
         ],
+        "quality_gate": "GSM8K 99/100 (99.0%) · needle-in-a-haystack 3/3 up to 250K · tool calling and Pixtral vision pass",
     },
-    # --- plates from catalog.local.json (engines outside vLLM-Moet) ---
+    # --- plates from catalog.local.json (engines outside vLLM-Moet); their summary and quality
+    #     gate live in that file ---
     "heavymetal-m5max": {
         "hw_group": "apple-silicon",
-        "binomial": "HeavyMetal · Qwen4-35B-A3B + Edge0-8B-A1B on native Metal 4.1",
+        "subtitle": "Native Metal 4.1 engine for Apple Silicon",
         "coords": "METAL 4.1 · NAX · 40 GPU CORES\n1M CTX · HMQ V2 FULL + LITE",
         "topology": "m5max-unified",
-        "stats_short": [
-            ("C=1 / C=8", "120.4 / 151.0"),
-            ("100K Restore", "55.3 ms"),
-            ("Context", "1M in 5.67 GiB"),
-        ],
+        "stats": {"one": "120.4 tok/s", "many": (8, "151.0 tok/s"), "context": "1M"},
         "hb_metrics": [
-            ("Decode · C=1", "120.4 tok/s", "Qwen4-35B-A3B · MTP3 K=3"),
-            ("Batch · C=8", "151.0 tok/s", "131.8 @ C=4 · aggregate"),
-            ("Prefix Restore", "55.3 ms", "100K tok · NVMe L2 cache"),
-            ("KV · 1M Context", "5.67 GiB", "4-bit trellis-kv · 22.72 dB"),
+            ("1 stream", "120.4 tok/s", "Qwen4-35B-A3B · MTP3 K=3"),
+            ("8 streams", "151.0 tok/s", "131.8 tok/s at 4 streams"),
+            ("Prefix cache", "55.3 ms", "restores a 100K prefix"),
+            ("1M context", "5.67 GiB", "4-bit trellis-kv, 22.72 dB"),
         ],
         "notes": [
             "<strong>No runtime dependencies</strong>: C++20 / Objective-C++20 and Metal 4.1 only &mdash; no Python, PyTorch or Docker &mdash; with <code>heavymetal.metallib</code> embedded in the <code>hm</code> binary. Each engine picks its path by batch width: coalesced <code>uint4</code> register GEMV for <code>M&nbsp;≤&nbsp;4</code>, NAX <code>matmul2d</code> from the measured crossover at <code>M&nbsp;=&nbsp;8</code>.",
@@ -359,32 +352,94 @@ def asset(prefix: str, name: str) -> str:
     return f"{prefix}assets/{name}?v={digest}"
 
 
+def roman(n: int) -> str:
+    """Plate numeral: 4 -> 'IV', 13 -> 'XIII'."""
+    out = ""
+    for value, glyph in (
+        (1000, "M"), (900, "CM"), (500, "D"), (400, "CD"), (100, "C"), (90, "XC"),
+        (50, "L"), (40, "XL"), (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I"),
+    ):
+        while n >= value:
+            out += glyph
+            n -= value
+    return out
+
+
 def split_name(name: str) -> tuple[str, str]:
     """'GLM-5.3 (753B, EXL3 3.08 bpw)' -> ('GLM-5.3', '753B, EXL3 3.08 bpw')."""
     m = re.match(r"^(.*?)\s*\((.*)\)\s*$", name)
     return (m.group(1), m.group(2)) if m else (name, "")
 
 
-def descriptor(rec: dict[str, Any], meta: dict[str, Any]) -> str:
-    """The plate's 'binomial' without the repeated model name."""
-    title, detail = split_name(rec["name"])
-    text = meta["binomial"]
-    prefix = f"{title} · "
-    if text.startswith(prefix):
-        text = text[len(prefix):]
-    return text or detail
+def plate_title(rec: dict[str, Any]) -> str:
+    """The model (or engine) name a plate is filed under: the catalog name without its bracket."""
+    return split_name(rec["name"])[0]
+
+
+def hardware_lines(hw: str) -> list[str]:
+    """'4× RTX PRO 6000 (96 GB)' -> ['4× RTX PRO 6000', '96 GB']."""
+    if " / " in hw:
+        return hw.split(" / ")
+    m = re.match(r"^(.*?)\s*\((.*)\)\s*$", hw)
+    return [m.group(1), m.group(2)] if m else [hw]
 
 
 def hardware_html(hw: str) -> str:
-    """'4× RTX PRO 6000 (96 GB)' -> two tidy non-wrapping lines."""
-    if " / " in hw:
-        lines = hw.split(" / ")
-    else:
-        m = re.match(r"^(.*?)\s*\((.*)\)\s*$", hw)
-        lines = [m.group(1), m.group(2)] if m else [hw]
+    """The hardware of a plate as two tidy non-wrapping lines."""
+    lines = hardware_lines(hw)
     out = f"<span>{esc(lines[0])}</span>"
     out += "".join(f'<span class="dim">{esc(extra)}</span>' for extra in lines[1:])
     return out
+
+
+def hardware_short(hw: str) -> str:
+    """'1–4× RTX 5090 (32 GB) / 1–2× PRO 6000' -> '1–4× RTX 5090': the machine in one breath."""
+    return split_name(hardware_lines(hw)[0])[0]
+
+
+def dim_bracket(text: str) -> str:
+    """'590.x (610.43.02 tested)' -> the bracket set in the dim ink, like every aside of the manifest."""
+    head, aside = split_name(text)
+    return f'{esc(head)} <span class="dim">({esc(aside)})</span>' if aside else esc(text)
+
+
+def linkify(text: str) -> str:
+    """Escape `text` for HTML, turning a bare URL into a link named by its last path segment."""
+    out, pos = [], 0
+    for m in re.finditer(r"https?://[^\s)]+", text):
+        url = m.group(0).rstrip(".,;")
+        name = url.rstrip("/").rsplit("/", 1)[-1]
+        out.append(esc(text[pos:m.start()]))
+        out.append(f'<a href="{esc(url)}" target="_blank" rel="noopener">{esc(name)}</a>')
+        pos = m.start() + len(url)
+    out.append(esc(text[pos:]))
+    return "".join(out)
+
+
+def plate_label(rec: dict[str, Any]) -> str:
+    """'GLM-5.3 · 8× RTX PRO 6000': names a plate unambiguously, since a model can have several."""
+    return f"{plate_title(rec)} · {hardware_short(rec['hardware'])}"
+
+
+def plate_stats(meta: dict[str, Any]) -> list[tuple[str, str]]:
+    """The three figures of an index row. Every plate reports the same three, so the rows compare."""
+    stats = meta["stats"]
+    streams, many = stats["many"]
+    return [("1 stream", stats["one"]), (f"{streams} streams", many), ("Context", stats["context"])]
+
+
+def index_order(recipes: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The order of the index, and so the plate numbers: A–Z by model name (numbers inside a name
+    compare as numbers), a model's plates in the order of the hardware filter."""
+    hw_rank = {key: i for i, (key, _) in enumerate(HW_FILTERS)}
+
+    def natural(text: str) -> list[tuple[int, Any]]:
+        return [(0, int(tok)) if tok.isdigit() else (1, tok) for tok in re.findall(r"\d+|\D+", text.casefold())]
+
+    return sorted(
+        recipes,
+        key=lambda rec: (natural(plate_title(rec)), hw_rank[RECIPE_META[rec["id"]]["hw_group"]], rec["id"]),
+    )
 
 
 def art_frame(plate: dict[str, Any], size: str) -> str:
@@ -496,7 +551,7 @@ def build_agent_prompt(rec: dict[str, Any]) -> str:
             f"(pre-built `{docker['ghcr_image']}` is pending upload)."
         )
     return (
-        f"Deploy {rec['name']} on my {rec['hardware']} following the vLLM-Moet recipe "
+        f"Deploy {RECIPE_META[rec['id']].get('name', rec['name'])} on my {rec['hardware']} following the vLLM-Moet recipe "
         f"`{rec['recipe_doc']}` from https://github.com/kacper-daftcode/vLLM-Moet.\n"
         f"1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py {rec['id']}` "
         f"to check free GPUs, PCIe P2P, RAM, and disk before downloading.\n"
@@ -543,8 +598,8 @@ PRINCIPLES = [
 ]
 
 
-def build_index(catalog: dict[str, Any], plates: dict[str, Any]) -> str:
-    recipes = catalog["recipes"]
+def build_index(recipes: list[dict[str, Any]], plates: dict[str, Any]) -> str:
+    """The home page. `recipes` arrive in index order (see index_order)."""
     n = len(recipes)
     counts: dict[str, int] = {key: 0 for key, _ in HW_FILTERS}
 
@@ -554,23 +609,23 @@ def build_index(catalog: dict[str, Any], plates: dict[str, Any]) -> str:
         meta = RECIPE_META[rid]
         hw_g = meta["hw_group"]
         counts[hw_g] = counts.get(hw_g, 0) + 1
-        roman = ROMAN[idx]
-        title, _detail = split_name(rec["name"])
+        numeral = roman(idx + 1)
+        title = plate_title(rec)
         prompt = build_agent_prompt(rec)
         stats_html = "".join(
-            f'<div class="row-stat"><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>' for k, v in meta["stats_short"]
+            f'<div class="row-stat"><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>' for k, v in plate_stats(meta)
         )
         rows_html.append(f"""
       <li class="plate-row" data-hw="{esc(hw_g)}">
-        <span class="row-num" aria-hidden="true">{roman}</span>
+        <span class="row-num" aria-hidden="true">{numeral}</span>
         <div class="row-name">
-          <h3 class="row-title"><a href="recipes/{esc(rid)}.html"><span class="visually-hidden">Plate {roman}: </span>{esc(title)}</a></h3>
-          <p class="row-sub">{esc(descriptor(rec, meta))}</p>
+          <h3 class="row-title"><a href="recipes/{esc(rid)}.html"><span class="visually-hidden">Plate {numeral}: </span>{esc(title)}</a></h3>
+          <p class="row-sub">{esc(meta['subtitle'])}</p>
         </div>
         <p class="row-hw">{hardware_html(rec['hardware'])}</p>
         <dl class="row-stats">{stats_html}</dl>
         <div class="row-actions">
-          <button type="button" class="copy-btn" data-copy-prompt="{esc(prompt)}">{icon('copy')}<span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for {esc(rec['name'])} on {esc(rec['hardware'])}</span></button>
+          <button type="button" class="copy-btn" data-copy-prompt="{esc(prompt)}">{icon('copy')}<span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for {esc(title)} on {esc(rec['hardware'])}</span></button>
           <span class="row-arrow" aria-hidden="true">{icon('right')}</span>
         </div>
       </li>""")
@@ -628,7 +683,7 @@ def build_index(catalog: dict[str, Any], plates: dict[str, Any]) -> str:
   <section class="section" id="plates" aria-labelledby="plates-title">
     <header class="section-head">
       <div>
-        <p class="section-kicker">Index of Plates <span aria-hidden="true">&middot;</span> I&ndash;{ROMAN[n - 1]}</p>
+        <p class="section-kicker">Index of Plates <span aria-hidden="true">&middot;</span> I&ndash;{roman(n)}</p>
         <h2 class="section-title" id="plates-title">Field Recipes</h2>
       </div>
       <p class="section-note">Every plate is a measured, reproducible stack. Copy its prompt into Cursor, Claude Code or Codex and point the agent at your machine.</p>
@@ -638,7 +693,7 @@ def build_index(catalog: dict[str, Any], plates: dict[str, Any]) -> str:
       <div class="filters" role="group" aria-label="Filter plates by hardware">
         {filters_html}
       </div>
-      <p class="filter-count" id="visible-count" aria-live="polite">{n} plates</p>
+      <p class="filter-count" aria-live="polite"><span id="visible-count">{n} plates</span> <span aria-hidden="true">&middot;</span> <span class="visually-hidden">in alphabetical order, </span>A&ndash;Z</p>
     </div>
 
     <ol class="plate-ledger" aria-label="Recipe plates">{"".join(rows_html)}
@@ -685,24 +740,40 @@ def build_recipe_page(
 ) -> str:
     rid = rec["id"]
     meta = RECIPE_META[rid]
-    roman = ROMAN[idx]
+    numeral = roman(idx + 1)
     prompt = build_agent_prompt(rec)
     engine = rec.get("engine")  # set on plates from catalog.local.json; None for a vLLM-Moet recipe
     repo_base = f"{rec.get('repo_url', MOET_REPO)}/blob/main"
     prefix = "../" * depth
-    title, _detail = split_name(rec["name"])
+    title = plate_title(rec)
+
+    def annotation(text: str) -> str:
+        """An annotation may wrap in a narrow cell, but not between a number and what it counts."""
+        return re.sub(r"(?<=\d) (?=[A-Za-zµ])", "&nbsp;", esc(text))
 
     hb_html = "".join(
         f"""
       <div class="hb-metric">
         <dt class="hb-label">{esc(lbl)}</dt>
         <dd class="hb-value">{esc(val)}</dd>
-        <dd class="hb-sub">{esc(sub)}</dd>
+        <dd class="hb-sub">{annotation(sub)}</dd>
       </div>"""
         for lbl, val, sub in meta["hb_metrics"]
     )
 
-    notes_html = "\n".join(f"<li>{n}</li>" for n in meta["notes"])
+    def whole_chips(markup: str) -> str:
+        """A <code> span moves to the next line as one piece: a short one never breaks, a long one
+        (a repo path that may not fit a phone) at least not at its spaces."""
+
+        def chip(m: re.Match[str]) -> str:
+            inner = m.group(1)
+            if len(plain(inner)) <= 24:
+                return f'<code class="nw">{inner}</code>'
+            return "<code>" + inner.replace(" ", "&nbsp;") + "</code>"
+
+        return re.sub(r"<code>(.*?)</code>", chip, markup)
+
+    notes_html = "\n".join(f"<li>{whole_chips(n)}</li>" for n in meta["notes"])
     hf_html = "<br>".join(
         f'<a href="https://huggingface.co/{esc(m["repo"])}" target="_blank" rel="noopener">{esc(m["repo"])}</a>'
         f' <span class="dim">({esc(m.get("size") or str(m["size_gb"]) + " GB")})</span>'
@@ -752,8 +823,8 @@ def build_recipe_page(
             ("Hugging Face", hf_html),
             ("Host RAM", f'{esc(req["min_ram_gb"])} GiB min &middot; {esc(req["recommended_ram_gb"])} GiB recommended'),
             ("Free disk", f'&ge; {esc(req["disk_gb"])} GB'),
-            ("PCIe P2P", esc(p2p_txt)),
-            ("Driver", esc(req.get("driver_min", "590.x+"))),
+            ("PCIe P2P", linkify(p2p_txt)),
+            ("Driver", dim_bracket(req.get("driver_min", "590.x+"))),
         ]
     checks_html = "\n        ".join(f"<span><b>{esc(k)}</b> <code>{esc(cmd)}</code></span>" for k, cmd in checks)
     docs_html = "\n      ".join(
@@ -763,32 +834,32 @@ def build_recipe_page(
     manifest_html = "\n        ".join(f'<tr><th scope="row">{k}</th><td>{v}</td></tr>' for k, v in manifest)
 
     topo_art = plates["topologies"][meta["topology"]]
-    coords_html = "<br>".join(esc(line) for line in [rec["hardware"], *meta["coords"].split("\n")])
+    coords_html = "<br>".join(esc(line) for line in [*rec["hardware"].split(" / "), *meta["coords"].split("\n")])
 
     prev_rec = recipes[idx - 1] if idx > 0 else None
     next_rec = recipes[idx + 1] if idx + 1 < len(recipes) else None
     nav_left = (
-        f'<a href="{prefix}recipes/{esc(prev_rec["id"])}.html">{icon("left")}<span><small>Plate {ROMAN[idx - 1]}</small>{esc(prev_rec["name"])}</span></a>'
+        f'<a href="{prefix}recipes/{esc(prev_rec["id"])}.html">{icon("left")}<span><small>Plate {roman(idx)}</small>{esc(plate_label(prev_rec))}</span></a>'
         if prev_rec
         else f'<a href="{prefix}index.html#plates">{icon("left")}<span><small>Index</small>All plates</span></a>'
     )
     nav_right = (
-        f'<a href="{prefix}recipes/{esc(next_rec["id"])}.html"><span><small>Plate {ROMAN[idx + 1]}</small>{esc(next_rec["name"])}</span>{icon("right")}</a>'
+        f'<a href="{prefix}recipes/{esc(next_rec["id"])}.html"><span><small>Plate {roman(idx + 2)}</small>{esc(plate_label(next_rec))}</span>{icon("right")}</a>'
         if next_rec
         else f'<a href="{prefix}index.html#plates"><span><small>Index</small>Back to the archive</span>{icon("right")}</a>'
     )
 
     body = f"""
   <nav class="crumb" aria-label="Breadcrumb">
-    <a href="{prefix}index.html">The Pirate Lab</a><span aria-hidden="true">/</span><a href="{prefix}index.html#plates">Plates</a><span aria-hidden="true">/</span><span aria-current="page">Plate {roman}</span>
+    <a href="{prefix}index.html">The Pirate Lab</a><span aria-hidden="true">/</span><a href="{prefix}index.html#plates">Plates</a><span aria-hidden="true">/</span><span aria-current="page">Plate {numeral}</span>
   </nav>
 
   <section class="monograph-plate recipe-plate" aria-labelledby="plate-title">
     <header class="plate-head">
       <div class="plate-title-group">
-        <p class="plate-kicker">Recipe Monograph <span aria-hidden="true">&middot;</span> Plate {roman}</p>
+        <p class="plate-kicker">Recipe Monograph <span aria-hidden="true">&middot;</span> Plate {numeral}</p>
         <h1 class="plate-title" id="plate-title">{esc(title)}</h1>
-        <p class="plate-binomial">{esc(descriptor(rec, meta))}</p>
+        <p class="plate-binomial">{esc(meta['subtitle'])}</p>
       </div>
       <p class="plate-coords">{coords_html}</p>
     </header>
@@ -807,7 +878,7 @@ def build_recipe_page(
       </div>
     </div>
 
-    <p class="quality-gate"><span>Quality gate</span>{esc(rec['headline']['quality_gate'])}</p>
+    <p class="quality-gate"><span>Quality gate</span>{esc(quality_gate(rec))}</p>
 
     <nav class="plate-links" aria-label="Source documents">
       {docs_html}
@@ -816,7 +887,7 @@ def build_recipe_page(
     <footer class="plate-colophon">
       <span>{esc(rec['arch'].upper())}</span>
       <span>The Pirate Lab Archive</span>
-      <span>Plate {roman}</span>
+      <span>Plate {numeral}</span>
     </footer>
   </section>
 
@@ -828,7 +899,7 @@ def build_recipe_page(
       </ul>
       <figure class="specimen">
         <pre class="topo-art" aria-hidden="true">{topo_art}</pre>
-        <figcaption>Fig. {roman} &mdash; hardware topology specimen</figcaption>
+        <figcaption>Fig. {numeral} &mdash; hardware topology specimen</figcaption>
       </figure>
     </article>
 
@@ -846,9 +917,8 @@ def build_recipe_page(
   </nav>
 """
     return render_shell(
-        f"Plate {roman}: {rec['name']} — The Pirate Lab",
-        rec.get("summary")
-        or f"{rec['name']} on {rec['hardware']}: {rec['headline']['decode_c1']}. Copy-paste agent deployment prompt backed by vLLM-Moet.",
+        f"{title} on {hardware_short(rec['hardware'])} — The Pirate Lab",
+        summary(rec),
         body,
         depth=depth,
         canonical=rec.get("blog_url") or f"https://thepiratelab.com/recipes/{rid}",
@@ -911,6 +981,122 @@ def build_social_card(plates: dict[str, Any]) -> str:
 """
 
 
+# --- House style ---------------------------------------------------------------------------------
+# Character budgets, set by the layout: each is what still fits its cell at the narrowest width
+# where that cell is meant to sit on one line (the note and the summary budgets are editorial).
+LIMITS = {
+    "subtitle": 44,
+    "coords line": 30,
+    "index figure": 13,
+    "metric label": 13,
+    "metric value": 13,
+    "metric annotation": 26,
+    "note": 500,
+    "quality gate": 150,
+}
+SUMMARY_RANGE = (90, 170)  # one sentence that survives a search result and a link preview
+NOTE_COUNT = 4
+NOTE_CODE_CHIPS = 8        # a note with more <code> than this is a changelog, not an explanation
+
+# What public copy never says, wherever it sits.
+BANNED = [
+    (re.compile(r"(?<![\w.])-?c?r\d+[a-z]?\b"), "an internal build revision (-r43, r18, cr7)"),
+    (re.compile(r"\b(?:xids?|nvrm)\b", re.IGNORECASE), "driver-log bookkeeping (Xid, NVRM)"),
+    (re.compile(r"\bC=\d"), "lab shorthand for concurrency (write '1 stream', '8 streams')"),
+]
+# Bench nicknames and clipped words: a note may name a benchmark, a figure or a label may not.
+SHORTHAND = re.compile(r"\b(?:BRRR|NIAH|OOC|PF|CB|pk|isol|stk|agg|soak)\b")
+THROUGHPUT = re.compile(r"[\d.,]+(?:–[\d.,]+)? tok/s")   # '859 tok/s', '251–291 tok/s' (en dash)
+CONTEXT = re.compile(r"\d+(?:\.\d+)?[KM]")               # '512K', '1M'
+
+
+def plain(markup: str) -> str:
+    """The text a reader sees in a string of inline HTML."""
+    return html.unescape(re.sub(r"<[^>]+>", "", markup))
+
+
+def quality_gate(rec: dict[str, Any]) -> str:
+    return RECIPE_META[rec["id"]].get("quality_gate") or rec["headline"]["quality_gate"]
+
+
+def summary(rec: dict[str, Any]) -> str:
+    return RECIPE_META[rec["id"]].get("summary") or rec.get("summary", "")
+
+
+def lint_editorial(recipes: list[dict[str, Any]], plates: dict[str, Any]) -> list[str]:
+    """Every way the public copy of the plates breaks the house style (README.md, 'Editorial rules')."""
+    problems: list[str] = []
+    hw_groups = {key for key, _ in HW_FILTERS}
+
+    for rec in recipes:
+        rid = rec["id"]
+        meta = RECIPE_META[rid]
+
+        def flag(field: str, message: str) -> None:
+            problems.append(f"{rid}: {field}: {message}")
+
+        def check(field: str, text: str, limit: str | None = None, *, prose: bool = False) -> None:
+            text = plain(text)
+            if limit and len(text) > LIMITS[limit]:
+                flag(field, f"{len(text)} characters, the {limit} budget is {LIMITS[limit]}: {text!r}")
+            for pattern, what in BANNED:
+                if hit := pattern.search(text):
+                    flag(field, f"{hit.group(0)!r} is {what}: {text!r}")
+            if not prose and (hit := SHORTHAND.search(text)):
+                flag(field, f"{hit.group(0)!r} is lab shorthand, spell it out: {text!r}")
+
+        if meta["hw_group"] not in hw_groups:
+            flag("hw_group", f"{meta['hw_group']!r} is not in HW_FILTERS")
+        if meta["topology"] not in plates["topologies"]:
+            flag("topology", f"{meta['topology']!r} is not a specimen in assets/plates.json")
+
+        check("name", meta.get("name", rec["name"]))
+        check("subtitle", meta["subtitle"], "subtitle")
+        coords = meta["coords"].split("\n")
+        if len(coords) != 2:
+            flag("coords", f"two lines expected, found {len(coords)}")
+        for line in coords:
+            check("coords", line, "coords line")
+
+        stats = meta["stats"]
+        streams, many = stats["many"]
+        if not (isinstance(streams, int) and streams > 1):
+            flag("stats", f"'many' is (streams, figure) with streams > 1, found {stats['many']!r}")
+        for key, figure in (("one", stats["one"]), ("many", many)):
+            check(f"stats.{key}", figure, "index figure")
+            if not THROUGHPUT.fullmatch(figure):
+                flag(f"stats.{key}", f"a decode speed reads '859 tok/s' or '251–291 tok/s', found {figure!r}")
+        if not CONTEXT.fullmatch(stats["context"]):
+            flag("stats.context", f"a context window reads '512K' or '1M', found {stats['context']!r}")
+
+        metrics = meta["hb_metrics"]
+        if len(metrics) != 4:
+            flag("hb_metrics", f"four figures expected, found {len(metrics)}")
+        for label, value, note in metrics:
+            check(f"hb_metrics[{label}] label", label, "metric label")
+            check(f"hb_metrics[{label}] value", value, "metric value")
+            check(f"hb_metrics[{label}] annotation", note, "metric annotation")
+        on_plate = {value for _, value, _ in metrics}
+        for key, figure in (("one", stats["one"]), ("many", many)):
+            if figure not in on_plate:
+                flag(f"stats.{key}", f"{figure!r} is in the index but not among the figures of the plate (hb_metrics)")
+
+        if len(meta["notes"]) != NOTE_COUNT:
+            flag("notes", f"{NOTE_COUNT} notes expected, found {len(meta['notes'])}")
+        for i, note in enumerate(meta["notes"], start=1):
+            check(f"notes[{i}]", note, "note", prose=True)
+            if (chips := note.count("<code>")) > NOTE_CODE_CHIPS:
+                flag(f"notes[{i}]", f"{chips} <code> spans, more than {NOTE_CODE_CHIPS} reads as a changelog")
+
+        check("quality_gate", quality_gate(rec), "quality gate")
+        text = summary(rec)
+        check("summary", text)
+        if not SUMMARY_RANGE[0] <= len(text) <= SUMMARY_RANGE[1]:
+            flag("summary", f"{len(text)} characters, a summary runs {SUMMARY_RANGE[0]}–{SUMMARY_RANGE[1]}: {text!r}")
+
+    return problems
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Build thepiratelab.com static site from catalog.json")
     ap.add_argument("--catalog", default=DEFAULT_CATALOG, help="Path to vLLM-Moet recipes/catalog.json")
@@ -932,18 +1118,28 @@ def main() -> None:
     if unknown:
         raise SystemExit(f"no RECIPE_META entry for: {unknown}")
 
+    # Nothing is written until the public copy passes the house style.
+    problems = lint_editorial(catalog["recipes"], plates)
+    if problems:
+        raise SystemExit(
+            f"{len(problems)} editorial problem(s); nothing was written (see README.md, 'Editorial rules'):\n  "
+            + "\n  ".join(problems)
+        )
+
     # The feed at the site root, for direct API / blog access. It is written the way the vLLM-Moet
     # file is (2-space indent, UTF-8), so that part of it stays byte-for-byte what upstream publishes.
     with open(os.path.join(SITE_DIR, "catalog.json"), "w", encoding="utf-8") as fh:
         fh.write(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n")
 
+    # The site lists the plates in its own order, whatever order the catalogs keep (see index_order)
+    recipes = index_order(catalog["recipes"])
+
     # Emit index.html
-    index_html = build_index(catalog, plates)
+    index_html = build_index(recipes, plates)
     with open(os.path.join(SITE_DIR, "index.html"), "w", encoding="utf-8") as fh:
         fh.write(index_html)
 
     # Emit recipes/<id>.html AND recipes/<id>/index.html (clean extensionless URLs on GitHub Pages)
-    recipes = catalog["recipes"]
     for idx, rec in enumerate(recipes):
         rid = rec["id"]
         page_flat = build_recipe_page(rec, idx, recipes, plates, depth=1)

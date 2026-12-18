@@ -518,7 +518,7 @@
     {
       "id": "heavymetal-m5max",
       "name": "HeavyMetal (Qwen4-35B-A3B + Edge0-8B-A1B)",
-      "summary": "HeavyMetal, a native C++20 + Metal 4.1 inference engine and macOS daemon for Apple Silicon: Qwen4-35B-A3B at 120.4 tok/s (C=1) with 1M context in 5.67 GiB on an M5 Max. Copy-paste agent install prompt.",
+      "summary": "HeavyMetal, a native Metal 4.1 inference engine and macOS daemon for Apple Silicon: Qwen4-35B-A3B at 120.4 tok/s with 1M context in 5.67 GiB on an M5 Max.",
       "engine": "HeavyMetal",
       "engine_version": "v0.2.0",
       "repo_url": "https://github.com/kacper-daftcode/HeavyMetal",

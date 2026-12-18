@@ -3,29 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Plate XII: HeavyMetal (Qwen4-35B-A3B + Edge0-8B-A1B) — The Pirate Lab</title>
-<meta name="description" content="HeavyMetal, a native C++20 + Metal 4.1 inference engine and macOS daemon for Apple Silicon: Qwen4-35B-A3B at 120.4 tok/s (C=1) with 1M context in 5.67 GiB on an M5 Max. Copy-paste agent install prompt.">
+<title>HeavyMetal on Apple M5 Max — The Pirate Lab</title>
+<meta name="description" content="HeavyMetal, a native Metal 4.1 inference engine and macOS daemon for Apple Silicon: Qwen4-35B-A3B at 120.4 tok/s with 1M context in 5.67 GiB on an M5 Max.">
 <meta name="theme-color" content="#070907">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://thepiratelab.com/recipes/heavymetal-m5max">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <meta property="og:site_name" content="The Pirate Lab">
-<meta property="og:title" content="Plate XII: HeavyMetal (Qwen4-35B-A3B + Edge0-8B-A1B) — The Pirate Lab">
-<meta property="og:description" content="HeavyMetal, a native C++20 + Metal 4.1 inference engine and macOS daemon for Apple Silicon: Qwen4-35B-A3B at 120.4 tok/s (C=1) with 1M context in 5.67 GiB on an M5 Max. Copy-paste agent install prompt.">
+<meta property="og:title" content="HeavyMetal on Apple M5 Max — The Pirate Lab">
+<meta property="og:description" content="HeavyMetal, a native Metal 4.1 inference engine and macOS daemon for Apple Silicon: Qwen4-35B-A3B at 120.4 tok/s with 1M context in 5.67 GiB on an M5 Max.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://thepiratelab.com/recipes/heavymetal-m5max">
 <meta property="og:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Plate XII: HeavyMetal (Qwen4-35B-A3B + Edge0-8B-A1B) — The Pirate Lab">
-<meta name="twitter:description" content="HeavyMetal, a native C++20 + Metal 4.1 inference engine and macOS daemon for Apple Silicon: Qwen4-35B-A3B at 120.4 tok/s (C=1) with 1M context in 5.67 GiB on an M5 Max. Copy-paste agent install prompt.">
+<meta name="twitter:title" content="HeavyMetal on Apple M5 Max — The Pirate Lab">
+<meta name="twitter:description" content="HeavyMetal, a native Metal 4.1 inference engine and macOS daemon for Apple Silicon: Qwen4-35B-A3B at 120.4 tok/s with 1M context in 5.67 GiB on an M5 Max.">
 <meta name="twitter:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add("js");setTimeout(function(){document.documentElement.classList.add("plates-ready")},2600);</script>
-<link rel="stylesheet" href="../../assets/style.css?v=b0c2c3047a">
+<link rel="stylesheet" href="../../assets/style.css?v=62e55994c7">
 </head>
 <body class="page-recipe">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -48,39 +48,39 @@
 <main class="wrap" id="main">
 
   <nav class="crumb" aria-label="Breadcrumb">
-    <a href="../../index.html">The Pirate Lab</a><span aria-hidden="true">/</span><a href="../../index.html#plates">Plates</a><span aria-hidden="true">/</span><span aria-current="page">Plate XII</span>
+    <a href="../../index.html">The Pirate Lab</a><span aria-hidden="true">/</span><a href="../../index.html#plates">Plates</a><span aria-hidden="true">/</span><span aria-current="page">Plate V</span>
   </nav>
 
   <section class="monograph-plate recipe-plate" aria-labelledby="plate-title">
     <header class="plate-head">
       <div class="plate-title-group">
-        <p class="plate-kicker">Recipe Monograph <span aria-hidden="true">&middot;</span> Plate XII</p>
+        <p class="plate-kicker">Recipe Monograph <span aria-hidden="true">&middot;</span> Plate V</p>
         <h1 class="plate-title" id="plate-title">HeavyMetal</h1>
-        <p class="plate-binomial">Qwen4-35B-A3B + Edge0-8B-A1B on native Metal 4.1</p>
+        <p class="plate-binomial">Native Metal 4.1 engine for Apple Silicon</p>
       </div>
       <p class="plate-coords">Apple M5 Max (128 GB unified memory)<br>METAL 4.1 · NAX · 40 GPU CORES<br>1M CTX · HMQ V2 FULL + LITE</p>
     </header>
 
     <dl class="herobox-metrics">
       <div class="hb-metric">
-        <dt class="hb-label">Decode · C=1</dt>
+        <dt class="hb-label">1 stream</dt>
         <dd class="hb-value">120.4 tok/s</dd>
-        <dd class="hb-sub">Qwen4-35B-A3B · MTP3 K=3</dd>
+        <dd class="hb-sub">Qwen4-35B-A3B · MTP3&nbsp;K=3</dd>
       </div>
       <div class="hb-metric">
-        <dt class="hb-label">Batch · C=8</dt>
+        <dt class="hb-label">8 streams</dt>
         <dd class="hb-value">151.0 tok/s</dd>
-        <dd class="hb-sub">131.8 @ C=4 · aggregate</dd>
+        <dd class="hb-sub">131.8&nbsp;tok/s at 4&nbsp;streams</dd>
       </div>
       <div class="hb-metric">
-        <dt class="hb-label">Prefix Restore</dt>
+        <dt class="hb-label">Prefix cache</dt>
         <dd class="hb-value">55.3 ms</dd>
-        <dd class="hb-sub">100K tok · NVMe L2 cache</dd>
+        <dd class="hb-sub">restores a 100K prefix</dd>
       </div>
       <div class="hb-metric">
-        <dt class="hb-label">KV · 1M Context</dt>
+        <dt class="hb-label">1M context</dt>
         <dd class="hb-value">5.67 GiB</dd>
-        <dd class="hb-sub">4-bit trellis-kv · 22.72 dB</dd>
+        <dd class="hb-sub">4-bit trellis-kv, 22.72&nbsp;dB</dd>
       </div>
     </dl>
 
@@ -111,7 +111,7 @@
     <footer class="plate-colophon">
       <span>METAL_4.1</span>
       <span>The Pirate Lab Archive</span>
-      <span>Plate XII</span>
+      <span>Plate V</span>
     </footer>
   </section>
 
@@ -119,10 +119,10 @@
     <article class="ledger-box">
       <h2>What makes this plate fast</h2>
       <ul class="notes-list">
-        <li><strong>No runtime dependencies</strong>: C++20 / Objective-C++20 and Metal 4.1 only &mdash; no Python, PyTorch or Docker &mdash; with <code>heavymetal.metallib</code> embedded in the <code>hm</code> binary. Each engine picks its path by batch width: coalesced <code>uint4</code> register GEMV for <code>M&nbsp;≤&nbsp;4</code>, NAX <code>matmul2d</code> from the measured crossover at <code>M&nbsp;=&nbsp;8</code>.</li>
-<li><strong>Progressive HMQ v2</strong> splits Qwen4-35B-A3B into a 4-bit base (<code>~20.8&nbsp;GiB</code>) and a low-bit delta (<code>~8.6&nbsp;GiB</code>), so the Full (6b/8b) and Lite (4-bit) profiles are served from the same buffer with <code>+0&nbsp;B</code> of duplicated RAM &mdash; and a 64 GB Mac can skip the delta. The <code>38.15&nbsp;GiB</code> lossless BF16 PLE table stays on a CPU <code>mmap</code>, outside the GPU working set.</li>
-<li><strong>4-bit L=12 <code>trellis-kv</code></strong> (<code>132&nbsp;B/vec</code>, a 128-state Viterbi encoder inside <code>18,608&nbsp;B</code> of threadgroup memory) holds 1M context tokens in <code>5.67&nbsp;GiB</code> at <code>22.72&nbsp;dB</code> SQNR; the ten sparse-attention layers read it in <code>0.305&nbsp;ms</code> per token at 1M context. A two-tier prefix cache restores a 100K-token prefix from NVMe in <code>55.3&nbsp;ms</code>.</li>
-<li><strong>A laptop-native daemon</strong>: starts at <code>0&nbsp;GB</code> GPU RAM, wakes on the first request and unloads after <code>300&nbsp;s</code> idle (<code>60&nbsp;s</code> on battery). One port speaks OpenAI and Anthropic Messages, so Claude Code works against it out of the box; it enforces JSON Schema outputs and answers <code>POST /v1/decide</code> &mdash; three decisions in <code>36.4&nbsp;ms</code>, zero generated tokens. <code>Edge0-8B-A1B</code>, a <code>4.17&nbsp;GiB</code> 4-bit pack, covers Macs from 16 GB.</li>
+        <li><strong>No runtime dependencies</strong>: C++20 / Objective-C++20 and Metal 4.1 only &mdash; no Python, PyTorch or Docker &mdash; with <code class="nw">heavymetal.metallib</code> embedded in the <code class="nw">hm</code> binary. Each engine picks its path by batch width: coalesced <code class="nw">uint4</code> register GEMV for <code class="nw">M&nbsp;≤&nbsp;4</code>, NAX <code class="nw">matmul2d</code> from the measured crossover at <code class="nw">M&nbsp;=&nbsp;8</code>.</li>
+<li><strong>Progressive HMQ v2</strong> splits Qwen4-35B-A3B into a 4-bit base (<code class="nw">~20.8&nbsp;GiB</code>) and a low-bit delta (<code class="nw">~8.6&nbsp;GiB</code>), so the Full (6b/8b) and Lite (4-bit) profiles are served from the same buffer with <code class="nw">+0&nbsp;B</code> of duplicated RAM &mdash; and a 64 GB Mac can skip the delta. The <code class="nw">38.15&nbsp;GiB</code> lossless BF16 PLE table stays on a CPU <code class="nw">mmap</code>, outside the GPU working set.</li>
+<li><strong>4-bit L=12 <code class="nw">trellis-kv</code></strong> (<code class="nw">132&nbsp;B/vec</code>, a 128-state Viterbi encoder inside <code class="nw">18,608&nbsp;B</code> of threadgroup memory) holds 1M context tokens in <code class="nw">5.67&nbsp;GiB</code> at <code class="nw">22.72&nbsp;dB</code> SQNR; the ten sparse-attention layers read it in <code class="nw">0.305&nbsp;ms</code> per token at 1M context. A two-tier prefix cache restores a 100K-token prefix from NVMe in <code class="nw">55.3&nbsp;ms</code>.</li>
+<li><strong>A laptop-native daemon</strong>: starts at <code class="nw">0&nbsp;GB</code> GPU RAM, wakes on the first request and unloads after <code class="nw">300&nbsp;s</code> idle (<code class="nw">60&nbsp;s</code> on battery). One port speaks OpenAI and Anthropic Messages, so Claude Code works against it out of the box; it enforces JSON Schema outputs and answers <code class="nw">POST /v1/decide</code> &mdash; three decisions in <code class="nw">36.4&nbsp;ms</code>, zero generated tokens. <code class="nw">Edge0-8B-A1B</code>, a <code class="nw">4.17&nbsp;GiB</code> 4-bit pack, covers Macs from 16 GB.</li>
       </ul>
       <figure class="specimen">
         <pre class="topo-art" aria-hidden="true">
@@ -140,7 +140,7 @@
   <span class="w-mid">|</span><span class="s-sh">#.=.#.=.:.:.:.=.:.:.:</span><span class="w-mid">|</span>    <span class="w-mid">|</span><span class="s-sh">..=.=.#.:...=.#.:.=.:</span><span class="w-mid">|</span>
   <span class="w-hi">+</span><span class="w-mid">---------------------</span><span class="w-hi">+</span>    <span class="w-hi">+</span><span class="w-mid">---------------------</span><span class="w-hi">+</span>
 </pre>
-        <figcaption>Fig. XII &mdash; hardware topology specimen</figcaption>
+        <figcaption>Fig. V &mdash; hardware topology specimen</figcaption>
       </figure>
     </article>
 
@@ -160,8 +160,8 @@
   </section>
 
   <nav class="plate-nav" aria-label="Plate pagination">
-    <a href="../../recipes/nemochonk-flash-4xpro6000.html"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M10.5 6h-9M5 2.5 1.5 6 5 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small>Plate XI</small>NemoChonk-Flash-422B-A24B (Mistral 5)</span></a>
-    <a href="../../index.html#plates"><span><small>Index</small>Back to the archive</span><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <a href="../../recipes/glm53-exl3-8xpro6000.html"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M10.5 6h-9M5 2.5 1.5 6 5 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small>Plate IV</small>GLM-5.3 · 8× RTX PRO 6000</span></a>
+    <a href="../../recipes/inkling2-4xpro6000.html"><span><small>Plate VI</small>Inkling-2-Small · 4× RTX PRO 6000</span><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   </nav>
 
 </main>

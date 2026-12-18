@@ -3,29 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Plate IV: GLM-5.3 (753B, EXL3 3.08 bpw) — The Pirate Lab</title>
-<meta name="description" content="GLM-5.3 (753B, EXL3 3.08 bpw) on 8× RTX PRO 6000 (96 GB): 166 tok/s (18 ms/step, MTP3). Copy-paste agent deployment prompt backed by vLLM-Moet.">
+<title>GLM-5.3 on 8× RTX PRO 6000 — The Pirate Lab</title>
+<meta name="description" content="GLM-5.3 (753B) on 8× RTX PRO 6000: 1M context, 166 tok/s on one stream and 1,087 tok/s on 32, with 7.44M tokens of GPU + host KV cache. One-prompt agent deployment.">
 <meta name="theme-color" content="#070907">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://thepiratelab.com/recipes/glm53-exl3-8xpro6000">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <meta property="og:site_name" content="The Pirate Lab">
-<meta property="og:title" content="Plate IV: GLM-5.3 (753B, EXL3 3.08 bpw) — The Pirate Lab">
-<meta property="og:description" content="GLM-5.3 (753B, EXL3 3.08 bpw) on 8× RTX PRO 6000 (96 GB): 166 tok/s (18 ms/step, MTP3). Copy-paste agent deployment prompt backed by vLLM-Moet.">
+<meta property="og:title" content="GLM-5.3 on 8× RTX PRO 6000 — The Pirate Lab">
+<meta property="og:description" content="GLM-5.3 (753B) on 8× RTX PRO 6000: 1M context, 166 tok/s on one stream and 1,087 tok/s on 32, with 7.44M tokens of GPU + host KV cache. One-prompt agent deployment.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://thepiratelab.com/recipes/glm53-exl3-8xpro6000">
 <meta property="og:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Plate IV: GLM-5.3 (753B, EXL3 3.08 bpw) — The Pirate Lab">
-<meta name="twitter:description" content="GLM-5.3 (753B, EXL3 3.08 bpw) on 8× RTX PRO 6000 (96 GB): 166 tok/s (18 ms/step, MTP3). Copy-paste agent deployment prompt backed by vLLM-Moet.">
+<meta name="twitter:title" content="GLM-5.3 on 8× RTX PRO 6000 — The Pirate Lab">
+<meta name="twitter:description" content="GLM-5.3 (753B) on 8× RTX PRO 6000: 1M context, 166 tok/s on one stream and 1,087 tok/s on 32, with 7.44M tokens of GPU + host KV cache. One-prompt agent deployment.">
 <meta name="twitter:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add("js");setTimeout(function(){document.documentElement.classList.add("plates-ready")},2600);</script>
-<link rel="stylesheet" href="../assets/style.css?v=b0c2c3047a">
+<link rel="stylesheet" href="../assets/style.css?v=62e55994c7">
 </head>
 <body class="page-recipe">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -56,31 +56,31 @@
       <div class="plate-title-group">
         <p class="plate-kicker">Recipe Monograph <span aria-hidden="true">&middot;</span> Plate IV</p>
         <h1 class="plate-title" id="plate-title">GLM-5.3</h1>
-        <p class="plate-binomial">753B EXL3 3.08 bpw · 8-Card Full</p>
+        <p class="plate-binomial">753B · EXL3 3.08 bpw · eight cards</p>
       </div>
       <p class="plate-coords">8× RTX PRO 6000 (96 GB)<br>SM_120 · TP4×PP2 · DCP=1<br>1M CTX · 2.91M+4.53M KV</p>
     </header>
 
     <dl class="herobox-metrics">
       <div class="hb-metric">
-        <dt class="hb-label">Decode · C=1</dt>
+        <dt class="hb-label">1 stream</dt>
         <dd class="hb-value">166 tok/s</dd>
-        <dd class="hb-sub">18 ms/step · MTP3</dd>
+        <dd class="hb-sub">18&nbsp;ms per step</dd>
       </div>
       <div class="hb-metric">
-        <dt class="hb-label">Decode · C=32</dt>
+        <dt class="hb-label">32 streams</dt>
         <dd class="hb-value">1,087 tok/s</dd>
-        <dd class="hb-sub">up to 1,122 on m8_l2ef</dd>
+        <dd class="hb-sub">512&nbsp;tok/s at 8&nbsp;streams</dd>
       </div>
       <div class="hb-metric">
-        <dt class="hb-label">Cold Prefill</dt>
+        <dt class="hb-label">Prefill</dt>
         <dd class="hb-value">6.0K tok/s</dd>
-        <dd class="hb-sub">5.73K @ 262K · 5.26K @ 500K</dd>
+        <dd class="hb-sub">5.26K tok/s at 500K</dd>
       </div>
       <div class="hb-metric">
-        <dt class="hb-label">GPU + CPU KV</dt>
+        <dt class="hb-label">KV cache</dt>
         <dd class="hb-value">7.44M tok</dd>
-        <dd class="hb-sub">2.91M GPU + 4.53M RAM (1M)</dd>
+        <dd class="hb-sub">2.91M GPU + 4.53M host RAM</dd>
       </div>
     </dl>
 
@@ -100,7 +100,7 @@
       </div>
     </div>
 
-    <p class="quality-gate"><span>Quality gate</span>3/3 needle @ 229K (41.7 s), −7.54% lower KL vs 3.24 bpw, 0 Xids</p>
+    <p class="quality-gate"><span>Quality gate</span>Needle-in-a-haystack 3/3 at 229K (41.7 s) · 7.54% lower KL than the 3.24 bpw pack</p>
 
     <nav class="plate-links" aria-label="Source documents">
       <a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/recipes/glm53-exl3-8xpro6000.md" target="_blank" rel="noopener">Agent runbook <svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M3 9l6-6M4.2 3H9v4.8" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -119,10 +119,10 @@
     <article class="ledger-box">
       <h2>What makes this plate fast</h2>
       <ul class="notes-list">
-        <li>Same self-contained <code>glm53-exl3-r2</code> image and unified <code>thepiratelab/GLM-5.3-EXL3-3.08bpw</code> pack scaled across 8× PCIe cards (<code>TP4×PP2</code>, 41/37 partition, <code>DCP=1</code>).</li>
-<li>Single-mmap PCIe-NUMA offload via <code>sched_setaffinity</code> balances <code>270 + 270 GiB</code> across dual sockets under default Docker seccomp — <strong>+61.6% CPU KV</strong> (<code>4.53M</code> tokens) and <code>479K</code>-token reload in <code>1.55 s</code> (59× vs cold).</li>
-<li><code>TQ_FAIR</code> time-slicing keeps active decoders smooth at <code>65 tok/s</code> (ITL p95 <code>46 ms</code>) right beside cold 131K prefills.</li>
-<li>Self-contained image bakes public <code>flying-dutchman@v1.5.0-glm53</code>, zero-spill <code>libexl3_x4c_fast.so</code> (UDP <code>FastDiv</code>, <code>CUDA_DEVICE_MAX_CONNECTIONS=32</code>), and all 8 <code>cubit</code>-verified SM120 cubins.</li>
+        <li>The same self-contained image and unified <code>thepiratelab/GLM-5.3-EXL3-3.08bpw</code> pack as the 4-card plate, scaled across 8× PCIe cards (<code class="nw">TP4×PP2</code>, 41/37 layer partition, <code class="nw">DCP=1</code>).</li>
+<li>Single-mmap PCIe-NUMA offload via <code class="nw">sched_setaffinity</code> balances <code class="nw">270 + 270 GiB</code> across dual sockets under default Docker seccomp — <strong>+61.6% CPU KV</strong> (<code class="nw">4.53M</code> tokens) and <code class="nw">479K</code>-token reload in <code class="nw">1.55 s</code> (59× vs cold).</li>
+<li><code class="nw">TQ_FAIR</code> time-slicing keeps active decoders smooth at <code class="nw">65 tok/s</code> (ITL p95 <code class="nw">46 ms</code>) right beside cold 131K prefills.</li>
+<li>The image is self-contained: public <code>flying-dutchman@v1.5.0-glm53</code>, the zero-spill <code class="nw">libexl3_x4c_fast.so</code> gather library and all 8 <code class="nw">cubit</code>-verified SM120 cubins are baked in.</li>
       </ul>
       <figure class="specimen">
         <pre class="topo-art" aria-hidden="true">
@@ -155,14 +155,14 @@
         <tr><th scope="row">Host RAM</th><td>128 GiB min &middot; 768 GiB recommended</td></tr>
         <tr><th scope="row">Free disk</th><td>&ge; 400 GB</td></tr>
         <tr><th scope="row">PCIe P2P</th><td>Required</td></tr>
-        <tr><th scope="row">Driver</th><td>610.43.02 tested (avoid docker kill on busy containers)</td></tr>
+        <tr><th scope="row">Driver</th><td>610.43.02 tested <span class="dim">(avoid docker kill on busy containers)</span></td></tr>
       </table>
     </aside>
   </section>
 
   <nav class="plate-nav" aria-label="Plate pagination">
-    <a href="../recipes/glm53-exl3-4xpro6000.html"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M10.5 6h-9M5 2.5 1.5 6 5 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small>Plate III</small>GLM-5.3 (753B, EXL3 3.08 bpw)</span></a>
-    <a href="../recipes/kimi-k31-hybrid-8xpro6000.html"><span><small>Plate V</small>Kimi-K3.1-Pro (Hybrid r18 + DSpark)</span><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <a href="../recipes/glm53-exl3-4xpro6000.html"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M10.5 6h-9M5 2.5 1.5 6 5 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small>Plate III</small>GLM-5.3 · 4× RTX PRO 6000</span></a>
+    <a href="../recipes/heavymetal-m5max.html"><span><small>Plate V</small>HeavyMetal · Apple M5 Max</span><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   </nav>
 
 </main>

@@ -3,29 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Plate VIII: Ripple-65B Preview (+ DFlash2) — The Pirate Lab</title>
-<meta name="description" content="Ripple-65B Preview (+ DFlash2) on 4× RTX PRO 6000 (96 GB): 740 tok/s (attn-MXFP8) / 630 tok/s (NVFP4) code. Copy-paste agent deployment prompt backed by vLLM-Moet.">
+<title>Ripple-65B Preview on 4× RTX PRO 6000 — The Pirate Lab</title>
+<meta name="description" content="Ripple-65B Preview with its DFlash2 drafter on 4× RTX PRO 6000: 740 tok/s on one stream, 5,800 tok/s on 32 and 512K context. One-prompt agent deployment.">
 <meta name="theme-color" content="#070907">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://thepiratelab.com/recipes/ripple-65b-4xpro6000">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <meta property="og:site_name" content="The Pirate Lab">
-<meta property="og:title" content="Plate VIII: Ripple-65B Preview (+ DFlash2) — The Pirate Lab">
-<meta property="og:description" content="Ripple-65B Preview (+ DFlash2) on 4× RTX PRO 6000 (96 GB): 740 tok/s (attn-MXFP8) / 630 tok/s (NVFP4) code. Copy-paste agent deployment prompt backed by vLLM-Moet.">
+<meta property="og:title" content="Ripple-65B Preview on 4× RTX PRO 6000 — The Pirate Lab">
+<meta property="og:description" content="Ripple-65B Preview with its DFlash2 drafter on 4× RTX PRO 6000: 740 tok/s on one stream, 5,800 tok/s on 32 and 512K context. One-prompt agent deployment.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://thepiratelab.com/recipes/ripple-65b-4xpro6000">
 <meta property="og:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Plate VIII: Ripple-65B Preview (+ DFlash2) — The Pirate Lab">
-<meta name="twitter:description" content="Ripple-65B Preview (+ DFlash2) on 4× RTX PRO 6000 (96 GB): 740 tok/s (attn-MXFP8) / 630 tok/s (NVFP4) code. Copy-paste agent deployment prompt backed by vLLM-Moet.">
+<meta name="twitter:title" content="Ripple-65B Preview on 4× RTX PRO 6000 — The Pirate Lab">
+<meta name="twitter:description" content="Ripple-65B Preview with its DFlash2 drafter on 4× RTX PRO 6000: 740 tok/s on one stream, 5,800 tok/s on 32 and 512K context. One-prompt agent deployment.">
 <meta name="twitter:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add("js");setTimeout(function(){document.documentElement.classList.add("plates-ready")},2600);</script>
-<link rel="stylesheet" href="../../assets/style.css?v=b0c2c3047a">
+<link rel="stylesheet" href="../../assets/style.css?v=62e55994c7">
 </head>
 <body class="page-recipe">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -48,39 +48,39 @@
 <main class="wrap" id="main">
 
   <nav class="crumb" aria-label="Breadcrumb">
-    <a href="../../index.html">The Pirate Lab</a><span aria-hidden="true">/</span><a href="../../index.html#plates">Plates</a><span aria-hidden="true">/</span><span aria-current="page">Plate VIII</span>
+    <a href="../../index.html">The Pirate Lab</a><span aria-hidden="true">/</span><a href="../../index.html#plates">Plates</a><span aria-hidden="true">/</span><span aria-current="page">Plate XII</span>
   </nav>
 
   <section class="monograph-plate recipe-plate" aria-labelledby="plate-title">
     <header class="plate-head">
       <div class="plate-title-group">
-        <p class="plate-kicker">Recipe Monograph <span aria-hidden="true">&middot;</span> Plate VIII</p>
+        <p class="plate-kicker">Recipe Monograph <span aria-hidden="true">&middot;</span> Plate XII</p>
         <h1 class="plate-title" id="plate-title">Ripple-65B Preview</h1>
-        <p class="plate-binomial">Dense + DFlash2 SM120</p>
+        <p class="plate-binomial">Dense 65B + DFlash2 drafter</p>
       </div>
       <p class="plate-coords">4× RTX PRO 6000 (96 GB)<br>SM_120 · TP4 · 512K CTX<br>DYN K=15/11/7 · UBATCH=2</p>
     </header>
 
     <dl class="herobox-metrics">
       <div class="hb-metric">
-        <dt class="hb-label">Decode · C=1</dt>
+        <dt class="hb-label">1 stream</dt>
         <dd class="hb-value">740 tok/s</dd>
-        <dd class="hb-sub">630 on stock NVFP4 · 71 st/s</dd>
+        <dd class="hb-sub">630&nbsp;on stock checkpoint</dd>
       </div>
       <div class="hb-metric">
-        <dt class="hb-label">Decode · C=8</dt>
+        <dt class="hb-label">8 streams</dt>
         <dd class="hb-value">3,350 tok/s</dd>
-        <dd class="hb-sub">3,050 NVFP4 · 48.4 steps/s</dd>
+        <dd class="hb-sub">3,050&nbsp;on stock checkpoint</dd>
       </div>
       <div class="hb-metric">
-        <dt class="hb-label">Decode · C=32</dt>
+        <dt class="hb-label">32 streams</dt>
         <dd class="hb-value">5,800 tok/s</dd>
-        <dd class="hb-sub">5,100 NVFP4 · DECODE_UBATCH=2</dd>
+        <dd class="hb-sub">5,100&nbsp;on stock checkpoint</dd>
       </div>
       <div class="hb-metric">
-        <dt class="hb-label">GPU KV Pool</dt>
+        <dt class="hb-label">GPU KV cache</dt>
         <dd class="hb-value">3.27M tok</dd>
-        <dd class="hb-sub">512K ctx · BF16 KV</dd>
+        <dd class="hb-sub">512K context · BF16&nbsp;KV</dd>
       </div>
     </dl>
 
@@ -100,7 +100,7 @@
       </div>
     </div>
 
-    <p class="quality-gate"><span>Quality gate</span>GSM8K-200 194/200, needle 6/6 to 399K, bit-exact P2P AR &amp; VMM</p>
+    <p class="quality-gate"><span>Quality gate</span>GSM8K-200 194/200 · needle-in-a-haystack 6/6 up to 399K · all-reduce bit-exact with NCCL</p>
 
     <nav class="plate-links" aria-label="Source documents">
       <a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/recipes/ripple-65b-4xpro6000.md" target="_blank" rel="noopener">Agent runbook <svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M3 9l6-6M4.2 3H9v4.8" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -111,7 +111,7 @@
     <footer class="plate-colophon">
       <span>SM_120</span>
       <span>The Pirate Lab Archive</span>
-      <span>Plate VIII</span>
+      <span>Plate XII</span>
     </footer>
   </section>
 
@@ -119,10 +119,10 @@
     <article class="ledger-box">
       <h2>What makes this plate fast</h2>
       <ul class="notes-list">
-        <li>PCIe P2P push all-reduce (shared with DeepSeek, bit-exact with NCCL) cuts 170 per-step all-reduces (+14% at C=8).</li>
-<li>Schedule-aware dynamic DFlash2 drafter (<code>k=15/11/7</code> by batch size) keeps <code>k=15</code> single-stream speed while gaining +6.5% at C=32.</li>
-<li>Two-microbatch TP decode (<code>DECODE_UBATCH=2</code>) overlaps half-batch all-reduces with GEMMs at 16–32 concurrent requests.</li>
-<li>Optional MXFP8 attention projection repacking + SM120 GDDR7 hardware VMM scale compression (<code>-r7</code>: 54/54 grants/GPU, 20/20 greedy bit-exact); local <code>-r8</code> source builds add Wave-2 <code>twoshot</code> TP4 AR (+5.64% core C=1&ndash;8, +8.6% C=8, 60/60 waves, 20/20 bit-exact) + anti-P2P VMM guard; GSM8K-200 <code>194/200</code>, needle 6/6 to 399K.</li>
+        <li>PCIe P2P push all-reduce (shared with DeepSeek, bit-exact with NCCL) cuts 170 per-step all-reduces (+14% at 8 streams).</li>
+<li>Schedule-aware dynamic DFlash2 drafter (<code class="nw">k=15/11/7</code> by batch size) keeps <code class="nw">k=15</code> single-stream speed while gaining +6.5% at 32 streams.</li>
+<li>Two-microbatch TP decode (<code class="nw">DECODE_UBATCH=2</code>) overlaps half-batch all-reduces with GEMMs at 16–32 concurrent requests.</li>
+<li>An optional MXFP8 repack of the attention projections lifts single-stream decode from <code class="nw">630</code> to <code class="nw">740 tok/s</code>; GDDR7 hardware VMM compression of the scale tables is lossless (20/20 greedy runs bit-exact).</li>
       </ul>
       <figure class="specimen">
         <pre class="topo-art" aria-hidden="true">
@@ -132,7 +132,7 @@
      <span class="w-mid">|</span><span class="s-sh">=.=.:...:.#.=.</span><span class="w-mid">|</span>            <span class="w-mid">|</span><span class="s-sh">:.=...#.:.#.:.</span><span class="w-mid">|</span>
      <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>            <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>
             <span class="w-mid">||</span>                          <span class="w-mid">||</span>
-            <span class="w-mid">||</span>      <span class="p-bone">ce_comm_v2 RING</span>     <span class="w-mid">||</span>
+            <span class="w-mid">||</span>       <span class="p-bone">PCIe P2P RING</span>      <span class="w-mid">||</span>
             <span class="w-mid">||</span>                          <span class="w-mid">||</span>
      <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>            <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>
      <span class="w-mid">|</span><span class="s-sh">#...:.#.#...:.</span><span class="w-mid">|</span>            <span class="w-mid">|</span><span class="s-sh">:.:.......:.#.</span><span class="w-mid">|</span>
@@ -140,7 +140,7 @@
      <span class="w-mid">|</span><span class="s-sh">=.#.=.:.=.#.=.</span><span class="w-mid">|</span>            <span class="w-mid">|</span><span class="s-sh">:.:.#.=...:...</span><span class="w-mid">|</span>
      <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>            <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>
 </pre>
-        <figcaption>Fig. VIII &mdash; hardware topology specimen</figcaption>
+        <figcaption>Fig. XII &mdash; hardware topology specimen</figcaption>
       </figure>
     </article>
 
@@ -155,14 +155,14 @@
         <tr><th scope="row">Host RAM</th><td>128 GiB min &middot; 256 GiB recommended</td></tr>
         <tr><th scope="row">Free disk</th><td>&ge; 120 GB</td></tr>
         <tr><th scope="row">PCIe P2P</th><td>Required</td></tr>
-        <tr><th scope="row">Driver</th><td>590.x (610.43.02 tested)</td></tr>
+        <tr><th scope="row">Driver</th><td>590.x <span class="dim">(610.43.02 tested)</span></td></tr>
       </table>
     </aside>
   </section>
 
   <nav class="plate-nav" aria-label="Plate pagination">
-    <a href="../../recipes/qwen38-flash-4xpro6000.html"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M10.5 6h-9M5 2.5 1.5 6 5 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small>Plate VII</small>Qwen3.8-Flash-Next-FP8 (177B-A6B)</span></a>
-    <a href="../../recipes/inkling2-4xpro6000.html"><span><small>Plate IX</small>Inkling-2-Small (594B MoE)</span><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <a href="../../recipes/qwen4-35b-exl3-1x5090.html"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M10.5 6h-9M5 2.5 1.5 6 5 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small>Plate XI</small>Qwen4-35B-A3B · 1× RTX 5090</span></a>
+    <a href="../../index.html#plates"><span><small>Index</small>Back to the archive</span><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   </nav>
 
 </main>

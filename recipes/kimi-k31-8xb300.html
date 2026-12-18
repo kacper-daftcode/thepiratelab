@@ -3,29 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Plate X: Kimi-K3.1-Pro (+ DSpark) — The Pirate Lab</title>
-<meta name="description" content="Kimi-K3.1-Pro (+ DSpark) on 8× B300 HGX (275 GiB HBM3e): 252 tok/s code / 259 prose (1.77× vs stock 143). Copy-paste agent deployment prompt backed by vLLM-Moet.">
+<title>Kimi-K3.1-Pro on 8× B300 HGX — The Pirate Lab</title>
+<meta name="description" content="Kimi-K3.1-Pro on 8× B300 HGX: 252 tok/s on one stream (+77% over stock vLLM), 2,715 tok/s on 64 and 1M context. One-prompt agent deployment.">
 <meta name="theme-color" content="#070907">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://thepiratelab.com/recipes/kimi-k31-8xb300">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <meta property="og:site_name" content="The Pirate Lab">
-<meta property="og:title" content="Plate X: Kimi-K3.1-Pro (+ DSpark) — The Pirate Lab">
-<meta property="og:description" content="Kimi-K3.1-Pro (+ DSpark) on 8× B300 HGX (275 GiB HBM3e): 252 tok/s code / 259 prose (1.77× vs stock 143). Copy-paste agent deployment prompt backed by vLLM-Moet.">
+<meta property="og:title" content="Kimi-K3.1-Pro on 8× B300 HGX — The Pirate Lab">
+<meta property="og:description" content="Kimi-K3.1-Pro on 8× B300 HGX: 252 tok/s on one stream (+77% over stock vLLM), 2,715 tok/s on 64 and 1M context. One-prompt agent deployment.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://thepiratelab.com/recipes/kimi-k31-8xb300">
 <meta property="og:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Plate X: Kimi-K3.1-Pro (+ DSpark) — The Pirate Lab">
-<meta name="twitter:description" content="Kimi-K3.1-Pro (+ DSpark) on 8× B300 HGX (275 GiB HBM3e): 252 tok/s code / 259 prose (1.77× vs stock 143). Copy-paste agent deployment prompt backed by vLLM-Moet.">
+<meta name="twitter:title" content="Kimi-K3.1-Pro on 8× B300 HGX — The Pirate Lab">
+<meta name="twitter:description" content="Kimi-K3.1-Pro on 8× B300 HGX: 252 tok/s on one stream (+77% over stock vLLM), 2,715 tok/s on 64 and 1M context. One-prompt agent deployment.">
 <meta name="twitter:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add("js");setTimeout(function(){document.documentElement.classList.add("plates-ready")},2600);</script>
-<link rel="stylesheet" href="../assets/style.css?v=b0c2c3047a">
+<link rel="stylesheet" href="../assets/style.css?v=62e55994c7">
 </head>
 <body class="page-recipe">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -48,39 +48,39 @@
 <main class="wrap" id="main">
 
   <nav class="crumb" aria-label="Breadcrumb">
-    <a href="../index.html">The Pirate Lab</a><span aria-hidden="true">/</span><a href="../index.html#plates">Plates</a><span aria-hidden="true">/</span><span aria-current="page">Plate X</span>
+    <a href="../index.html">The Pirate Lab</a><span aria-hidden="true">/</span><a href="../index.html#plates">Plates</a><span aria-hidden="true">/</span><span aria-current="page">Plate VIII</span>
   </nav>
 
   <section class="monograph-plate recipe-plate" aria-labelledby="plate-title">
     <header class="plate-head">
       <div class="plate-title-group">
-        <p class="plate-kicker">Recipe Monograph <span aria-hidden="true">&middot;</span> Plate X</p>
+        <p class="plate-kicker">Recipe Monograph <span aria-hidden="true">&middot;</span> Plate VIII</p>
         <h1 class="plate-title" id="plate-title">Kimi-K3.1-Pro</h1>
-        <p class="plate-binomial">sm_103a 148-SM Unlock</p>
+        <p class="plate-binomial">sm_103a · 148-SM decode unlock</p>
       </div>
-      <p class="plate-coords">8× B300 HGX (275 GiB HBM3e)<br>SM_103A · 8× B300 HGX<br>1M CTX · 15.07M GPU KV</p>
+      <p class="plate-coords">8× B300 HGX (275 GiB HBM3e)<br>SM_103A · TP8 · DCP8<br>1M CTX · 15.07M GPU KV</p>
     </header>
 
     <dl class="herobox-metrics">
       <div class="hb-metric">
-        <dt class="hb-label">Decode · C=1</dt>
+        <dt class="hb-label">1 stream</dt>
         <dd class="hb-value">252 tok/s</dd>
-        <dd class="hb-sub">+77% vs 143 stock · 259 prose</dd>
+        <dd class="hb-sub">+77% vs stock · 259&nbsp;prose</dd>
       </div>
       <div class="hb-metric">
-        <dt class="hb-label">Batch · C=32</dt>
+        <dt class="hb-label">32 streams</dt>
         <dd class="hb-value">1,964 tok/s</dd>
-        <dd class="hb-sub">61.5/stream · p95 gap 50 ms</dd>
+        <dd class="hb-sub">61.5&nbsp;tok/s per stream</dd>
       </div>
       <div class="hb-metric">
-        <dt class="hb-label">Batch · C=64</dt>
+        <dt class="hb-label">64 streams</dt>
         <dd class="hb-value">2,715 tok/s</dd>
-        <dd class="hb-sub">42.5/stream (+36% vs stock)</dd>
+        <dd class="hb-sub">42.5&nbsp;each · +36% vs stock</dd>
       </div>
       <div class="hb-metric">
-        <dt class="hb-label">GPU KV Pool</dt>
+        <dt class="hb-label">GPU KV cache</dt>
         <dd class="hb-value">15.07M tok</dd>
-        <dd class="hb-sub">1M ctx + NVMe disk tier</dd>
+        <dd class="hb-sub">1M context + NVMe tier</dd>
       </div>
     </dl>
 
@@ -100,7 +100,7 @@
       </div>
     </div>
 
-    <p class="quality-gate"><span>Quality gate</span>GSM8K-200 196/200 (stock 197), identical prefix hits &amp; multiturn accept</p>
+    <p class="quality-gate"><span>Quality gate</span>GSM8K-200 196/200 (stock 197/200) · prefix-cache hits and multi-turn acceptance identical to stock</p>
 
     <nav class="plate-links" aria-label="Source documents">
       <a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/recipes/kimi-k31-8xb300.md" target="_blank" rel="noopener">Agent runbook <svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M3 9l6-6M4.2 3H9v4.8" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -111,7 +111,7 @@
     <footer class="plate-colophon">
       <span>SM_103A</span>
       <span>The Pirate Lab Archive</span>
-      <span>Plate X</span>
+      <span>Plate VIII</span>
     </footer>
   </section>
 
@@ -119,10 +119,10 @@
     <article class="ledger-box">
       <h2>What makes this plate fast</h2>
       <ul class="notes-list">
-        <li>Unlocks vLLM's <code>latency_specialized</code> fused CuTe DSL decode path on 148-SM HGX B300 (upstream grid table hardcoded 152-SM GB300 and refused to boot).</li>
+        <li>Unlocks vLLM's <code class="nw">latency_specialized</code> fused CuTe DSL decode path on 148-SM HGX B300 (upstream grid table hardcoded 152-SM GB300 and refused to boot).</li>
 <li>Adds fused DSpark drafter SwiGLU &amp; single-launch context-KV kernels, TP-sharded rank-512 Markov head, and fused prep/resample chains.</li>
-<li>Fixes Kimi K3.1 Chat &amp; Responses API compatibility for Codex/agent clients (<code>developer</code> role + tool-result rejoining).</li>
-<li>Companion opt-in <code>sm_103a</code> toolkit in <code>tools/k3_b300/</code> &amp; <code>docs/sm103a-microarch.md</code>: Q11/Q12 HBM3e VMM compression, safe <code>48 MiB</code> L2 persist cap (below the <code>63.25 MiB</code> 8/16-way half-L2 cliff), <code>cubit</code> Mode A/B scheduling, and 29-rule SASS auditor.</li>
+<li>Fixes Kimi K3.1 Chat &amp; Responses API compatibility for Codex/agent clients (<code class="nw">developer</code> role + tool-result rejoining).</li>
+<li>A companion opt-in <code class="nw">sm_103a</code> toolkit (<code class="nw">tools/k3_b300/</code>) adds HBM3e hardware VMM compression, a safe <code class="nw">48 MiB</code> L2-persist cap (below the <code class="nw">63.25 MiB</code> half-L2 cliff), <code class="nw">cubit</code> scheduling and a 29-rule SASS auditor.</li>
       </ul>
       <figure class="specimen">
         <pre class="topo-art" aria-hidden="true">
@@ -140,7 +140,7 @@
   <span class="w-mid">|</span><span class="s-sh">.</span><span class="s-mid">B300·4</span><span class="s-sh">..</span><span class="w-mid">|</span>  <span class="w-mid">|</span><span class="s-sh">.</span><span class="s-mid">B300·5</span><span class="s-sh">:.</span><span class="w-mid">|</span>  <span class="w-mid">|</span><span class="s-sh">.</span><span class="s-mid">B300·6</span><span class="s-sh">:.</span><span class="w-mid">|</span>  <span class="w-mid">|</span><span class="s-sh">.</span><span class="s-mid">B300·7</span><span class="s-sh">#.</span><span class="w-mid">|</span>
   <span class="w-hi">+</span><span class="w-mid">---------</span><span class="w-hi">+</span>  <span class="w-hi">+</span><span class="w-mid">---------</span><span class="w-hi">+</span>  <span class="w-hi">+</span><span class="w-mid">---------</span><span class="w-hi">+</span>  <span class="w-hi">+</span><span class="w-mid">---------</span><span class="w-hi">+</span>
 </pre>
-        <figcaption>Fig. X &mdash; hardware topology specimen</figcaption>
+        <figcaption>Fig. VIII &mdash; hardware topology specimen</figcaption>
       </figure>
     </article>
 
@@ -161,8 +161,8 @@
   </section>
 
   <nav class="plate-nav" aria-label="Plate pagination">
-    <a href="../recipes/inkling2-4xpro6000.html"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M10.5 6h-9M5 2.5 1.5 6 5 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small>Plate IX</small>Inkling-2-Small (594B MoE)</span></a>
-    <a href="../recipes/nemochonk-flash-4xpro6000.html"><span><small>Plate XI</small>NemoChonk-Flash-422B-A24B (Mistral 5)</span><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <a href="../recipes/kimi-k31-hybrid-8xpro6000.html"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M10.5 6h-9M5 2.5 1.5 6 5 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small>Plate VII</small>Kimi-K3.1-Pro · 8× RTX PRO 6000</span></a>
+    <a href="../recipes/nemochonk-flash-4xpro6000.html"><span><small>Plate IX</small>NemoChonk-Flash-422B-A24B · 4× RTX PRO 6000</span><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   </nav>
 
 </main>

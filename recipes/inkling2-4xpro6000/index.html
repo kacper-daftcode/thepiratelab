@@ -3,29 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Plate IX: Inkling-2-Small (594B MoE) — The Pirate Lab</title>
-<meta name="description" content="Inkling-2-Small (594B MoE) on 4× RTX PRO 6000 (96 GB): 490 tok/s code (75 steps/s, DSpark k=7). Copy-paste agent deployment prompt backed by vLLM-Moet.">
+<title>Inkling-2-Small on 4× RTX PRO 6000 — The Pirate Lab</title>
+<meta name="description" content="Inkling-2-Small (594B MoE) on 4× RTX PRO 6000: a day-0 sm_100 → sm_120 port at 490 tok/s on one stream and 4,200 tok/s on 32. One-prompt agent deployment.">
 <meta name="theme-color" content="#070907">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://thepiratelab.com/recipes/inkling2-4xpro6000">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <meta property="og:site_name" content="The Pirate Lab">
-<meta property="og:title" content="Plate IX: Inkling-2-Small (594B MoE) — The Pirate Lab">
-<meta property="og:description" content="Inkling-2-Small (594B MoE) on 4× RTX PRO 6000 (96 GB): 490 tok/s code (75 steps/s, DSpark k=7). Copy-paste agent deployment prompt backed by vLLM-Moet.">
+<meta property="og:title" content="Inkling-2-Small on 4× RTX PRO 6000 — The Pirate Lab">
+<meta property="og:description" content="Inkling-2-Small (594B MoE) on 4× RTX PRO 6000: a day-0 sm_100 → sm_120 port at 490 tok/s on one stream and 4,200 tok/s on 32. One-prompt agent deployment.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://thepiratelab.com/recipes/inkling2-4xpro6000">
 <meta property="og:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Plate IX: Inkling-2-Small (594B MoE) — The Pirate Lab">
-<meta name="twitter:description" content="Inkling-2-Small (594B MoE) on 4× RTX PRO 6000 (96 GB): 490 tok/s code (75 steps/s, DSpark k=7). Copy-paste agent deployment prompt backed by vLLM-Moet.">
+<meta name="twitter:title" content="Inkling-2-Small on 4× RTX PRO 6000 — The Pirate Lab">
+<meta name="twitter:description" content="Inkling-2-Small (594B MoE) on 4× RTX PRO 6000: a day-0 sm_100 → sm_120 port at 490 tok/s on one stream and 4,200 tok/s on 32. One-prompt agent deployment.">
 <meta name="twitter:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add("js");setTimeout(function(){document.documentElement.classList.add("plates-ready")},2600);</script>
-<link rel="stylesheet" href="../../assets/style.css?v=b0c2c3047a">
+<link rel="stylesheet" href="../../assets/style.css?v=62e55994c7">
 </head>
 <body class="page-recipe">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -48,39 +48,39 @@
 <main class="wrap" id="main">
 
   <nav class="crumb" aria-label="Breadcrumb">
-    <a href="../../index.html">The Pirate Lab</a><span aria-hidden="true">/</span><a href="../../index.html#plates">Plates</a><span aria-hidden="true">/</span><span aria-current="page">Plate IX</span>
+    <a href="../../index.html">The Pirate Lab</a><span aria-hidden="true">/</span><a href="../../index.html#plates">Plates</a><span aria-hidden="true">/</span><span aria-current="page">Plate VI</span>
   </nav>
 
   <section class="monograph-plate recipe-plate" aria-labelledby="plate-title">
     <header class="plate-head">
       <div class="plate-title-group">
-        <p class="plate-kicker">Recipe Monograph <span aria-hidden="true">&middot;</span> Plate IX</p>
+        <p class="plate-kicker">Recipe Monograph <span aria-hidden="true">&middot;</span> Plate VI</p>
         <h1 class="plate-title" id="plate-title">Inkling-2-Small</h1>
-        <p class="plate-binomial">594B sm_100 → sm_120 Port</p>
+        <p class="plate-binomial">594B MoE · sm_100 → sm_120 port</p>
       </div>
       <p class="plate-coords">4× RTX PRO 6000 (96 GB)<br>SM_120 · TP4 EP · 65K CTX<br>ON-THE-FLY MXFP6 L40–47</p>
     </header>
 
     <dl class="herobox-metrics">
       <div class="hb-metric">
-        <dt class="hb-label">Decode · C=1</dt>
+        <dt class="hb-label">1 stream</dt>
         <dd class="hb-value">490 tok/s</dd>
-        <dd class="hb-sub">75 steps/s · DSpark k=7</dd>
+        <dd class="hb-sub">75&nbsp;steps/s · DSpark k=7</dd>
       </div>
       <div class="hb-metric">
-        <dt class="hb-label">Decode · C=8</dt>
+        <dt class="hb-label">8 streams</dt>
         <dd class="hb-value">1,840 tok/s</dd>
-        <dd class="hb-sub">620 prose aggregate</dd>
+        <dd class="hb-sub">620&nbsp;tok/s on prose</dd>
       </div>
       <div class="hb-metric">
-        <dt class="hb-label">Decode · C=32</dt>
+        <dt class="hb-label">32 streams</dt>
         <dd class="hb-value">4,200 tok/s</dd>
-        <dd class="hb-sub">1,390 prose aggregate</dd>
+        <dd class="hb-sub">1,390&nbsp;tok/s on prose</dd>
       </div>
       <div class="hb-metric">
-        <dt class="hb-label">VRAM Fit</dt>
-        <dd class="hb-value">86.9 GiB/GPU</dd>
-        <dd class="hb-sub">−5.7 GiB via L40–47 e2m3</dd>
+        <dt class="hb-label">VRAM per GPU</dt>
+        <dd class="hb-value">86.9 GiB</dd>
+        <dd class="hb-sub">5.7&nbsp;GiB saved by repacking</dd>
       </div>
     </dl>
 
@@ -100,7 +100,7 @@
       </div>
     </div>
 
-    <p class="quality-gate"><span>Quality gate</span>GSM8K-200 194/200 vs 195/200 released (193 @ 65K), needle 4/4 @ 58K</p>
+    <p class="quality-gate"><span>Quality gate</span>GSM8K-200 194/200 (195/200 with the released weights) · needle-in-a-haystack 4/4 at 58K</p>
 
     <nav class="plate-links" aria-label="Source documents">
       <a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/recipes/inkling2-4xpro6000.md" target="_blank" rel="noopener">Agent runbook <svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M3 9l6-6M4.2 3H9v4.8" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -111,7 +111,7 @@
     <footer class="plate-colophon">
       <span>SM_120</span>
       <span>The Pirate Lab Archive</span>
-      <span>Plate IX</span>
+      <span>Plate VI</span>
     </footer>
   </section>
 
@@ -119,9 +119,9 @@
     <article class="ledger-box">
       <h2>What makes this plate fast</h2>
       <ul class="notes-list">
-        <li>Stock day-0 vLLM image refuses to load on <code>sm_120</code> (TRT-LLM-gen, Gluon <code>tcgen05</code>, and CuTe DSL kernels are <code>sm_100</code>-only).</li>
-<li>Rebuilds block-scaled NVFP4/MXFP8/<code>e2m3</code> persistent expert GEMMs and sheared relative-position attention from scratch on <code>mma.sync</code>.</li>
-<li>On-the-fly 6-bit <code>e2m3</code> repacking for layers 40–47 saves <code>5.7 GiB/card</code> (76–79% weights exact; GSM8K-200 <code>194/200</code> vs <code>195/200</code> released), freeing room for 65K context + DSpark.</li>
+        <li>Stock day-0 vLLM image refuses to load on <code class="nw">sm_120</code> (TRT-LLM-gen, Gluon <code class="nw">tcgen05</code>, and CuTe DSL kernels are <code class="nw">sm_100</code>-only).</li>
+<li>Rebuilds block-scaled NVFP4/MXFP8/<code class="nw">e2m3</code> persistent expert GEMMs and sheared relative-position attention from scratch on <code class="nw">mma.sync</code>.</li>
+<li>On-the-fly 6-bit <code class="nw">e2m3</code> repacking for layers 40–47 saves <code class="nw">5.7 GiB/card</code> (76–79% weights exact; GSM8K-200 <code class="nw">194/200</code> vs <code class="nw">195/200</code> released), freeing room for 65K context + DSpark.</li>
 <li>Full vision tower + DSpark argmax TP + schedule-scoped CUDA graph capture included.</li>
       </ul>
       <figure class="specimen">
@@ -132,7 +132,7 @@
      <span class="w-mid">|</span><span class="s-sh">=.=.:...:.#.=.</span><span class="w-mid">|</span>            <span class="w-mid">|</span><span class="s-sh">:.=...#.:.#.:.</span><span class="w-mid">|</span>
      <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>            <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>
             <span class="w-mid">||</span>                          <span class="w-mid">||</span>
-            <span class="w-mid">||</span>      <span class="p-bone">ce_comm_v2 RING</span>     <span class="w-mid">||</span>
+            <span class="w-mid">||</span>       <span class="p-bone">PCIe P2P RING</span>      <span class="w-mid">||</span>
             <span class="w-mid">||</span>                          <span class="w-mid">||</span>
      <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>            <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>
      <span class="w-mid">|</span><span class="s-sh">#...:.#.#...:.</span><span class="w-mid">|</span>            <span class="w-mid">|</span><span class="s-sh">:.:.......:.#.</span><span class="w-mid">|</span>
@@ -140,7 +140,7 @@
      <span class="w-mid">|</span><span class="s-sh">=.#.=.:.=.#.=.</span><span class="w-mid">|</span>            <span class="w-mid">|</span><span class="s-sh">:.:.#.=...:...</span><span class="w-mid">|</span>
      <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>            <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>
 </pre>
-        <figcaption>Fig. IX &mdash; hardware topology specimen</figcaption>
+        <figcaption>Fig. VI &mdash; hardware topology specimen</figcaption>
       </figure>
     </article>
 
@@ -155,14 +155,14 @@
         <tr><th scope="row">Host RAM</th><td>128 GiB min &middot; 256 GiB recommended</td></tr>
         <tr><th scope="row">Free disk</th><td>&ge; 450 GB</td></tr>
         <tr><th scope="row">PCIe P2P</th><td>Required</td></tr>
-        <tr><th scope="row">Driver</th><td>590.x (610.43.02 tested)</td></tr>
+        <tr><th scope="row">Driver</th><td>590.x <span class="dim">(610.43.02 tested)</span></td></tr>
       </table>
     </aside>
   </section>
 
   <nav class="plate-nav" aria-label="Plate pagination">
-    <a href="../../recipes/ripple-65b-4xpro6000.html"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M10.5 6h-9M5 2.5 1.5 6 5 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small>Plate VIII</small>Ripple-65B Preview (+ DFlash2)</span></a>
-    <a href="../../recipes/kimi-k31-8xb300.html"><span><small>Plate X</small>Kimi-K3.1-Pro (+ DSpark)</span><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <a href="../../recipes/heavymetal-m5max.html"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M10.5 6h-9M5 2.5 1.5 6 5 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small>Plate V</small>HeavyMetal · Apple M5 Max</span></a>
+    <a href="../../recipes/kimi-k31-hybrid-8xpro6000.html"><span><small>Plate VII</small>Kimi-K3.1-Pro · 8× RTX PRO 6000</span><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   </nav>
 
 </main>

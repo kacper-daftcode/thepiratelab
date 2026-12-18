@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add("js");setTimeout(function(){document.documentElement.classList.add("plates-ready")},2600);</script>
-<link rel="stylesheet" href="assets/style.css?v=b0c2c3047a">
+<link rel="stylesheet" href="assets/style.css?v=62e55994c7">
 </head>
 <body class="page-home">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -249,7 +249,7 @@
       <div class="filters" role="group" aria-label="Filter plates by hardware">
         <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">All <sup>12</sup></button><button type="button" class="filter-btn" data-filter="4x-pro6000" aria-pressed="false">4× PRO 6000 <sup>6</sup></button><button type="button" class="filter-btn" data-filter="8x-pro6000" aria-pressed="false">8× PRO 6000 <sup>2</sup></button><button type="button" class="filter-btn" data-filter="rtx-5090" aria-pressed="false">RTX 5090 <sup>2</sup></button><button type="button" class="filter-btn" data-filter="8x-b300" aria-pressed="false">8× B300 <sup>1</sup></button><button type="button" class="filter-btn" data-filter="apple-silicon" aria-pressed="false">Apple Silicon <sup>1</sup></button>
       </div>
-      <p class="filter-count" id="visible-count" aria-live="polite">12 plates</p>
+      <p class="filter-count" aria-live="polite"><span id="visible-count">12 plates</span> <span aria-hidden="true">&middot;</span> <span class="visually-hidden">in alphabetical order, </span>A&ndash;Z</p>
     </div>
 
     <ol class="plate-ledger" aria-label="Recipe plates">
@@ -257,16 +257,16 @@
         <span class="row-num" aria-hidden="true">I</span>
         <div class="row-name">
           <h3 class="row-title"><a href="recipes/deepseek-v41-4xpro6000.html"><span class="visually-hidden">Plate I: </span>DeepSeek-V4.1-Flash-1214</a></h3>
-          <p class="row-sub">sm_120 native (-r43)</p>
+          <p class="row-sub">Official checkpoint on native sm_120</p>
         </div>
         <p class="row-hw"><span>4× RTX PRO 6000</span><span class="dim">96 GB</span></p>
-        <dl class="row-stats"><div class="row-stat"><dt>C=1 BRRR</dt><dd>859 p50 / 895–907 p1</dd></div><div class="row-stat"><dt>C=8 BRRR</dt><dd>2,184 tok/s</dd></div><div class="row-stat"><dt>GSM8K-200</dt><dd>198/200 (99.0%)</dd></div></dl>
+        <dl class="row-stats"><div class="row-stat"><dt>1 stream</dt><dd>859 tok/s</dd></div><div class="row-stat"><dt>8 streams</dt><dd>2,184 tok/s</dd></div><div class="row-stat"><dt>Context</dt><dd>512K</dd></div></dl>
         <div class="row-actions">
           <button type="button" class="copy-btn" data-copy-prompt="Deploy DeepSeek-V4.1-Flash-1214 (native) on my 4× RTX PRO 6000 (96 GB) following the vLLM-Moet recipe `recipes/deepseek-v41-4xpro6000.md` from https://github.com/kacper-daftcode/vLLM-Moet.
 1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py deepseek-v41-4xpro6000` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
 2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:dsv41-r43` (fallback: build `Dockerfile.sm120-dsv41-nightly`).
 3. Download `deepseek-ai/DeepSeek-V4.1-Flash-1214` from HuggingFace.
-4. Launch `docker/sm120/run-dsv41.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py deepseek-v41-4xpro6000 --url &lt;server-url&gt;`."><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for DeepSeek-V4.1-Flash-1214 (native) on 4× RTX PRO 6000 (96 GB)</span></button>
+4. Launch `docker/sm120/run-dsv41.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py deepseek-v41-4xpro6000 --url &lt;server-url&gt;`."><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for DeepSeek-V4.1-Flash-1214 on 4× RTX PRO 6000 (96 GB)</span></button>
           <span class="row-arrow" aria-hidden="true"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </div>
       </li>
@@ -274,16 +274,16 @@
         <span class="row-num" aria-hidden="true">II</span>
         <div class="row-name">
           <h3 class="row-title"><a href="recipes/deepseek-v41-hybrid-5090.html"><span class="visually-hidden">Plate II: </span>DeepSeek-V4.1-Flash-1214</a></h3>
-          <p class="row-sub">MoET GPU+CPU Hybrid</p>
+          <p class="row-sub">MoET GPU + CPU hybrid</p>
         </div>
         <p class="row-hw"><span>1–4× RTX 5090 (32 GB)</span><span class="dim">1–2× PRO 6000</span></p>
-        <dl class="row-stats"><div class="row-stat"><dt>C=1 Short</dt><dd>147 tok/s</dd></div><div class="row-stat"><dt>BRRR / Soak</dt><dd>94 / 86.5</dd></div><div class="row-stat"><dt>Context</dt><dd>512K bit-exact</dd></div></dl>
+        <dl class="row-stats"><div class="row-stat"><dt>1 stream</dt><dd>94–147 tok/s</dd></div><div class="row-stat"><dt>8 streams</dt><dd>166 tok/s</dd></div><div class="row-stat"><dt>Context</dt><dd>512K</dd></div></dl>
         <div class="row-actions">
           <button type="button" class="copy-btn" data-copy-prompt="Deploy DeepSeek-V4.1-Flash-1214 (MoET Hybrid) on my 1–4× RTX 5090 (32 GB) / 1–2× PRO 6000 following the vLLM-Moet recipe `recipes/deepseek-v41-hybrid-5090.md` from https://github.com/kacper-daftcode/vLLM-Moet.
 1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py deepseek-v41-hybrid-5090` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
 2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:dsv41-hybrid-znver4-r39` (fallback: build `Dockerfile.sm120-dsv41-nightly`).
 3. Download `deepseek-ai/DeepSeek-V4.1-Flash-1214` from HuggingFace.
-4. Launch `docker/sm120/run-dsv41-5090.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py deepseek-v41-hybrid-5090 --url &lt;server-url&gt;`."><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for DeepSeek-V4.1-Flash-1214 (MoET Hybrid) on 1–4× RTX 5090 (32 GB) / 1–2× PRO 6000</span></button>
+4. Launch `docker/sm120/run-dsv41-5090.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py deepseek-v41-hybrid-5090 --url &lt;server-url&gt;`."><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for DeepSeek-V4.1-Flash-1214 on 1–4× RTX 5090 (32 GB) / 1–2× PRO 6000</span></button>
           <span class="row-arrow" aria-hidden="true"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </div>
       </li>
@@ -291,16 +291,16 @@
         <span class="row-num" aria-hidden="true">III</span>
         <div class="row-name">
           <h3 class="row-title"><a href="recipes/glm53-exl3-4xpro6000.html"><span class="visually-hidden">Plate III: </span>GLM-5.3</a></h3>
-          <p class="row-sub">753B EXL3 3.08 bpw · 4-Card Lean</p>
+          <p class="row-sub">753B · EXL3 3.08 bpw · four cards</p>
         </div>
         <p class="row-hw"><span>4× RTX PRO 6000</span><span class="dim">96 GB</span></p>
-        <dl class="row-stats"><div class="row-stat"><dt>C=1 / C=32</dt><dd>118 / 646</dd></div><div class="row-stat"><dt>Prefill</dt><dd>2.73K tok/s</dd></div><div class="row-stat"><dt>Context</dt><dd>750K (839K KV)</dd></div></dl>
+        <dl class="row-stats"><div class="row-stat"><dt>1 stream</dt><dd>118 tok/s</dd></div><div class="row-stat"><dt>32 streams</dt><dd>646 tok/s</dd></div><div class="row-stat"><dt>Context</dt><dd>750K</dd></div></dl>
         <div class="row-actions">
           <button type="button" class="copy-btn" data-copy-prompt="Deploy GLM-5.3 (753B, EXL3 3.08 bpw) on my 4× RTX PRO 6000 (96 GB) following the vLLM-Moet recipe `recipes/glm53-exl3-4xpro6000.md` from https://github.com/kacper-daftcode/vLLM-Moet.
 1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py glm53-exl3-4xpro6000` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
 2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:glm53-exl3-r2` (fallback: build `Dockerfile.sm120-glm53`).
 3. Download `thepiratelab/GLM-5.3-EXL3-3.08bpw` from HuggingFace.
-4. Launch `docker/sm120/run-glm53-exl3.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py glm53-exl3-4xpro6000 --url &lt;server-url&gt;`."><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for GLM-5.3 (753B, EXL3 3.08 bpw) on 4× RTX PRO 6000 (96 GB)</span></button>
+4. Launch `docker/sm120/run-glm53-exl3.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py glm53-exl3-4xpro6000 --url &lt;server-url&gt;`."><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for GLM-5.3 on 4× RTX PRO 6000 (96 GB)</span></button>
           <span class="row-arrow" aria-hidden="true"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </div>
       </li>
@@ -308,152 +308,152 @@
         <span class="row-num" aria-hidden="true">IV</span>
         <div class="row-name">
           <h3 class="row-title"><a href="recipes/glm53-exl3-8xpro6000.html"><span class="visually-hidden">Plate IV: </span>GLM-5.3</a></h3>
-          <p class="row-sub">753B EXL3 3.08 bpw · 8-Card Full</p>
+          <p class="row-sub">753B · EXL3 3.08 bpw · eight cards</p>
         </div>
         <p class="row-hw"><span>8× RTX PRO 6000</span><span class="dim">96 GB</span></p>
-        <dl class="row-stats"><div class="row-stat"><dt>C=1 / C=32</dt><dd>166 / 1,087</dd></div><div class="row-stat"><dt>Prefill</dt><dd>6.0K tok/s</dd></div><div class="row-stat"><dt>KV Pool</dt><dd>2.91M + 4.53M</dd></div></dl>
+        <dl class="row-stats"><div class="row-stat"><dt>1 stream</dt><dd>166 tok/s</dd></div><div class="row-stat"><dt>32 streams</dt><dd>1,087 tok/s</dd></div><div class="row-stat"><dt>Context</dt><dd>1M</dd></div></dl>
         <div class="row-actions">
           <button type="button" class="copy-btn" data-copy-prompt="Deploy GLM-5.3 (753B, EXL3 3.08 bpw) on my 8× RTX PRO 6000 (96 GB) following the vLLM-Moet recipe `recipes/glm53-exl3-8xpro6000.md` from https://github.com/kacper-daftcode/vLLM-Moet.
 1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py glm53-exl3-8xpro6000` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
 2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:glm53-exl3-r2` (fallback: build `Dockerfile.sm120-glm53`).
 3. Download `thepiratelab/GLM-5.3-EXL3-3.08bpw` from HuggingFace.
-4. Launch `docker/sm120/run-glm53-exl3.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py glm53-exl3-8xpro6000 --url &lt;server-url&gt;`."><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for GLM-5.3 (753B, EXL3 3.08 bpw) on 8× RTX PRO 6000 (96 GB)</span></button>
+4. Launch `docker/sm120/run-glm53-exl3.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py glm53-exl3-8xpro6000 --url &lt;server-url&gt;`."><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for GLM-5.3 on 8× RTX PRO 6000 (96 GB)</span></button>
+          <span class="row-arrow" aria-hidden="true"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </div>
+      </li>
+      <li class="plate-row" data-hw="apple-silicon">
+        <span class="row-num" aria-hidden="true">V</span>
+        <div class="row-name">
+          <h3 class="row-title"><a href="recipes/heavymetal-m5max.html"><span class="visually-hidden">Plate V: </span>HeavyMetal</a></h3>
+          <p class="row-sub">Native Metal 4.1 engine for Apple Silicon</p>
+        </div>
+        <p class="row-hw"><span>Apple M5 Max</span><span class="dim">128 GB unified memory</span></p>
+        <dl class="row-stats"><div class="row-stat"><dt>1 stream</dt><dd>120.4 tok/s</dd></div><div class="row-stat"><dt>8 streams</dt><dd>151.0 tok/s</dd></div><div class="row-stat"><dt>Context</dt><dd>1M</dd></div></dl>
+        <div class="row-actions">
+          <button type="button" class="copy-btn" data-copy-prompt="Install HeavyMetal on my Apple Silicon Mac following the README of https://github.com/kacper-daftcode/HeavyMetal.
+1. Check prerequisites before downloading anything: macOS 26+, an Xcode 26+ SDK that accepts `xcrun -sdk macosx metal -std=metal4.1`, CMake &gt;= 3.24, and enough unified memory and free disk for the profile I can run (edge0: 16 GB RAM, 4.17 GiB disk; qwen4-lite: 64 GB, ~59 GiB; qwen4 full: 96–128 GB, 67.59 GiB).
+2. Clone the repo (branch `main`) and run `./scripts/install.sh --test` to build `hm`, run the CTest suite and install it to `~/.local/bin`.
+3. Pull the pre-packaged HMQ checkpoints that fit (each is verified against its BLAKE3 checksums): `hm pull edge0`, plus `hm pull qwen4` on 96 GB or more, or `hm pull qwen4-lite` on 64 GB.
+4. Run `hm doctor`, start the daemon with `hm service install`, and verify with `hm service status` and one `&quot;model&quot;: &quot;auto&quot;` request to `http://localhost:8080/v1/chat/completions`."><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for HeavyMetal on Apple M5 Max (128 GB unified memory)</span></button>
+          <span class="row-arrow" aria-hidden="true"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </div>
+      </li>
+      <li class="plate-row" data-hw="4x-pro6000">
+        <span class="row-num" aria-hidden="true">VI</span>
+        <div class="row-name">
+          <h3 class="row-title"><a href="recipes/inkling2-4xpro6000.html"><span class="visually-hidden">Plate VI: </span>Inkling-2-Small</a></h3>
+          <p class="row-sub">594B MoE · sm_100 → sm_120 port</p>
+        </div>
+        <p class="row-hw"><span>4× RTX PRO 6000</span><span class="dim">96 GB</span></p>
+        <dl class="row-stats"><div class="row-stat"><dt>1 stream</dt><dd>490 tok/s</dd></div><div class="row-stat"><dt>32 streams</dt><dd>4,200 tok/s</dd></div><div class="row-stat"><dt>Context</dt><dd>65K</dd></div></dl>
+        <div class="row-actions">
+          <button type="button" class="copy-btn" data-copy-prompt="Deploy Inkling-2-Small (594B MoE) on my 4× RTX PRO 6000 (96 GB) following the vLLM-Moet recipe `recipes/inkling2-4xpro6000.md` from https://github.com/kacper-daftcode/vLLM-Moet.
+1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py inkling2-4xpro6000` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
+2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:inkling2-r13` (fallback: build `Dockerfile.sm120-inkling2`).
+3. Download `thinkingmachines/Inkling-2-Small` from HuggingFace.
+4. Launch `docker/sm120/run-inkling2.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py inkling2-4xpro6000 --url &lt;server-url&gt;`."><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for Inkling-2-Small on 4× RTX PRO 6000 (96 GB)</span></button>
           <span class="row-arrow" aria-hidden="true"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </div>
       </li>
       <li class="plate-row" data-hw="8x-pro6000">
-        <span class="row-num" aria-hidden="true">V</span>
+        <span class="row-num" aria-hidden="true">VII</span>
         <div class="row-name">
-          <h3 class="row-title"><a href="recipes/kimi-k31-hybrid-8xpro6000.html"><span class="visually-hidden">Plate V: </span>Kimi-K3.1-Pro</a></h3>
-          <p class="row-sub">1T+ Hybrid r18 on PCIe SM120</p>
+          <h3 class="row-title"><a href="recipes/kimi-k31-hybrid-8xpro6000.html"><span class="visually-hidden">Plate VII: </span>Kimi-K3.1-Pro</a></h3>
+          <p class="row-sub">1T+ hybrid MoE over PCIe</p>
         </div>
         <p class="row-hw"><span>8× RTX PRO 6000</span><span class="dim">96 GB, PCIe</span></p>
-        <dl class="row-stats"><div class="row-stat"><dt>C=1 Code</dt><dd>60.6 tok/s</dd></div><div class="row-stat"><dt>C=8 CB</dt><dd>89.8 tok/s</dd></div><div class="row-stat"><dt>GPU KV</dt><dd>1.45M tok</dd></div></dl>
+        <dl class="row-stats"><div class="row-stat"><dt>1 stream</dt><dd>60.6 tok/s</dd></div><div class="row-stat"><dt>8 streams</dt><dd>89.8 tok/s</dd></div><div class="row-stat"><dt>Context</dt><dd>524K</dd></div></dl>
         <div class="row-actions">
-          <button type="button" class="copy-btn" data-copy-prompt="Deploy Kimi-K3.1-Pro (Hybrid r18 + DSpark) on my 8× RTX PRO 6000 (96 GB, PCIe) following the vLLM-Moet recipe `recipes/kimi-k31-hybrid-8xpro6000.md` from https://github.com/kacper-daftcode/vLLM-Moet.
+          <button type="button" class="copy-btn" data-copy-prompt="Deploy Kimi-K3.1-Pro (Hybrid + DSpark) on my 8× RTX PRO 6000 (96 GB, PCIe) following the vLLM-Moet recipe `recipes/kimi-k31-hybrid-8xpro6000.md` from https://github.com/kacper-daftcode/vLLM-Moet.
 1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py kimi-k31-hybrid-8xpro6000` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
 2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:k31-hybrid-r18` (fallback: build `docker/sm120/k31_hybrid/Dockerfile.r18`).
 3. Download `moonshotai/Kimi-K3.1-Pro, Inferact/Kimi-K3.1-Pro-DSpark, thepiratelab/Kimi-K3.1-Pro-EXL3-SM120-Packs` from HuggingFace.
-4. Launch `docker/sm120/run-k31-hybrid-r13.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py kimi-k31-hybrid-8xpro6000 --url &lt;server-url&gt;`."><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for Kimi-K3.1-Pro (Hybrid r18 + DSpark) on 8× RTX PRO 6000 (96 GB, PCIe)</span></button>
+4. Launch `docker/sm120/run-k31-hybrid-r13.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py kimi-k31-hybrid-8xpro6000 --url &lt;server-url&gt;`."><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for Kimi-K3.1-Pro on 8× RTX PRO 6000 (96 GB, PCIe)</span></button>
           <span class="row-arrow" aria-hidden="true"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </div>
       </li>
-      <li class="plate-row" data-hw="rtx-5090">
-        <span class="row-num" aria-hidden="true">VI</span>
-        <div class="row-name">
-          <h3 class="row-title"><a href="recipes/qwen4-35b-exl3-1x5090.html"><span class="visually-hidden">Plate VI: </span>Qwen4-35B-A3B</a></h3>
-          <p class="row-sub">EXL3 5.75-d7 + trellis-kv UVA</p>
-        </div>
-        <p class="row-hw"><span>1× RTX 5090</span><span class="dim">32 GB, ≥64 GB RAM</span></p>
-        <dl class="row-stats"><div class="row-stat"><dt>C=1 / C=8</dt><dd>392 / 1,308</dd></div><div class="row-stat"><dt>1M Decode</dt><dd>258 tok/s</dd></div><div class="row-stat"><dt>Context</dt><dd>1M on 1× 32G</dd></div></dl>
-        <div class="row-actions">
-          <button type="button" class="copy-btn" data-copy-prompt="Deploy Qwen4-35B-A3B (EXL3 5.75 + trellis-kv) on my 1× RTX 5090 (32 GB, ≥64 GB RAM) following the vLLM-Moet recipe `recipes/qwen4-35b-exl3-1x5090.md` from https://github.com/kacper-daftcode/vLLM-Moet.
-1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py qwen4-35b-exl3-1x5090` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
-2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:qwen4-exl3-tkv-r2` (fallback: build `Dockerfile.sm120-qwen4`).
-3. Download `thepiratelab/Qwen4-35B-A3B-EXL3-5.75-d7` from HuggingFace.
-4. Launch `docker/sm120/run-qwen4-5090.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py qwen4-35b-exl3-1x5090 --url &lt;server-url&gt;`."><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for Qwen4-35B-A3B (EXL3 5.75 + trellis-kv) on 1× RTX 5090 (32 GB, ≥64 GB RAM)</span></button>
-          <span class="row-arrow" aria-hidden="true"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        </div>
-      </li>
-      <li class="plate-row" data-hw="4x-pro6000">
-        <span class="row-num" aria-hidden="true">VII</span>
-        <div class="row-name">
-          <h3 class="row-title"><a href="recipes/qwen38-flash-4xpro6000.html"><span class="visually-hidden">Plate VII: </span>Qwen3.8-Flash-Next-FP8</a></h3>
-          <p class="row-sub">177B-A6B SM120 (-r2)</p>
-        </div>
-        <p class="row-hw"><span>4× RTX PRO 6000</span><span class="dim">96 GB</span></p>
-        <dl class="row-stats"><div class="row-stat"><dt>C=1 Code</dt><dd>346 tok/s</dd></div><div class="row-stat"><dt>Step Rate</dt><dd>98.5 / 65 stk</dd></div><div class="row-stat"><dt>GPU KV</dt><dd>2.28M tok</dd></div></dl>
-        <div class="row-actions">
-          <button type="button" class="copy-btn" data-copy-prompt="Deploy Qwen3.8-Flash-Next-FP8 (177B-A6B) on my 4× RTX PRO 6000 (96 GB) following the vLLM-Moet recipe `recipes/qwen38-flash-4xpro6000.md` from https://github.com/kacper-daftcode/vLLM-Moet.
-1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py qwen38-flash-4xpro6000` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
-2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:qwen38-20073-r2` (fallback: build `Dockerfile.sm120-qwen38`).
-3. Download `Qwen/Qwen3.8-Flash-Next-FP8` from HuggingFace.
-4. Launch `docker/sm120/run-qwen38.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py qwen38-flash-4xpro6000 --url &lt;server-url&gt;`."><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for Qwen3.8-Flash-Next-FP8 (177B-A6B) on 4× RTX PRO 6000 (96 GB)</span></button>
-          <span class="row-arrow" aria-hidden="true"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        </div>
-      </li>
-      <li class="plate-row" data-hw="4x-pro6000">
+      <li class="plate-row" data-hw="8x-b300">
         <span class="row-num" aria-hidden="true">VIII</span>
         <div class="row-name">
-          <h3 class="row-title"><a href="recipes/ripple-65b-4xpro6000.html"><span class="visually-hidden">Plate VIII: </span>Ripple-65B Preview</a></h3>
-          <p class="row-sub">Dense + DFlash2 SM120</p>
+          <h3 class="row-title"><a href="recipes/kimi-k31-8xb300.html"><span class="visually-hidden">Plate VIII: </span>Kimi-K3.1-Pro</a></h3>
+          <p class="row-sub">sm_103a · 148-SM decode unlock</p>
         </div>
-        <p class="row-hw"><span>4× RTX PRO 6000</span><span class="dim">96 GB</span></p>
-        <dl class="row-stats"><div class="row-stat"><dt>C=1 Code</dt><dd>740 tok/s</dd></div><div class="row-stat"><dt>C=32 Code</dt><dd>5,800 tok/s</dd></div><div class="row-stat"><dt>GPU KV</dt><dd>3.27M BF16</dd></div></dl>
+        <p class="row-hw"><span>8× B300 HGX</span><span class="dim">275 GiB HBM3e</span></p>
+        <dl class="row-stats"><div class="row-stat"><dt>1 stream</dt><dd>252 tok/s</dd></div><div class="row-stat"><dt>64 streams</dt><dd>2,715 tok/s</dd></div><div class="row-stat"><dt>Context</dt><dd>1M</dd></div></dl>
         <div class="row-actions">
-          <button type="button" class="copy-btn" data-copy-prompt="Deploy Ripple-65B Preview (+ DFlash2) on my 4× RTX PRO 6000 (96 GB) following the vLLM-Moet recipe `recipes/ripple-65b-4xpro6000.md` from https://github.com/kacper-daftcode/vLLM-Moet.
-1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py ripple-65b-4xpro6000` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
-2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:ripple-r7` (fallback: build `Dockerfile.sm120-ripple`).
-3. Download `ricursiveAI/Ripple-65B-Preview-NVFP4, ricursiveAI/Ripple-65B-Preview-DFlash2` from HuggingFace.
-4. Launch `docker/sm120/run-ripple.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py ripple-65b-4xpro6000 --url &lt;server-url&gt;`."><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for Ripple-65B Preview (+ DFlash2) on 4× RTX PRO 6000 (96 GB)</span></button>
+          <button type="button" class="copy-btn" data-copy-prompt="Deploy Kimi-K3.1-Pro (+ DSpark) on my 8× B300 HGX (275 GiB HBM3e) following the vLLM-Moet recipe `recipes/kimi-k31-8xb300.md` from https://github.com/kacper-daftcode/vLLM-Moet.
+1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py kimi-k31-8xb300` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
+2. Build `Dockerfile.b300-k31` locally (pre-built `ghcr.io/kacper-daftcode/vllm-moet:k31-b300-r3a` is pending upload).
+3. Download `moonshotai/Kimi-K3.1-Pro, Inferact/Kimi-K3.1-Pro-DSpark-preview` from HuggingFace.
+4. Launch `docker/b300/run-k3.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py kimi-k31-8xb300 --url &lt;server-url&gt;`."><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for Kimi-K3.1-Pro on 8× B300 HGX (275 GiB HBM3e)</span></button>
           <span class="row-arrow" aria-hidden="true"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </div>
       </li>
       <li class="plate-row" data-hw="4x-pro6000">
         <span class="row-num" aria-hidden="true">IX</span>
         <div class="row-name">
-          <h3 class="row-title"><a href="recipes/inkling2-4xpro6000.html"><span class="visually-hidden">Plate IX: </span>Inkling-2-Small</a></h3>
-          <p class="row-sub">594B sm_100 → sm_120 Port</p>
+          <h3 class="row-title"><a href="recipes/nemochonk-flash-4xpro6000.html"><span class="visually-hidden">Plate IX: </span>NemoChonk-Flash-422B-A24B</a></h3>
+          <p class="row-sub">Mistral 5 Flash · native sm_120</p>
         </div>
         <p class="row-hw"><span>4× RTX PRO 6000</span><span class="dim">96 GB</span></p>
-        <dl class="row-stats"><div class="row-stat"><dt>C=1 Code</dt><dd>490 tok/s</dd></div><div class="row-stat"><dt>C=32 Code</dt><dd>4,200 tok/s</dd></div><div class="row-stat"><dt>Port</dt><dd>sm_100 → sm_120</dd></div></dl>
-        <div class="row-actions">
-          <button type="button" class="copy-btn" data-copy-prompt="Deploy Inkling-2-Small (594B MoE) on my 4× RTX PRO 6000 (96 GB) following the vLLM-Moet recipe `recipes/inkling2-4xpro6000.md` from https://github.com/kacper-daftcode/vLLM-Moet.
-1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py inkling2-4xpro6000` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
-2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:inkling2-r13` (fallback: build `Dockerfile.sm120-inkling2`).
-3. Download `thinkingmachines/Inkling-2-Small` from HuggingFace.
-4. Launch `docker/sm120/run-inkling2.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py inkling2-4xpro6000 --url &lt;server-url&gt;`."><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for Inkling-2-Small (594B MoE) on 4× RTX PRO 6000 (96 GB)</span></button>
-          <span class="row-arrow" aria-hidden="true"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        </div>
-      </li>
-      <li class="plate-row" data-hw="8x-b300">
-        <span class="row-num" aria-hidden="true">X</span>
-        <div class="row-name">
-          <h3 class="row-title"><a href="recipes/kimi-k31-8xb300.html"><span class="visually-hidden">Plate X: </span>Kimi-K3.1-Pro</a></h3>
-          <p class="row-sub">sm_103a 148-SM Unlock</p>
-        </div>
-        <p class="row-hw"><span>8× B300 HGX</span><span class="dim">275 GiB HBM3e</span></p>
-        <dl class="row-stats"><div class="row-stat"><dt>C=1 Code</dt><dd>252 tok/s</dd></div><div class="row-stat"><dt>C=32 / C=64</dt><dd>1,964 / 2,715</dd></div><div class="row-stat"><dt>GPU KV</dt><dd>15.07M tok</dd></div></dl>
-        <div class="row-actions">
-          <button type="button" class="copy-btn" data-copy-prompt="Deploy Kimi-K3.1-Pro (+ DSpark) on my 8× B300 HGX (275 GiB HBM3e) following the vLLM-Moet recipe `recipes/kimi-k31-8xb300.md` from https://github.com/kacper-daftcode/vLLM-Moet.
-1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py kimi-k31-8xb300` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
-2. Build `Dockerfile.b300-k31` locally (pre-built `ghcr.io/kacper-daftcode/vllm-moet:k31-b300-r3a` is pending upload).
-3. Download `moonshotai/Kimi-K3.1-Pro, Inferact/Kimi-K3.1-Pro-DSpark-preview` from HuggingFace.
-4. Launch `docker/b300/run-k3.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py kimi-k31-8xb300 --url &lt;server-url&gt;`."><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for Kimi-K3.1-Pro (+ DSpark) on 8× B300 HGX (275 GiB HBM3e)</span></button>
-          <span class="row-arrow" aria-hidden="true"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        </div>
-      </li>
-      <li class="plate-row" data-hw="4x-pro6000">
-        <span class="row-num" aria-hidden="true">XI</span>
-        <div class="row-name">
-          <h3 class="row-title"><a href="recipes/nemochonk-flash-4xpro6000.html"><span class="visually-hidden">Plate XI: </span>NemoChonk-Flash-422B-A24B</a></h3>
-          <p class="row-sub">Mistral 5 sm_120 Native (-r8)</p>
-        </div>
-        <p class="row-hw"><span>4× RTX PRO 6000</span><span class="dim">96 GB</span></p>
-        <dl class="row-stats"><div class="row-stat"><dt>C=1 Decode</dt><dd>251–307 tok/s</dd></div><div class="row-stat"><dt>C=8 / PF</dt><dd>656 / 8.58K</dd></div><div class="row-stat"><dt>GSM8K</dt><dd>99/100 (99.0%)</dd></div></dl>
+        <dl class="row-stats"><div class="row-stat"><dt>1 stream</dt><dd>251–291 tok/s</dd></div><div class="row-stat"><dt>8 streams</dt><dd>656 tok/s</dd></div><div class="row-stat"><dt>Context</dt><dd>1M</dd></div></dl>
         <div class="row-actions">
           <button type="button" class="copy-btn" data-copy-prompt="Deploy NemoChonk-Flash-422B-A24B (Mistral 5) on my 4× RTX PRO 6000 (96 GB) following the vLLM-Moet recipe `recipes/nemochonk-flash-4xpro6000.md` from https://github.com/kacper-daftcode/vLLM-Moet.
 1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py nemochonk-flash-4xpro6000` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
 2. Build `Dockerfile.sm120-nemochonk` locally (pre-built `ghcr.io/kacper-daftcode/vllm-moet:nemochonk-r8` is pending upload).
 3. Download `mistralai/NemoChonk-Flash-422B-A24B-Preview` from HuggingFace.
-4. Launch `docker/sm120/run-nemochonk.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py nemochonk-flash-4xpro6000 --url &lt;server-url&gt;`."><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for NemoChonk-Flash-422B-A24B (Mistral 5) on 4× RTX PRO 6000 (96 GB)</span></button>
+4. Launch `docker/sm120/run-nemochonk.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py nemochonk-flash-4xpro6000 --url &lt;server-url&gt;`."><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for NemoChonk-Flash-422B-A24B on 4× RTX PRO 6000 (96 GB)</span></button>
           <span class="row-arrow" aria-hidden="true"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </div>
       </li>
-      <li class="plate-row" data-hw="apple-silicon">
+      <li class="plate-row" data-hw="4x-pro6000">
+        <span class="row-num" aria-hidden="true">X</span>
+        <div class="row-name">
+          <h3 class="row-title"><a href="recipes/qwen38-flash-4xpro6000.html"><span class="visually-hidden">Plate X: </span>Qwen3.8-Flash-Next-FP8</a></h3>
+          <p class="row-sub">177B-A6B · bit-exact sm_120 decode</p>
+        </div>
+        <p class="row-hw"><span>4× RTX PRO 6000</span><span class="dim">96 GB</span></p>
+        <dl class="row-stats"><div class="row-stat"><dt>1 stream</dt><dd>243–346 tok/s</dd></div><div class="row-stat"><dt>8 streams</dt><dd>410–559 tok/s</dd></div><div class="row-stat"><dt>Context</dt><dd>256K</dd></div></dl>
+        <div class="row-actions">
+          <button type="button" class="copy-btn" data-copy-prompt="Deploy Qwen3.8-Flash-Next-FP8 (177B-A6B) on my 4× RTX PRO 6000 (96 GB) following the vLLM-Moet recipe `recipes/qwen38-flash-4xpro6000.md` from https://github.com/kacper-daftcode/vLLM-Moet.
+1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py qwen38-flash-4xpro6000` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
+2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:qwen38-20073-r2` (fallback: build `Dockerfile.sm120-qwen38`).
+3. Download `Qwen/Qwen3.8-Flash-Next-FP8` from HuggingFace.
+4. Launch `docker/sm120/run-qwen38.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py qwen38-flash-4xpro6000 --url &lt;server-url&gt;`."><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for Qwen3.8-Flash-Next-FP8 on 4× RTX PRO 6000 (96 GB)</span></button>
+          <span class="row-arrow" aria-hidden="true"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </div>
+      </li>
+      <li class="plate-row" data-hw="rtx-5090">
+        <span class="row-num" aria-hidden="true">XI</span>
+        <div class="row-name">
+          <h3 class="row-title"><a href="recipes/qwen4-35b-exl3-1x5090.html"><span class="visually-hidden">Plate XI: </span>Qwen4-35B-A3B</a></h3>
+          <p class="row-sub">EXL3 5.75-d7 · 4-bit trellis-kv</p>
+        </div>
+        <p class="row-hw"><span>1× RTX 5090</span><span class="dim">32 GB, ≥64 GB RAM</span></p>
+        <dl class="row-stats"><div class="row-stat"><dt>1 stream</dt><dd>392 tok/s</dd></div><div class="row-stat"><dt>8 streams</dt><dd>1,308 tok/s</dd></div><div class="row-stat"><dt>Context</dt><dd>1M</dd></div></dl>
+        <div class="row-actions">
+          <button type="button" class="copy-btn" data-copy-prompt="Deploy Qwen4-35B-A3B (EXL3 5.75 + trellis-kv) on my 1× RTX 5090 (32 GB, ≥64 GB RAM) following the vLLM-Moet recipe `recipes/qwen4-35b-exl3-1x5090.md` from https://github.com/kacper-daftcode/vLLM-Moet.
+1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py qwen4-35b-exl3-1x5090` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
+2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:qwen4-exl3-tkv-r2` (fallback: build `Dockerfile.sm120-qwen4`).
+3. Download `thepiratelab/Qwen4-35B-A3B-EXL3-5.75-d7` from HuggingFace.
+4. Launch `docker/sm120/run-qwen4-5090.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py qwen4-35b-exl3-1x5090 --url &lt;server-url&gt;`."><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for Qwen4-35B-A3B on 1× RTX 5090 (32 GB, ≥64 GB RAM)</span></button>
+          <span class="row-arrow" aria-hidden="true"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </div>
+      </li>
+      <li class="plate-row" data-hw="4x-pro6000">
         <span class="row-num" aria-hidden="true">XII</span>
         <div class="row-name">
-          <h3 class="row-title"><a href="recipes/heavymetal-m5max.html"><span class="visually-hidden">Plate XII: </span>HeavyMetal</a></h3>
-          <p class="row-sub">Qwen4-35B-A3B + Edge0-8B-A1B on native Metal 4.1</p>
+          <h3 class="row-title"><a href="recipes/ripple-65b-4xpro6000.html"><span class="visually-hidden">Plate XII: </span>Ripple-65B Preview</a></h3>
+          <p class="row-sub">Dense 65B + DFlash2 drafter</p>
         </div>
-        <p class="row-hw"><span>Apple M5 Max</span><span class="dim">128 GB unified memory</span></p>
-        <dl class="row-stats"><div class="row-stat"><dt>C=1 / C=8</dt><dd>120.4 / 151.0</dd></div><div class="row-stat"><dt>100K Restore</dt><dd>55.3 ms</dd></div><div class="row-stat"><dt>Context</dt><dd>1M in 5.67 GiB</dd></div></dl>
+        <p class="row-hw"><span>4× RTX PRO 6000</span><span class="dim">96 GB</span></p>
+        <dl class="row-stats"><div class="row-stat"><dt>1 stream</dt><dd>740 tok/s</dd></div><div class="row-stat"><dt>32 streams</dt><dd>5,800 tok/s</dd></div><div class="row-stat"><dt>Context</dt><dd>512K</dd></div></dl>
         <div class="row-actions">
-          <button type="button" class="copy-btn" data-copy-prompt="Install HeavyMetal on my Apple Silicon Mac following the README of https://github.com/kacper-daftcode/HeavyMetal.
-1. Check prerequisites before downloading anything: macOS 26+, an Xcode 26+ SDK that accepts `xcrun -sdk macosx metal -std=metal4.1`, CMake &gt;= 3.24, and enough unified memory and free disk for the profile I can run (edge0: 16 GB RAM, 4.17 GiB disk; qwen4-lite: 64 GB, ~59 GiB; qwen4 full: 96–128 GB, 67.59 GiB).
-2. Clone the repo (branch `main`) and run `./scripts/install.sh --test` to build `hm`, run the CTest suite and install it to `~/.local/bin`.
-3. Pull the pre-packaged HMQ checkpoints that fit (each is verified against its BLAKE3 checksums): `hm pull edge0`, plus `hm pull qwen4` on 96 GB or more, or `hm pull qwen4-lite` on 64 GB.
-4. Run `hm doctor`, start the daemon with `hm service install`, and verify with `hm service status` and one `&quot;model&quot;: &quot;auto&quot;` request to `http://localhost:8080/v1/chat/completions`."><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for HeavyMetal (Qwen4-35B-A3B + Edge0-8B-A1B) on Apple M5 Max (128 GB unified memory)</span></button>
+          <button type="button" class="copy-btn" data-copy-prompt="Deploy Ripple-65B Preview (+ DFlash2) on my 4× RTX PRO 6000 (96 GB) following the vLLM-Moet recipe `recipes/ripple-65b-4xpro6000.md` from https://github.com/kacper-daftcode/vLLM-Moet.
+1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py ripple-65b-4xpro6000` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
+2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:ripple-r7` (fallback: build `Dockerfile.sm120-ripple`).
+3. Download `ricursiveAI/Ripple-65B-Preview-NVFP4, ricursiveAI/Ripple-65B-Preview-DFlash2` from HuggingFace.
+4. Launch `docker/sm120/run-ripple.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py ripple-65b-4xpro6000 --url &lt;server-url&gt;`."><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for Ripple-65B Preview on 4× RTX PRO 6000 (96 GB)</span></button>
           <span class="row-arrow" aria-hidden="true"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </div>
       </li>

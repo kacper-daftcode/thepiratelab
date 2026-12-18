@@ -823,7 +823,8 @@ def generate_topology_plate(kind: str, seed: int = 7) -> str:
         for rr in (6, 7, 8):
             put_str(rr, 12, "||", "w-mid")
             put_str(rr, 40, "||", "w-mid")
-        put_str(7, 20, "ce_comm_v2 RING", "p-bone")
+        # the specimen is shared by every 4-card plate, so it names the hardware, not one stack's collectives
+        put_str(7, 21, "PCIe P2P RING", "p-bone")
     elif kind == "8x-hypercube":
         for i, (r0, c0) in enumerate([(1, 2), (1, 15), (1, 28), (1, 41), (9, 2), (9, 15), (9, 28), (9, 41)]):
             draw_die(r0, c0, 5, 11, f"SM120·{i}", "s-hi" if i < 4 else "s-mid")
