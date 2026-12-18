@@ -174,7 +174,7 @@ RECIPE_META: dict[str, dict[str, Any]] = {
         "summary": "Qwen4-35B-A3B on one RTX 5090: 392 tok/s on one stream, 1,308 tok/s on eight, and a native 1M-token context on a 32 GB card with 4-bit trellis-kv.",
         "stats": {"one": "392 tok/s", "many": (8, "1,308 tok/s"), "context": "1M"},
         "hb_metrics": [
-            ("1 stream", "392 tok/s", "600 W · 368 at stock 400 W"),
+            ("1 stream", "392 tok/s", "600 W · 368 at 400 W"),
             ("8 streams", "1,308 tok/s", "958 tok/s at 4 streams"),
             ("At 1M context", "258 tok/s", "1M cold prefill in 366 s"),
             ("KV cache", "3.93M tok", "host RAM · 1.17M at 64 GB"),
