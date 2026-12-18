@@ -23,8 +23,9 @@ repo) and this repo's `catalog.local.json` for plates of engines that live elsew
   the local plates), the recipe monograph plates (`recipes/<id>.html` + clean extensionless
   `recipes/<id>/index.html`) and `previews/og.html` (the 1200×630 source page of the social card).
   The editorial part of each plate (subtitle, figures, notes, quality gate, specimen) lives in
-  `RECIPE_META` there, and `lint_editorial()` checks it against the [editorial rules](#editorial-rules)
-  before anything is written.
+  `RECIPE_META` there, checked by `lint_editorial()` against the [editorial rules](#editorial-rules);
+  the [order of the index](#order-of-the-index) is `INDEX_ORDER`, checked by `lint_order()`. Nothing
+  is written until both pass.
 - `assets/style.css` — the whole design system: obsidian paper, bone/sage/brass inks, three
   typographic voices (Cormorant Garamond capitals & italics, Newsreader body, IBM Plex Mono
   metadata). The ASCII art is painted through its colour map with `background-clip: text`, so the
@@ -46,7 +47,8 @@ python3 build_site.py --catalog /workspace/vllm-moet/recipes/catalog.json
 
 The catalog supplies the facts (name, hardware, image, checkpoints, documents); the words on a plate
 are this repo's. When the measurements of a recipe change, update its block in `RECIPE_META` to
-match; a new recipe needs a block of its own. The build prints every editorial problem and writes
+match; a new recipe needs a block of its own and a place in `INDEX_ORDER`
+([Order of the index](#order-of-the-index)). The build prints every editorial problem and writes
 nothing until there are none.
 
 Then check the layout of what was built, and after a visual change refresh the social card and the
@@ -66,20 +68,31 @@ docker stop tpl-chrome
 engine for Apple Silicon. Such an entry sets `engine`, `repo_url` and `install` instead of `docker`,
 and carries its own `agent_prompt`; the plate then links to that repo's documents and shows a host
 manifest for an engine built on the machine (memory per profile, system, licence) instead of a
-container manifest. To add one: an entry in `catalog.local.json`, its `RECIPE_META` block in
-`build_site.py`, a hardware group in `HW_FILTERS`, and a topology specimen in `gen_ascii_plates.py`.
+container manifest. To add one: an entry in `catalog.local.json`, its `RECIPE_META` block and its
+place in `INDEX_ORDER` in `build_site.py`, a hardware group in `HW_FILTERS`, and a topology specimen
+in `gen_ascii_plates.py`.
 
 The numbers on the HeavyMetal plate are the ones its README publishes for release v0.2.0
 (*Measured Silicon Performance*, Apple M5 Max, 128 GB) and `docs/ARCHITECTURE.md`.
 
 ## Order of the index
 
-The best results come first: the plates are ranked by single-stream decode speed, the first figure
-of every row (`stats.one`), so the column reads downwards from the fastest. A range counts by its
-low end; equal speeds go A–Z by model name, then in the order of the hardware filter. The order is
-computed by `index_order()`, whatever order the catalogs keep, and the heading of the index states
-it ("I–XIV · fastest first"). A plate's numeral is its rank, so it moves when a faster plate arrives
-or a plate is re-measured: link to a plate by its id (`/recipes/<id>`), never by its number.
+The lab's best results come first, and the heading of the index says so ("I–XIV · best first").
+The order is editorial and kept by hand in `INDEX_ORDER` (`build_site.py`), whatever order the
+catalogs keep. It is not computed, because no single figure ranks a 35B model on one card against a
+1T+ model on eight: sorted by decode speed, the index put the first above both 1T+ plates and
+scattered the plates of one model across the list.
+
+- **Models stand in the order the lab ranks their results.** The flagship leads
+  (DeepSeek-V4.1-Flash on 4× RTX PRO 6000), then Mistral 5, then the largest models, and so on
+  down. This part is a judgment: when a new model arrives, its place is the site owner's call.
+- **The plates of one model sit together, the faster configuration first** (single-stream decode
+  speed, a range by its low end). A new configuration of a model goes next to its other plates.
+- **Every plate is placed on purpose.** A plate that is in the catalogs but not in `INDEX_ORDER`
+  does not land at the end of the list: the build stops until it is given a place.
+
+`lint_order()` checks the last two. A plate's numeral is its position, so it moves when a plate is
+placed above it: link to a plate by its id (`/recipes/<id>`), never by its number.
 
 ## Editorial rules
 
@@ -98,10 +111,11 @@ A plate is read by an engineer who knows inference but has never seen this lab's
 - **The same three figures in every index row**: decode speed on one stream, on N streams, and the
   context window (`stats`). Both speeds must also appear among the four figures of the plate
   (`hb_metrics`), so the index never claims what the plate does not show. A range (`251–291 tok/s`)
-  is for figures the catalog itself reports per workload. The single-stream figure also ranks the
-  plate, so it is the catalog's lead figure for the recipe's default launch settings, low end first
-  when it is a range. A peak that needs another setting goes on the plate with that setting named,
-  and a host condition that matters (a raised power limit) goes in the figure's annotation.
+  is for figures the catalog itself reports per workload. The single-stream figure also orders the
+  plates of one model, so it is the catalog's lead figure for the recipe's default launch settings,
+  low end first when it is a range. A peak that needs another setting goes on the plate with that
+  setting named, and a host condition that matters (a raised power limit) goes in the figure's
+  annotation.
 - **Budgets.** Subtitle 44 characters; coords two lines of 30; index figure 13; plate figure:
   label 13, value 13, annotation 26; four notes of at most 500 characters and 8 `<code>` spans
   each; quality gate 150; summary 90–170. They are what fits each cell on one line at the

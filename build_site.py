@@ -9,8 +9,9 @@ generated ASCII plates (`assets/plates.json`), and emits:
   - recipes/<id>/index.html  (clean URL alias so /recipes/<id> works on GitHub Pages)
   - catalog.json             (the feed: the vLLM-Moet catalog followed by the local plates)
 
-The catalogs supply the facts; the words of each plate are in RECIPE_META below and are checked
-against the house style (README.md, "Editorial rules") before anything is written.
+The catalogs supply the facts; the words of each plate are in RECIPE_META below and the order of
+the index in INDEX_ORDER. Both are checked (README.md, "Editorial rules" and "Order of the index")
+before anything is written.
 
 Usage:
   python3 gen_ascii_plates.py
@@ -356,6 +357,27 @@ RECIPE_META: dict[str, dict[str, Any]] = {
     },
 }
 
+# The order of the index, and so the plate numbers: the lab's best results first. It is an
+# editorial order, kept by hand (README.md, "Order of the index"), because no single figure ranks a
+# 35B model on one card against a 1T+ model on eight. The plates of one model sit together, the
+# faster configuration first; lint_order() checks that much, and that every plate has its place.
+INDEX_ORDER = [
+    "deepseek-v41-4xpro6000",      # the flagship
+    "deepseek-v41-hybrid-5090",
+    "nemochonk-flash-4xpro6000",   # Mistral 5: Flash, then Nano
+    "nemochonk-nano-4x5090",
+    "nemochonk-nano-2x5090",
+    "glm53-exl3-8xpro6000",        # the largest models: 753B, then 1T+
+    "glm53-exl3-4xpro6000",
+    "kimi-k31-8xb300",
+    "kimi-k31-hybrid-8xpro6000",
+    "qwen4-35b-exl3-1x5090",
+    "qwen38-flash-4xpro6000",
+    "heavymetal-m5max",
+    "ripple-65b-4xpro6000",
+    "inkling2-4xpro6000",
+]
+
 
 ICONS = {
     "down": "M6 1.5v9M2.5 7 6 10.5 9.5 7",
@@ -472,24 +494,15 @@ def plate_stats(meta: dict[str, Any]) -> list[tuple[str, str]]:
 
 
 def decode_speed(meta: dict[str, Any]) -> float:
-    """What a plate is ranked by: its single-stream decode speed in tok/s, a range by its low end."""
+    """A plate's single-stream decode speed in tok/s, a range by its low end. It compares two
+    configurations of one model; across models it says little, so it does not rank the index."""
     return float(re.match(r"[\d.,]+", meta["stats"]["one"]).group(0).replace(",", ""))
 
 
 def index_order(recipes: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """The order of the index, and so the plate numbers: the fastest single stream first. Equal
-    speeds go A–Z by model name (numbers inside a name compare as numbers), then in the order of
-    the hardware filter."""
-    hw_rank = {key: i for i, (key, _) in enumerate(HW_FILTERS)}
-
-    def natural(text: str) -> list[tuple[int, Any]]:
-        return [(0, int(tok)) if tok.isdigit() else (1, tok) for tok in re.findall(r"\d+|\D+", text.casefold())]
-
-    def key(rec: dict[str, Any]) -> tuple[Any, ...]:
-        meta = RECIPE_META[rec["id"]]
-        return (-decode_speed(meta), natural(plate_title(rec)), hw_rank[meta["hw_group"]], rec["id"])
-
-    return sorted(recipes, key=key)
+    """The plates in the order of the index (INDEX_ORDER), whatever order the catalogs keep."""
+    by_id = {rec["id"]: rec for rec in recipes}
+    return [by_id[rid] for rid in INDEX_ORDER]
 
 
 def art_frame(plate: dict[str, Any], size: str) -> str:
@@ -733,7 +746,7 @@ def build_index(recipes: list[dict[str, Any]], plates: dict[str, Any]) -> str:
   <section class="section" id="plates" aria-labelledby="plates-title">
     <header class="section-head">
       <div>
-        <p class="section-kicker">Index of Plates <span aria-hidden="true">&middot;</span> I&ndash;{roman(n)} <span aria-hidden="true">&middot;</span> <span class="nw">fastest first</span></p>
+        <p class="section-kicker">Index of Plates <span aria-hidden="true">&middot;</span> I&ndash;{roman(n)} <span aria-hidden="true">&middot;</span> <span class="nw">best first</span></p>
         <h2 class="section-title" id="plates-title">Field Recipes</h2>
       </div>
       <p class="section-note">Every plate is a measured, reproducible stack. Copy its prompt into Cursor, Claude Code or Codex and point the agent at your machine.</p>
@@ -1147,6 +1160,35 @@ def lint_editorial(recipes: list[dict[str, Any]], plates: dict[str, Any]) -> lis
     return problems
 
 
+def lint_order(recipes: list[dict[str, Any]]) -> list[str]:
+    """Every way INDEX_ORDER and the catalogs disagree (README.md, 'Order of the index')."""
+    problems: list[str] = []
+    by_id = {rec["id"]: rec for rec in recipes}
+    for rid in by_id:
+        if rid not in INDEX_ORDER:
+            problems.append(f"{rid}: INDEX_ORDER: the plate has no place in the index yet; give it one")
+    for rid in dict.fromkeys(INDEX_ORDER):
+        if rid not in by_id:
+            problems.append(f"{rid}: INDEX_ORDER: no such plate in the catalogs")
+        if INDEX_ORDER.count(rid) > 1:
+            problems.append(f"{rid}: INDEX_ORDER: listed {INDEX_ORDER.count(rid)} times")
+    if problems:
+        return problems
+
+    # The plates of one model sit together, the faster configuration first.
+    last: dict[str, int] = {}
+    for pos, rid in enumerate(INDEX_ORDER):
+        title = plate_title(by_id[rid])
+        if title in last:
+            above = INDEX_ORDER[last[title]]
+            if last[title] != pos - 1:
+                problems.append(f"{rid}: INDEX_ORDER: the plates of {title} do not sit together ({above} is {pos - last[title]} rows up)")
+            elif decode_speed(RECIPE_META[above]) < decode_speed(RECIPE_META[rid]):
+                problems.append(f"{rid}: INDEX_ORDER: faster on one stream than {above}, the plate of {title} above it; swap the two")
+        last[title] = pos
+    return problems
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Build thepiratelab.com static site from catalog.json")
     ap.add_argument("--catalog", default=DEFAULT_CATALOG, help="Path to vLLM-Moet recipes/catalog.json")
@@ -1168,12 +1210,12 @@ def main() -> None:
     if unknown:
         raise SystemExit(f"no RECIPE_META entry for: {unknown}")
 
-    # Nothing is written until the public copy passes the house style.
-    problems = lint_editorial(catalog["recipes"], plates)
+    # Nothing is written until the public copy passes the house style and every plate has its place.
+    problems = lint_editorial(catalog["recipes"], plates) + lint_order(catalog["recipes"])
     if problems:
         raise SystemExit(
-            f"{len(problems)} editorial problem(s); nothing was written (see README.md, 'Editorial rules'):\n  "
-            + "\n  ".join(problems)
+            f"{len(problems)} editorial problem(s); nothing was written "
+            "(see README.md, 'Editorial rules' and 'Order of the index'):\n  " + "\n  ".join(problems)
         )
 
     # The feed at the site root, for direct API / blog access. It is written the way the vLLM-Moet
