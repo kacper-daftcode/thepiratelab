@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NemoChonk-Nano-95B-A7B on 2× RTX 5090 — The Pirate Lab</title>
-<meta name="description" content="NemoChonk-Nano-95B-A7B (Mistral 5 Nano) on 2× RTX 5090: the full model with vision on two cards, 449–541 tok/s on one stream and 262K to 1M context.">
+<meta name="description" content="NemoChonk-Nano-95B-A7B (Mistral 5 Nano) on 2× RTX 5090: the full model with vision on two cards, 449–541 tok/s on one stream and a native 1M context at 331–432 tok/s.">
 <meta name="theme-color" content="#070907">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://thepiratelab.com/recipes/nemochonk-nano-2x5090">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <meta property="og:site_name" content="The Pirate Lab">
 <meta property="og:title" content="NemoChonk-Nano-95B-A7B on 2× RTX 5090 — The Pirate Lab">
-<meta property="og:description" content="NemoChonk-Nano-95B-A7B (Mistral 5 Nano) on 2× RTX 5090: the full model with vision on two cards, 449–541 tok/s on one stream and 262K to 1M context.">
+<meta property="og:description" content="NemoChonk-Nano-95B-A7B (Mistral 5 Nano) on 2× RTX 5090: the full model with vision on two cards, 449–541 tok/s on one stream and a native 1M context at 331–432 tok/s.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://thepiratelab.com/recipes/nemochonk-nano-2x5090">
 <meta property="og:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="NemoChonk-Nano-95B-A7B on 2× RTX 5090 — The Pirate Lab">
-<meta name="twitter:description" content="NemoChonk-Nano-95B-A7B (Mistral 5 Nano) on 2× RTX 5090: the full model with vision on two cards, 449–541 tok/s on one stream and 262K to 1M context.">
+<meta name="twitter:description" content="NemoChonk-Nano-95B-A7B (Mistral 5 Nano) on 2× RTX 5090: the full model with vision on two cards, 449–541 tok/s on one stream and a native 1M context at 331–432 tok/s.">
 <meta name="twitter:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -58,7 +58,7 @@
         <h1 class="plate-title" id="plate-title">NemoChonk-Nano-95B-A7B</h1>
         <p class="plate-binomial">Mistral 5 Nano · EXL3 trunk, with vision</p>
       </div>
-      <p class="plate-coords">2× RTX 5090 (32 GB)<br>SM_120 · TP2 · 262K CTX<br>EXL3 7/6 BPW · VISION ON</p>
+      <p class="plate-coords">2× RTX 5090 (32 GB)<br>SM_120 · TP2 · 1M CTX<br>EXL3 7/6 BPW · VISION ON</p>
     </header>
 
     <dl class="herobox-metrics">
@@ -78,9 +78,9 @@
         <dd class="hb-sub">cold 31K prompt</dd>
       </div>
       <div class="hb-metric">
-        <dt class="hb-label">Context</dt>
-        <dd class="hb-value">262K</dd>
-        <dd class="hb-sub">524K or 1M by KV profile</dd>
+        <dt class="hb-label">At 1M context</dt>
+        <dd class="hb-value">331–432 tok/s</dd>
+        <dd class="hb-sub">400&nbsp;W cap · KV in host RAM</dd>
       </div>
     </dl>
 
@@ -100,7 +100,7 @@
       </div>
     </div>
 
-    <p class="quality-gate"><span>Quality gate</span>Needle-in-a-haystack pass at 262K · vision OCR pass · EXL3 pack: KL 0.00706 against BF16 and GSM8K 99/100, measured on the one-card plate</p>
+    <p class="quality-gate"><span>Quality gate</span>Needle-in-a-haystack pass at 262K · vision OCR pass · on the one-card plate: needle at 1M, KL 0.00706 against BF16, GSM8K 99/100</p>
 
     <nav class="plate-links" aria-label="Source documents">
       <a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/recipes/nemochonk-nano-2x5090.md" target="_blank" rel="noopener">Agent runbook <svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M3 9l6-6M4.2 3H9v4.8" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -121,8 +121,8 @@
       <ul class="notes-list">
         <li>The full 95B model, its MTP drafter and the Pixtral vision tower stay resident on two 32 GB cards (<code class="nw">25.94 GiB</code> each), with every routed expert in the checkpoint's own MXFP4. One stream decodes at <strong>449–541 tok/s</strong> at 600 W, and at <code class="nw">410–493</code> with the power capped at 400 W, where the four-card plate measures <code class="nw">415–524</code>.</li>
 <li>The dense trunk runs from an EXL3 pack at 7 bits per weight (6 for the vision tower, <code class="nw">lm_head</code> and the drafter's dense layers) instead of BF16, which makes the room for vision and a long context; the pack measures <code class="nw">KL 0.00706</code> against the BF16 model. Its matrix products are <code class="nw">cubit</code>-assembled SM120 SASS kernels with <code class="nw">L2::evict_first</code> loads, up to <code class="nw">1.55×</code> faster than the compiled ones on a cold L2.</li>
-<li>Three KV profiles trade speed for context. FP8, the default, holds <code class="nw">406K</code> tokens for a 262K context. 4-bit <code class="nw">trellis-kv</code> holds <code class="nw">709K</code> tokens in VRAM for a 524K context at <code class="nw">361–470 tok/s</code>. <code class="nw">PROFILE=1m</code> keeps <code class="nw">1.38M</code> tokens in host RAM (<code class="nw">3.25 GiB</code> per card), read over PCIe, for a native 1M context; capped at 400 W it decodes at <code class="nw">331–432 tok/s</code>.</li>
-<li>On four streams the default profile holds <code class="nw">798 tok/s</code> and on eight <code class="nw">1,057</code>, and it prefills a cold 31K prompt at <code class="nw">14.7K tok/s</code>. The 600 W figures were measured with clock offsets of +300 (core) and +6000 (memory). The two cards talk over a full-duplex PCIe P2P all-reduce, unlocked on consumer RTX 5090s by <code class="nw">rtx-p2p</code> without driver patches.</li>
+<li>The context reaches a native 1M tokens: <code class="nw">PROFILE=1m</code> keeps <code class="nw">1.38M</code> tokens of 4-bit <code class="nw">trellis-kv</code> in host RAM (<code class="nw">3.25 GiB</code> per card), read over PCIe, and decodes at <code class="nw">331–432 tok/s</code> with the power capped at 400 W. Kept in VRAM, the same cache holds <code class="nw">709K</code> tokens for a 524K context at <code class="nw">361–470 tok/s</code> (600 W). FP8, the default and the fastest, holds <code class="nw">406K</code> tokens for a 262K context.</li>
+<li>On four streams the FP8 profile holds <code class="nw">798 tok/s</code> and on eight <code class="nw">1,057</code>, and it prefills a cold 31K prompt at <code class="nw">14.7K tok/s</code>. The 600 W figures were measured with clock offsets of +300 (core) and +6000 (memory). The two cards talk over a full-duplex PCIe P2P all-reduce, unlocked on consumer RTX 5090s by <code class="nw">rtx-p2p</code> without driver patches.</li>
       </ul>
       <figure class="specimen">
         <pre class="topo-art" aria-hidden="true">

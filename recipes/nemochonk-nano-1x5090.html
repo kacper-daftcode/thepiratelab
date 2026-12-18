@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NemoChonk-Nano-95B-A7B on 1× RTX 5090 — The Pirate Lab</title>
-<meta name="description" content="NemoChonk-Nano-95B-A7B (Mistral 5 Nano) on one RTX 5090: a GPU + CPU hybrid that keeps vision and a 524K context in VRAM, at 233–307 tok/s on one stream.">
+<meta name="description" content="NemoChonk-Nano-95B-A7B (Mistral 5 Nano) on one RTX 5090: a GPU + CPU hybrid with vision, 261–332 tok/s on one stream and a native 1M context at 240–301 tok/s.">
 <meta name="theme-color" content="#070907">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://thepiratelab.com/recipes/nemochonk-nano-1x5090">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <meta property="og:site_name" content="The Pirate Lab">
 <meta property="og:title" content="NemoChonk-Nano-95B-A7B on 1× RTX 5090 — The Pirate Lab">
-<meta property="og:description" content="NemoChonk-Nano-95B-A7B (Mistral 5 Nano) on one RTX 5090: a GPU + CPU hybrid that keeps vision and a 524K context in VRAM, at 233–307 tok/s on one stream.">
+<meta property="og:description" content="NemoChonk-Nano-95B-A7B (Mistral 5 Nano) on one RTX 5090: a GPU + CPU hybrid with vision, 261–332 tok/s on one stream and a native 1M context at 240–301 tok/s.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://thepiratelab.com/recipes/nemochonk-nano-1x5090">
 <meta property="og:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="NemoChonk-Nano-95B-A7B on 1× RTX 5090 — The Pirate Lab">
-<meta name="twitter:description" content="NemoChonk-Nano-95B-A7B (Mistral 5 Nano) on one RTX 5090: a GPU + CPU hybrid that keeps vision and a 524K context in VRAM, at 233–307 tok/s on one stream.">
+<meta name="twitter:description" content="NemoChonk-Nano-95B-A7B (Mistral 5 Nano) on one RTX 5090: a GPU + CPU hybrid with vision, 261–332 tok/s on one stream and a native 1M context at 240–301 tok/s.">
 <meta name="twitter:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -58,14 +58,14 @@
         <h1 class="plate-title" id="plate-title">NemoChonk-Nano-95B-A7B</h1>
         <p class="plate-binomial">Mistral 5 Nano · GPU + CPU hybrid</p>
       </div>
-      <p class="plate-coords">1× RTX 5090 (32 GB, ≥64 GB RAM)<br>SM_120 · 1 GPU · 524K CTX<br>AVX-512 VNNI · 64 GB RAM</p>
+      <p class="plate-coords">1× RTX 5090 (32 GB, ≥64 GB RAM)<br>SM_120 · 1 GPU · 1M CTX<br>AVX-512 VNNI · 64 GB RAM</p>
     </header>
 
     <dl class="herobox-metrics">
       <div class="hb-metric">
         <dt class="hb-label">1 stream</dt>
-        <dd class="hb-value">233–307 tok/s</dd>
-        <dd class="hb-sub">600&nbsp;W · 219–&#8288;274&nbsp;at 400&nbsp;W</dd>
+        <dd class="hb-value">261–332 tok/s</dd>
+        <dd class="hb-sub">600&nbsp;W · 235–&#8288;305&nbsp;at 400&nbsp;W</dd>
       </div>
       <div class="hb-metric">
         <dt class="hb-label">2 streams</dt>
@@ -74,13 +74,13 @@
       </div>
       <div class="hb-metric">
         <dt class="hb-label">Prefill</dt>
-        <dd class="hb-value">4.66K tok/s</dd>
-        <dd class="hb-sub">cold 31K prompt, 4-&#8288;bit KV</dd>
+        <dd class="hb-value">6.59K tok/s</dd>
+        <dd class="hb-sub">4.66K with the 4-&#8288;bit cache</dd>
       </div>
       <div class="hb-metric">
-        <dt class="hb-label">GPU KV cache</dt>
-        <dd class="hb-value">530K tok</dd>
-        <dd class="hb-sub">4-&#8288;bit · 1M via host RAM</dd>
+        <dt class="hb-label">At 1M context</dt>
+        <dd class="hb-value">240–301 tok/s</dd>
+        <dd class="hb-sub">600&nbsp;W · KV in host RAM</dd>
       </div>
     </dl>
 
@@ -119,10 +119,10 @@
     <article class="ledger-box">
       <h2>What makes this plate fast</h2>
       <ul class="notes-list">
-        <li>The full 95B model, with Pixtral vision, MTP drafting and every routed expert in the checkpoint's own MXFP4, on one 32 GB card and a 64 GB AVX-512 host. The GPU keeps 6,728 of the 14,848 routed experts, between 96 and 448 per layer by measured demand; the rest are computed on the CPU by AVX-512 VNNI kernels from a <code class="nw">46.2 GiB</code> store in host RAM. About 92% of the expert calls hit the GPU.</li>
+        <li>The full 95B model, with Pixtral vision, MTP drafting and every routed expert in the checkpoint's own MXFP4, on one 32 GB card and a 64 GB AVX-512 host. The GPU keeps the most used experts of every layer, 6,728 to 7,126 of 14,848 depending on the profile; the rest are computed on the CPU by AVX-512 VNNI kernels from a <code class="nw">46.2 GiB</code> store in host RAM. About 92% of the expert calls hit the GPU.</li>
 <li>A miss does not stall the step: the CPU computes the cold experts while the GPU runs the layer's attention and shared experts, which hides <code class="nw">85–93%</code> of the CPU's latency. With the CPU tier held to 14 threads, as on a 16-core Ryzen 9 9950X, the fastest profile peaks at <code class="nw">295 tok/s</code> against <code class="nw">305</code> with 30 threads (both capped at 400 W).</li>
 <li>The dense trunk is an EXL3 pack at 7 bits per weight run by <code class="nw">cubit</code>-assembled SM120 SASS kernels, and the token embeddings sit in host RAM, so the card's memory goes to experts and context. A 4-bit <code class="nw">trellis-kv</code> cache (<code class="nw">264 B</code> per token) holds <code class="nw">530K</code> tokens in VRAM, at <code class="nw">KL 0.00837</code> against the BF16 model.</li>
-<li>Two more profiles ship in the launcher. <code class="nw">PROFILE=speed</code> trades context for experts on the card (FP8 cache, 131K context): <code class="nw">261–332 tok/s</code> at 600 W, <code class="nw">235–305</code> at 400 W. <code class="nw">PROFILE=1m</code> moves the cache to host RAM for a native 1M context in <code class="nw">1.40 GiB</code> of VRAM and <code class="nw">2.71 GiB</code> of RAM; a 1M-token needle run passes at <code class="nw">2,268 tok/s</code>. The 600 W figures were measured with clock offsets of +300 (core) and +6000 (memory).</li>
+<li>Three profiles ship in the launcher. <code class="nw">PROFILE=speed</code>, the fastest, puts the most experts on the card and keeps an FP8 cache for a 131K context. The default holds a 524K context in VRAM at <code class="nw">233–307 tok/s</code>. <code class="nw">PROFILE=1m</code> moves the cache to host RAM for a native 1M context in <code class="nw">1.40 GiB</code> of VRAM and <code class="nw">2.71 GiB</code> of RAM: <code class="nw">240–301 tok/s</code>, and a 1M-token needle run passes at <code class="nw">2,268 tok/s</code>. The decode figures are at 600 W, measured with clock offsets of +300 (core) and +6000 (memory).</li>
       </ul>
       <figure class="specimen">
         <pre class="topo-art" aria-hidden="true">

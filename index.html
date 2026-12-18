@@ -311,7 +311,7 @@
           <p class="row-sub">Mistral 5 Nano · EXL3 trunk, with vision</p>
         </div>
         <p class="row-hw"><span>2× RTX 5090</span><span class="dim">32 GB</span></p>
-        <dl class="row-stats"><div class="row-stat"><dt>1 stream</dt><dd>449–541 tok/s</dd></div><div class="row-stat"><dt>8 streams</dt><dd>1,057 tok/s</dd></div><div class="row-stat"><dt>Context</dt><dd>262K</dd></div></dl>
+        <dl class="row-stats"><div class="row-stat"><dt>1 stream</dt><dd>449–541 tok/s</dd></div><div class="row-stat"><dt>8 streams</dt><dd>1,057 tok/s</dd></div><div class="row-stat"><dt>Context</dt><dd>1M</dd></div></dl>
         <div class="row-actions">
           <button type="button" class="copy-btn" data-copy-prompt="Deploy NemoChonk-Nano-95B-A7B (Turbo EXL3 + trellis-kv) on my 2× RTX 5090 (32 GB) following the vLLM-Moet recipe `recipes/nemochonk-nano-2x5090.md` from https://github.com/kacper-daftcode/vLLM-Moet.
 1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py nemochonk-nano-2x5090` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
@@ -345,7 +345,7 @@
           <p class="row-sub">Mistral 5 Nano · GPU + CPU hybrid</p>
         </div>
         <p class="row-hw"><span>1× RTX 5090</span><span class="dim">32 GB, ≥64 GB RAM</span></p>
-        <dl class="row-stats"><div class="row-stat"><dt>1 stream</dt><dd>233–307 tok/s</dd></div><div class="row-stat"><dt>2 streams</dt><dd>256 tok/s</dd></div><div class="row-stat"><dt>Context</dt><dd>524K</dd></div></dl>
+        <dl class="row-stats"><div class="row-stat"><dt>1 stream</dt><dd>261–332 tok/s</dd></div><div class="row-stat"><dt>2 streams</dt><dd>256 tok/s</dd></div><div class="row-stat"><dt>Context</dt><dd>1M</dd></div></dl>
         <div class="row-actions">
           <button type="button" class="copy-btn" data-copy-prompt="Deploy NemoChonk-Nano-95B-A7B (MoET Hybrid + EXL3 + trellis-kv) on my 1× RTX 5090 (32 GB, ≥64 GB RAM) following the vLLM-Moet recipe `recipes/nemochonk-nano-1x5090.md` from https://github.com/kacper-daftcode/vLLM-Moet.
 1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py nemochonk-nano-1x5090` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
