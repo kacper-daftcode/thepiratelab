@@ -315,24 +315,45 @@ RECIPE_META: dict[str, dict[str, Any]] = {
     },
     "nemochonk-nano-2x5090": {
         "hw_group": "rtx-5090",
-        "subtitle": "Mistral 5 Nano · all in 64 GB of VRAM",
-        "coords": "SM_120 · TP2 · 49K CTX\nFULL MTP IN 64 GB VRAM",
+        "subtitle": "Mistral 5 Nano · EXL3 trunk, with vision",
+        "coords": "SM_120 · TP2 · 262K CTX\nEXL3 7/6 BPW · VISION ON",
         "topology": "2x-pair",
-        "summary": "NemoChonk-Nano-95B-A7B (Mistral 5 Nano) on 2× RTX 5090: the full 95B model and its MTP drafter in 64 GB of VRAM, 254–393 tok/s on one stream.",
-        "stats": {"one": "254–393 tok/s", "many": (4, "534 tok/s"), "context": "49K"},
+        "summary": "NemoChonk-Nano-95B-A7B (Mistral 5 Nano) on 2× RTX 5090: the full model with vision on two cards, 410–493 tok/s on one stream and 262K to 1M context.",
+        "stats": {"one": "410–493 tok/s", "many": (8, "1,057 tok/s"), "context": "262K"},
         "hb_metrics": [
-            ("1 stream", "254–393 tok/s", "153.8 decode steps/s"),
-            ("4 streams", "534 tok/s", "843 on GSM8K at 8 streams"),
-            ("Prefill", "13.4K tok/s", "cold 47K-token prompt"),
-            ("VRAM per GPU", "28.4 GiB", "whole model + MTP drafter"),
+            ("1 stream", "410–493 tok/s", "400 W; overclocked 449–541"),
+            ("8 streams", "1,057 tok/s", "at 600 W, overclocked"),
+            ("Prefill", "14.7K tok/s", "31K prompt, overclocked"),
+            ("Context", "262K", "524K or 1M by KV profile"),
         ],
         "notes": [
-            "The full 95B model and its MTP drafter stay resident in two 32 GB cards (<code>28.4 GiB</code> each) with no CPU offload: dropping two unused MTP placeholder tensors removes the <code>1.50 GiB</code> load-time spike that otherwise does not fit.",
-            "A native two-card all-reduce: single-peer, full-duplex PCIe P2P with the wide-residual update fused in, bit-exact with NCCL at all 64 batch sizes.",
-            "Decode runs at <strong>135.5 steps/s</strong> against <code>81.7</code> for a plain port with the same three draft tokens (400 W cap). Two draft tokens raise it to <code>153.8 steps/s</code>, the setting behind the figures above.",
-            "Two presets: the BF16 trunk for speed (<code>49K</code> context), or the MXFP8 trunk with an NVFP4 draft head for room (<code>93K</code> KV tokens, <code>65K</code> context, <code>126.8 steps/s</code>). GSM8K is <code>99/100</code> on both.",
+            "The full 95B model, its MTP drafter and the Pixtral vision tower stay resident on two 32 GB cards (<code>25.94 GiB</code> each), with every routed expert in the checkpoint's own MXFP4. At a 400 W cap one stream decodes at <strong>410–493 tok/s</strong>, close to the four-card plate's <code>415–524</code>.",
+            "The dense trunk runs from an EXL3 pack at 7 bits per weight (6 for the vision tower, <code>lm_head</code> and the drafter's dense layers) instead of BF16, which makes the room for vision and a long context; the pack measures <code>KL 0.00706</code> against the BF16 model. Its matrix products are <code>cubit</code>-assembled SM120 SASS kernels with <code>L2::evict_first</code> loads, up to <code>1.55×</code> faster than the compiled ones on a cold L2.",
+            "Three KV profiles trade speed for context, here at 400 W. FP8, the default, holds <code>406K</code> tokens for a 262K context. 4-bit <code>trellis-kv</code> holds <code>709K</code> tokens in VRAM for a 524K context at <code>330–437 tok/s</code>. <code>PROFILE=1m</code> keeps <code>1.38M</code> tokens in host RAM (<code>3.25 GiB</code> per card), read over PCIe, for a native 1M context at <code>331–432 tok/s</code>.",
+            "With the power limit raised to 600 W and the clocks offset (<code>+300</code> core, <code>+6000</code> memory) the default profile reaches <code>449–541 tok/s</code> on one stream, <code>798</code> on four and <code>1,057</code> on eight. The two cards talk over a full-duplex PCIe P2P all-reduce, unlocked on consumer RTX 5090s by <code>rtx-p2p</code> without driver patches.",
         ],
-        "quality_gate": "GSM8K 99/100 · needle-in-a-haystack 2/2 up to 41K (49K with the MXFP8 trunk) · tool calling passes",
+        "quality_gate": "Needle-in-a-haystack pass at 262K · vision OCR pass · EXL3 pack: KL 0.00706 against BF16 and GSM8K 99/100, measured on the one-card plate",
+    },
+    "nemochonk-nano-1x5090": {
+        "hw_group": "rtx-5090",
+        "subtitle": "Mistral 5 Nano · GPU + CPU hybrid",
+        "coords": "SM_120 · 1 GPU · 524K CTX\nAVX-512 VNNI · 64 GB RAM",
+        "topology": "1x-5090-hybrid",
+        "summary": "NemoChonk-Nano-95B-A7B (Mistral 5 Nano) on one RTX 5090: a GPU + CPU hybrid that keeps vision and a 524K context in VRAM, at 219–274 tok/s on one stream.",
+        "stats": {"one": "219–274 tok/s", "many": (2, "256 tok/s"), "context": "524K"},
+        "hb_metrics": [
+            ("1 stream", "219–274 tok/s", "400 W; overclocked 233–307"),
+            ("2 streams", "256 tok/s", "aggregate on GSM8K-100"),
+            ("Prefill", "4.66K tok/s", "cold 31K prompt, 4-bit KV"),
+            ("GPU KV cache", "530K tok", "4-bit · 1M via host RAM"),
+        ],
+        "notes": [
+            "The full 95B model, with Pixtral vision, MTP drafting and every routed expert in the checkpoint's own MXFP4, on one 32 GB card and a 64 GB AVX-512 host. Each layer keeps 232 of its 512 experts on the GPU; the rest are computed on the CPU by AVX-512 VNNI kernels from a <code>46.2 GiB</code> store in host RAM. About 92% of the expert calls hit the GPU.",
+            "A miss does not stall the step: the CPU computes the cold experts while the GPU runs the layer's attention and shared experts, which hides <code>85–93%</code> of the CPU's latency. With the CPU tier held to 14 threads, as on a 16-core Ryzen 9 9950X, the fastest profile peaks at <code>295 tok/s</code> against <code>305</code> with 30 threads.",
+            "The dense trunk is an EXL3 pack at 7 bits per weight run by <code>cubit</code>-assembled SM120 SASS kernels, and the token embeddings sit in host RAM, so the card's memory goes to experts and context. A 4-bit <code>trellis-kv</code> cache (<code>264 B</code> per token) holds <code>530K</code> tokens in VRAM, at <code>KL 0.00837</code> against the BF16 model.",
+            "Two more profiles ship in the launcher. <code>PROFILE=speed</code> trades context for experts on the card (FP8 cache, 131K context): <code>235–305 tok/s</code> at 400 W, <code>261–332</code> overclocked to 600 W. <code>PROFILE=1m</code> moves the cache to host RAM for a native 1M context in <code>1.40 GiB</code> of VRAM and <code>2.71 GiB</code> of RAM; a 1M-token needle run passes at <code>2,268 tok/s</code>.",
+        ],
+        "quality_gate": "GSM8K 99/100 · KL 0.00837 against the BF16 model · needle-in-a-haystack 4/4 up to 490K, 1M with host RAM · vision OCR and tool calling pass",
     },
     # --- plates from catalog.local.json (engines outside vLLM-Moet); their summary and quality
     #     gate live in that file ---
@@ -367,6 +388,7 @@ INDEX_ORDER = [
     "nemochonk-flash-4xpro6000",   # Mistral 5: Flash, then Nano
     "nemochonk-nano-4x5090",
     "nemochonk-nano-2x5090",
+    "nemochonk-nano-1x5090",
     "glm53-exl3-8xpro6000",        # the largest models: 753B, then 1T+
     "glm53-exl3-4xpro6000",
     "kimi-k31-8xb300",
@@ -811,8 +833,10 @@ def build_recipe_page(
     title = plate_title(rec)
 
     def annotation(text: str) -> str:
-        """An annotation may wrap in a narrow cell, but not between a number and what it counts."""
-        return re.sub(r"(?<=\d) (?=[A-Za-zµ])", "&nbsp;", esc(text))
+        """An annotation may wrap in a narrow cell, but not between a number and what it counts, and
+        not inside a range or a compound ('449–541', '4-bit'): a word joiner follows their dash."""
+        text = re.sub(r"(?<=\d) (?=[A-Za-zµ])", "&nbsp;", esc(text))
+        return re.sub(r"(?<=\w)([-–])(?=\w)", r"\1&#8288;", text)
 
     hb_html = "".join(
         f"""

@@ -75,7 +75,7 @@
       <div class="hb-metric">
         <dt class="hb-label">Prefill</dt>
         <dd class="hb-value">19.3K tok/s</dd>
-        <dd class="hb-sub">cold 47K-token prompt</dd>
+        <dd class="hb-sub">cold 47K-&#8288;token prompt</dd>
       </div>
       <div class="hb-metric">
         <dt class="hb-label">GPU KV cache</dt>
@@ -91,7 +91,7 @@
       </div>
       <pre class="prompt-body" id="agent-prompt-text" tabindex="0">Deploy NemoChonk-Nano-95B-A7B (Mistral 5) on my 4× RTX 5090 (32 GB) following the vLLM-Moet recipe `recipes/nemochonk-nano-4x5090.md` from https://github.com/kacper-daftcode/vLLM-Moet.
 1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py nemochonk-nano-4x5090` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
-2. Build `Dockerfile.sm120-nemochonk` locally as `vllm-moet-sm120:nemochonk-nano-r4` (this recipe has no pre-built image).
+2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:nemochonk-nano-r5` (fallback: build `Dockerfile.sm120-nemochonk-1gpu`).
 3. Download `mistralai/NemoChonk-Nano-95B-A7B-Preview` from HuggingFace.
 4. Launch `docker/sm120/run-nemochonk-nano.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py nemochonk-nano-4x5090 --url &lt;server-url&gt;`.</pre>
       <div class="prompt-foot">
@@ -148,8 +148,8 @@
       <h2>Artifact &amp; host manifest</h2>
       <table class="spec-table">
         <tr><th scope="row">Hardware</th><td>4× RTX 5090 (32 GB)</td></tr>
-        <tr><th scope="row">Image</th><td><code>vllm-moet-sm120:nemochonk-nano-r4</code> <span class="dim">(built&nbsp;locally)</span></td></tr>
-        <tr><th scope="row">Dockerfile</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/Dockerfile.sm120-nemochonk" target="_blank" rel="noopener">Dockerfile.sm120-nemochonk</a></td></tr>
+        <tr><th scope="row">GHCR image</th><td><code>ghcr.io/kacper-daftcode/vllm-moet:nemochonk-nano-r5</code></td></tr>
+        <tr><th scope="row">Dockerfile</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/Dockerfile.sm120-nemochonk-1gpu" target="_blank" rel="noopener">Dockerfile.sm120-nemochonk-1gpu</a></td></tr>
         <tr><th scope="row">Launcher</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/docker/sm120/run-nemochonk-nano.sh" target="_blank" rel="noopener">docker/sm120/run-nemochonk-nano.sh</a></td></tr>
         <tr><th scope="row">Hugging Face</th><td><a href="https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview" target="_blank" rel="noopener">mistralai/NemoChonk-Nano-95B-A7B-Preview</a> <span class="dim">(64 GB)</span></td></tr>
         <tr><th scope="row">Host RAM</th><td>64 GiB min &middot; 128 GiB recommended</td></tr>

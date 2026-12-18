@@ -77,7 +77,7 @@ The numbers on the HeavyMetal plate are the ones its README publishes for releas
 
 ## Order of the index
 
-The lab's best results come first, and the heading of the index says so ("I–XIV · best first").
+The lab's best results come first, and the heading of the index says so ("best first").
 The order is editorial and kept by hand in `INDEX_ORDER` (`build_site.py`), whatever order the
 catalogs keep. It is not computed, because no single figure ranks a 35B model on one card against a
 1T+ model on eight: sorted by decode speed, the index put the first above both 1T+ plates and
