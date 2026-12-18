@@ -272,6 +272,29 @@ RECIPE_META: dict[str, dict[str, Any]] = {
             "Companion opt-in <code>sm_103a</code> toolkit in <code>tools/k3_b300/</code> &amp; <code>docs/sm103a-microarch.md</code>: Q11/Q12 HBM3e VMM compression, safe <code>48 MiB</code> L2 persist cap (below the <code>63.25 MiB</code> 8/16-way half-L2 cliff), <code>cubit</code> Mode A/B scheduling, and 29-rule SASS auditor.",
         ],
     },
+    "nemochonk-flash-4xpro6000": {
+        "hw_group": "4x-pro6000",
+        "binomial": "NemoChonk-Flash-422B-A24B · Mistral 5 sm_120 Native (-r8)",
+        "coords": "SM_120 · TP4 · 1M CTX (1.70× VRAM)\n40 GDP + 12 DSA + 36 MXFP4 MOE",
+        "topology": "4x-ring",
+        "stats_short": [
+            ("C=1 Decode", "251–307 tok/s"),
+            ("C=8 / PF", "656 / 8.58K"),
+            ("GSM8K", "99/100 (99.0%)"),
+        ],
+        "hb_metrics": [
+            ("Decode · C=1", "251–291 tok/s", "95.4 steps/s (k=3) · 306.5 pk (k=4)"),
+            ("Decode · C=8", "655.8 tok/s", "481–496 @ C=4 · 699 GSM8K agg"),
+            ("Cold Prefill", "8.58K tok/s", "0-SM CE-ALT on x8+3×x16 PCIe5"),
+            ("GPU KV Pool", "1.79M tok", "1M ctx · 1.70× full 1M in VRAM"),
+        ],
+        "notes": [
+            "Day-0 port of Mistral 5 Flash (422B-A24B: 40 rank-3 Householder GDP + 12 DSA sparse-MQA + 36 MXFP4 latent MoE + 3-stream Wide Residual + Pixtral vision + MTP, 100% BF16 trunk) to 4× RTX PRO 6000 (<code>sm_120</code>), hitting <strong>95% of achievable GDDR7 memory bandwidth</strong> (<code>95.4 steps/s</code>, <code>10.48 ms/step</code>, <strong>+48.8%</strong> vs stock SM120).",
+            "Five native <code>sm_120a</code> CUDA engines: W4A8 <code>mma.sync kind::mxf8f6f4</code> MoE V2 with fused <code>clamped_relu2</code>+MXFP8 quant &amp; VMM scale compression; fused rank-3 Householder FP32 GDP decode (<code>3.8×</code>) + <code>w_decay_beta</code> (<code>11.5×</code>) &amp; <code>moe.gate</code> <code>cublasGemmEx</code> (<code>6.0×</code>); multi-width (<code>H=5632/1536</code>) Wave-2 PDL P2P AR + fused P2P AR+Wide-Residual (<code>2.21×</code>, bit-exact <code>M=1,4</code>) + <code>4.6 µs</code> single-CTA P2P local-argmax All-Gather; Zero-Plane <code>12+4</code> BF16 on trunk &amp; target <code>lm_head</code>; and <strong>100% lossless</strong> <code>draft_lm_head_quantization=&quot;nvfp4&quot;</code> (<code>124.9 µs</code>, <code>2.70×</code> vs ZPlane) verified by exact BF16 target.",
+            "Topology-aware 0-SM asymmetric Copy-Engine All-Reduce (<code>CE-ALT</code>, <code>1.21×</code> standalone vs NCCL) overlapped with <code>late_fork</code> Shortcut MoE, <code>shared_experts</code>, and <code>routed_epilogue</code> pushes cold prefill to <strong>8.58K tok/s</strong> even over asymmetric <code>1× x8 + 3× x16</code> PCIe Gen5.",
+            "Certified across all gates: <strong>GSM8K <code>99/100</code> (99.0%)</strong> on both BF16 and NVFP4 draft (identical single miss), <strong>3/3 NIAH to 250K</strong>, Tool Calling &amp; Pixtral Vision PASS, <strong><code>47/47</code> sections (<code>25,544/25,544</code> insns) PASS <code>cubit roundtrip-strict</code></strong>, surgical <code>sasskit</code>/<code>physopt</code> 5-SO patch (<code>473</code> sites, <code>0</code> rollbacks, <code>0</code> bit diffs), and <code>0</code> NVRM Xids.",
+        ],
+    },
     # --- plates from catalog.local.json (engines outside vLLM-Moet) ---
     "heavymetal-m5max": {
         "hw_group": "apple-silicon",
