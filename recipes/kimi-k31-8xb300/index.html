@@ -91,7 +91,7 @@
       </div>
       <pre class="prompt-body" id="agent-prompt-text" tabindex="0">Deploy Kimi-K3.1-Pro (+ DSpark) on my 8× B300 HGX (275 GiB HBM3e) following the vLLM-Moet recipe `recipes/kimi-k31-8xb300.md` from https://github.com/kacper-daftcode/vLLM-Moet.
 1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py kimi-k31-8xb300` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
-2. Build `Dockerfile.b300-k31` locally (pre-built `ghcr.io/kacper-daftcode/vllm-moet:k31-b300-r3a` is pending upload).
+2. Build `Dockerfile.b300-k31` locally as `vllm-moet-b300:k31-266e88c0-r3a` (this recipe has no pre-built image).
 3. Download `moonshotai/Kimi-K3.1-Pro, Inferact/Kimi-K3.1-Pro-DSpark-preview` from HuggingFace.
 4. Launch `docker/b300/run-k3.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py kimi-k31-8xb300 --url &lt;server-url&gt;`.</pre>
       <div class="prompt-foot">
@@ -148,7 +148,7 @@
       <h2>Artifact &amp; host manifest</h2>
       <table class="spec-table">
         <tr><th scope="row">Hardware</th><td>8× B300 HGX (275 GiB HBM3e)</td></tr>
-        <tr><th scope="row">GHCR image</th><td><code>ghcr.io/kacper-daftcode/vllm-moet:k31-b300-r3a</code> <span class="dim">(pending upload &mdash; build locally)</span></td></tr>
+        <tr><th scope="row">Image</th><td><code>vllm-moet-b300:k31-266e88c0-r3a</code> <span class="dim">(built&nbsp;locally)</span></td></tr>
         <tr><th scope="row">Dockerfile</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/Dockerfile.b300-k31" target="_blank" rel="noopener">Dockerfile.b300-k31</a></td></tr>
         <tr><th scope="row">Launcher</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/docker/b300/run-k3.sh" target="_blank" rel="noopener">docker/b300/run-k3.sh</a></td></tr>
         <tr><th scope="row">Hugging Face</th><td><a href="https://huggingface.co/moonshotai/Kimi-K3.1-Pro" target="_blank" rel="noopener">moonshotai/Kimi-K3.1-Pro</a> <span class="dim">(600 GB)</span><br><a href="https://huggingface.co/Inferact/Kimi-K3.1-Pro-DSpark-preview" target="_blank" rel="noopener">Inferact/Kimi-K3.1-Pro-DSpark-preview</a> <span class="dim">(12 GB)</span></td></tr>

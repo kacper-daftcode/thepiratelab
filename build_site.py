@@ -608,10 +608,10 @@ def build_agent_prompt(rec: dict[str, Any]) -> str:
             f"2. Pull the pre-built image `{docker['ghcr_image']}` "
             f"(fallback: build `{docker['dockerfile']}`)."
         )
-    else:
+    else:  # `ghcr_published: false` in the catalog: the recipe is built on the host
         img_step = (
-            f"2. Build `{docker['dockerfile']}` locally "
-            f"(pre-built `{docker['ghcr_image']}` is pending upload)."
+            f"2. Build `{docker['dockerfile']}` locally as `{docker['local_tag']}` "
+            f"(this recipe has no pre-built image)."
         )
     return (
         f"Deploy {RECIPE_META[rec['id']].get('name', rec['name'])} on my {rec['hardware']} following the vLLM-Moet recipe "
@@ -875,12 +875,13 @@ def build_recipe_page(
         ]
         doc_labels = ("Agent runbook", "Technical reference", "Benchmark record")
         docker = rec["docker"]
-        ghcr_cell = f'<code>{esc(docker["ghcr_image"])}</code>'
-        if not docker.get("ghcr_published", True):
-            ghcr_cell += ' <span class="dim">(pending upload &mdash; build locally)</span>'
+        if docker.get("ghcr_published", True):
+            image_row = ("GHCR image", f'<code>{esc(docker["ghcr_image"])}</code>')
+        else:  # no pre-built image: the tag the Dockerfile is built as, not one that cannot be pulled
+            image_row = ("Image", f'<code>{esc(docker["local_tag"])}</code> <span class="dim">(built&nbsp;locally)</span>')
         manifest = [
             ("Hardware", esc(rec["hardware"])),
-            ("GHCR image", ghcr_cell),
+            image_row,
             ("Dockerfile", f'<a href="{repo_base}/{esc(docker["dockerfile"])}" target="_blank" rel="noopener">{esc(docker["dockerfile"])}</a>'),
             ("Launcher", f'<a href="{repo_base}/{esc(docker["launcher"])}" target="_blank" rel="noopener">{esc(docker["launcher"])}</a>'),
             ("Hugging Face", hf_html),
