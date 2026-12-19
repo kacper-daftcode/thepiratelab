@@ -64,7 +64,8 @@
         });
         let shown = 0;
         rows.forEach((row) => {
-          const match = group === "all" || row.getAttribute("data-hw") === group;
+          // data-hw lists every GPU type the plate runs on
+          const match = group === "all" || (row.getAttribute("data-hw") || "").split(" ").includes(group);
           row.hidden = !match;
           if (match) shown += 1;
         });

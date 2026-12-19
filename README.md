@@ -70,8 +70,8 @@ engine for Apple Silicon. Such an entry sets `engine`, `repo_url` and `install` 
 and carries its own `agent_prompt`; the plate then links to that repo's documents and shows a host
 manifest for an engine built on the machine (memory per profile, system, licence) instead of a
 container manifest. To add one: an entry in `catalog.local.json`, its `RECIPE_META` block and its
-place in `INDEX_ORDER` in `build_site.py`, a hardware group in `HW_FILTERS`, and a topology specimen
-in `gen_ascii_plates.py`.
+place in `INDEX_ORDER` in `build_site.py`, a GPU type in `HW_FILTERS` when its hardware is a new one
+([Hardware filter](#hardware-filter)), and a topology specimen in `gen_ascii_plates.py`.
 
 The numbers on the HeavyMetal plate are the ones its README publishes for release v0.2.0
 (*Measured Silicon Performance*, Apple M5 Max, 128 GB) and `docs/ARCHITECTURE.md`.
@@ -94,6 +94,15 @@ scattered the plates of one model across the list.
 
 `lint_order()` checks the last two. A plate's numeral is its position, so it moves when a plate is
 placed above it: link to a plate by its id (`/recipes/<id>`), never by its number.
+
+## Hardware filter
+
+The filters above the index are GPU types (`RTX PRO 6000`, `RTX 5090`, `B300`, `Apple Silicon`),
+never a type with a number of cards: a bar that mixes the two leaves plates out of the filters they
+belong to. A plate is listed under every type its hardware line names, so a recipe for RTX 5090s or
+RTX PRO 6000s is found under both. `HW_FILTERS` (`build_site.py`) holds the types and the words of a
+hardware line that name them; nothing is kept per plate, and the build stops on a plate that no
+filter finds.
 
 ## Editorial rules
 

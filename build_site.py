@@ -46,7 +46,6 @@ FONTS_HEAD = (
 # the house style in README.md ("Editorial rules") and is checked by lint_editorial() below: the
 # build stops rather than publish a plate that breaks it.
 #
-#   hw_group      key of HW_FILTERS (the hardware filter of the index)
 #   subtitle      the italic line under the model name: what this plate is, in a few words
 #   coords        two lines of tracked metadata for the head of the plate
 #   topology      key of "topologies" in assets/plates.json (the specimen figure)
@@ -61,7 +60,6 @@ FONTS_HEAD = (
 #                 prompt uses instead
 RECIPE_META: dict[str, dict[str, Any]] = {
     "deepseek-v41-4xpro6000": {
-        "hw_group": "4x-pro6000",
         "subtitle": "Official checkpoint on native sm_120",
         "coords": "SM_120 · TP4 · 512K CTX\nDSPARK K=7 · REBAR 128G",
         "topology": "4x-ring",
@@ -82,7 +80,6 @@ RECIPE_META: dict[str, dict[str, Any]] = {
         "quality_gate": "GSM8K-200 198/200 (99.0%) · needle-in-a-haystack 6/6 up to 400K · greedy decoding deterministic 4/4",
     },
     "deepseek-v41-hybrid-5090": {
-        "hw_group": "rtx-5090",
         "subtitle": "MoET GPU + CPU hybrid",
         "coords": "SM_120 · AVX-512 · 512K CTX\n128–512 GB RAM · NVME TIERS",
         "topology": "hybrid-5090",
@@ -103,7 +100,6 @@ RECIPE_META: dict[str, dict[str, Any]] = {
         "quality_gate": "Bit-exact against the all-GPU path (0 mismatches) · HumanEval 160/164 · MATH-500 level 5 55/60",
     },
     "glm53-exl3-4xpro6000": {
-        "hw_group": "4x-pro6000",
         "subtitle": "753B · EXL3 3.08 bpw · four cards",
         "coords": "SM_120 · TP4×PP1 · DCP=2\n750K CTX · EXL3ARENA 128M",
         "topology": "4x-ring",
@@ -124,7 +120,6 @@ RECIPE_META: dict[str, dict[str, Any]] = {
         "quality_gate": "Needle-in-a-haystack 3/3 at 500K and 750K · 7.54% lower KL than the 3.24 bpw pack",
     },
     "glm53-exl3-8xpro6000": {
-        "hw_group": "8x-pro6000",
         "subtitle": "753B · EXL3 3.08 bpw · eight cards",
         "coords": "SM_120 · TP4×PP2 · DCP=1\n1M CTX · 2.91M+4.53M KV",
         "topology": "8x-hypercube",
@@ -145,7 +140,6 @@ RECIPE_META: dict[str, dict[str, Any]] = {
         "quality_gate": "Needle-in-a-haystack 3/3 at 229K (41.7 s) · 7.54% lower KL than the 3.24 bpw pack",
     },
     "kimi-k31-hybrid-8xpro6000": {
-        "hw_group": "8x-pro6000",
         "name": "Kimi-K3.1-Pro (Hybrid + DSpark)",
         "subtitle": "1T+ hybrid MoE over PCIe",
         "coords": "SM_120 · TP8 · 524K CTX\nHYPERCUBE · 1.45M GPU KV",
@@ -167,7 +161,6 @@ RECIPE_META: dict[str, dict[str, Any]] = {
         "quality_gate": "Output parity 6/6 exact on held-out prompts (615/615 and 397/397) · 0 bit differences",
     },
     "qwen4-35b-exl3-1x5090": {
-        "hw_group": "rtx-5090",
         "subtitle": "EXL3 5.75-d7 · 4-bit trellis-kv",
         "coords": "SM_120 · COLD-RAM UVA\n1M CTX ON A 64 GB RAM PC",
         "topology": "1x-5090-uva",
@@ -188,7 +181,6 @@ RECIPE_META: dict[str, dict[str, Any]] = {
         "quality_gate": "KL 0.01184, 19% below the official FP8 + NVFP4 KV stack (2.22× lower KV-only KL) · needle retrieval at 1M tokens",
     },
     "qwen38-flash-4xpro6000": {
-        "hw_group": "4x-pro6000",
         "subtitle": "177B-A6B · bit-exact sm_120 decode",
         "coords": "SM_120 · TP4 · 256K CTX\n98.5 STEPS/S · BIT-EXACT",
         "topology": "4x-ring",
@@ -209,7 +201,6 @@ RECIPE_META: dict[str, dict[str, Any]] = {
         "quality_gate": "Bit-exact against the reference Triton FP8 MoE (0 differing elements) · needle retrieval at 27.6K and 91.9K",
     },
     "ripple-65b-4xpro6000": {
-        "hw_group": "4x-pro6000",
         "subtitle": "Dense 65B + DFlash2 drafter",
         "coords": "SM_120 · TP4 · 512K CTX\nDYN K=15/11/7 · UBATCH=2",
         "topology": "4x-ring",
@@ -230,7 +221,6 @@ RECIPE_META: dict[str, dict[str, Any]] = {
         "quality_gate": "GSM8K-200 194/200 · needle-in-a-haystack 6/6 up to 399K · all-reduce bit-exact with NCCL",
     },
     "inkling2-4xpro6000": {
-        "hw_group": "4x-pro6000",
         "subtitle": "594B MoE · sm_100 → sm_120 port",
         "coords": "SM_120 · TP4 EP · 65K CTX\nON-THE-FLY MXFP6 L40–47",
         "topology": "4x-ring",
@@ -251,7 +241,6 @@ RECIPE_META: dict[str, dict[str, Any]] = {
         "quality_gate": "GSM8K-200 194/200 (195/200 with the released weights) · needle-in-a-haystack 4/4 at 58K",
     },
     "kimi-k31-8xb300": {
-        "hw_group": "8x-b300",
         "subtitle": "sm_103a · 148-SM decode unlock",
         "coords": "SM_103A · TP8 · DCP8\n1M CTX · 15.07M GPU KV",
         "topology": "8x-b300",
@@ -272,7 +261,6 @@ RECIPE_META: dict[str, dict[str, Any]] = {
         "quality_gate": "GSM8K-200 196/200 (stock 197/200) · prefix-cache hits and multi-turn acceptance identical to stock",
     },
     "nemochonk-flash-4xpro6000": {
-        "hw_group": "4x-pro6000",
         "subtitle": "Mistral 5 Flash · native sm_120",
         "coords": "SM_120 · TP4 · 1M CTX\n40 GDP · 12 DSA · 36 MOE",
         "topology": "4x-ring",
@@ -293,7 +281,6 @@ RECIPE_META: dict[str, dict[str, Any]] = {
         "quality_gate": "GSM8K 99/100 (99.0%) · needle-in-a-haystack 3/3 up to 250K · tool calling and Pixtral vision pass",
     },
     "nemochonk-nano-2x5090": {
-        "hw_group": "rtx-5090",
         "subtitle": "Mistral 5 Nano · EXL3 trunk, with vision",
         "coords": "SM_120 · TP2 · 1M CTX\nEXL3 7/6 BPW · VISION ON",
         "topology": "2x-pair",
@@ -314,7 +301,6 @@ RECIPE_META: dict[str, dict[str, Any]] = {
         "quality_gate": "Needle-in-a-haystack pass at 262K · vision OCR pass · on the one-card plate: needle at 1M, KL 0.00706 against BF16, GSM8K 99/100",
     },
     "nemochonk-nano-1x5090": {
-        "hw_group": "rtx-5090",
         "subtitle": "Mistral 5 Nano · GPU + CPU hybrid",
         "coords": "SM_120 · 1 GPU · 1M CTX\nAVX-512 VNNI · 64 GB RAM",
         "topology": "1x-5090-hybrid",
@@ -337,7 +323,6 @@ RECIPE_META: dict[str, dict[str, Any]] = {
     # --- plates from catalog.local.json (engines outside vLLM-Moet); their summary and quality
     #     gate live in that file ---
     "heavymetal-m5max": {
-        "hw_group": "apple-silicon",
         "subtitle": "Native Metal 4.1 engine for Apple Silicon",
         "coords": "METAL 4.1 · NAX · 40 GPU CORES\n1M CTX · HMQ V2 FULL + LITE",
         "topology": "m5max-unified",
@@ -625,13 +610,21 @@ def build_agent_prompt(rec: dict[str, Any]) -> str:
     )
 
 
+# The hardware filter of the index: one entry per GPU type and never a number of cards, so that
+# every plate is found the same way. A plate is listed under every type its hardware line names
+# ("1–4× RTX 5090 (32 GB) / 1–2× PRO 6000" under two of them); hw_groups() reads that from the
+# catalogs. (key, label of the filter, the words of a hardware line that name the type)
 HW_FILTERS = [
-    ("4x-pro6000", "4× PRO 6000"),
-    ("8x-pro6000", "8× PRO 6000"),
-    ("rtx-5090", "RTX 5090"),
-    ("8x-b300", "8× B300"),
-    ("apple-silicon", "Apple Silicon"),
+    ("rtx-pro-6000", "RTX PRO 6000", "PRO 6000"),
+    ("rtx-5090", "RTX 5090", "RTX 5090"),
+    ("b300", "B300", "B300"),
+    ("apple-silicon", "Apple Silicon", "Apple"),
 ]
+
+
+def hw_groups(rec: dict[str, Any]) -> list[str]:
+    """The filters a plate is listed under: every GPU type its hardware line names."""
+    return [key for key, _, words in HW_FILTERS if words in rec["hardware"]]
 
 PRINCIPLES = [
     (
@@ -664,14 +657,15 @@ PRINCIPLES = [
 def build_index(recipes: list[dict[str, Any]], plates: dict[str, Any]) -> str:
     """The home page. `recipes` arrive in index order (see index_order)."""
     n = len(recipes)
-    counts: dict[str, int] = {key: 0 for key, _ in HW_FILTERS}
+    counts: dict[str, int] = {key: 0 for key, _, _ in HW_FILTERS}
 
     rows_html: list[str] = []
     for idx, rec in enumerate(recipes):
         rid = rec["id"]
         meta = RECIPE_META[rid]
-        hw_g = meta["hw_group"]
-        counts[hw_g] = counts.get(hw_g, 0) + 1
+        groups = hw_groups(rec)
+        for key in groups:
+            counts[key] += 1
         numeral = roman(idx + 1)
         title = plate_title(rec)
         prompt = build_agent_prompt(rec)
@@ -679,7 +673,7 @@ def build_index(recipes: list[dict[str, Any]], plates: dict[str, Any]) -> str:
             f'<div class="row-stat"><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>' for k, v in plate_stats(meta)
         )
         rows_html.append(f"""
-      <li class="plate-row" data-hw="{esc(hw_g)}">
+      <li class="plate-row" data-hw="{esc(' '.join(groups))}">
         <span class="row-num" aria-hidden="true">{numeral}</span>
         <div class="row-name">
           <h3 class="row-title"><a href="recipes/{esc(rid)}.html"><span class="visually-hidden">Plate {numeral}: </span>{esc(title)}</a></h3>
@@ -695,8 +689,8 @@ def build_index(recipes: list[dict[str, Any]], plates: dict[str, Any]) -> str:
 
     filters_html = f'<button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">All <sup>{n}</sup></button>' + "".join(
         f'<button type="button" class="filter-btn" data-filter="{key}" aria-pressed="false">{esc(label)} <sup>{counts[key]}</sup></button>'
-        for key, label in HW_FILTERS
-        if counts.get(key)
+        for key, label, _ in HW_FILTERS
+        if counts[key]
     )
 
     principles_html = "".join(
@@ -1092,7 +1086,6 @@ def summary(rec: dict[str, Any]) -> str:
 def lint_editorial(recipes: list[dict[str, Any]], plates: dict[str, Any]) -> list[str]:
     """Every way the public copy of the plates breaks the house style (README.md, 'Editorial rules')."""
     problems: list[str] = []
-    hw_groups = {key for key, _ in HW_FILTERS}
 
     for rec in recipes:
         rid = rec["id"]
@@ -1111,8 +1104,8 @@ def lint_editorial(recipes: list[dict[str, Any]], plates: dict[str, Any]) -> lis
             if not prose and (hit := SHORTHAND.search(text)):
                 flag(field, f"{hit.group(0)!r} is lab shorthand, spell it out: {text!r}")
 
-        if meta["hw_group"] not in hw_groups:
-            flag("hw_group", f"{meta['hw_group']!r} is not in HW_FILTERS")
+        if not hw_groups(rec):
+            flag("hardware", f"{rec['hardware']!r} names no GPU type of HW_FILTERS; add its type there")
         if meta["topology"] not in plates["topologies"]:
             flag("topology", f"{meta['topology']!r} is not a specimen in assets/plates.json")
 
