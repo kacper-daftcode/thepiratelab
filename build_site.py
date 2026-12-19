@@ -292,27 +292,6 @@ RECIPE_META: dict[str, dict[str, Any]] = {
         ],
         "quality_gate": "GSM8K 99/100 (99.0%) · needle-in-a-haystack 3/3 up to 250K · tool calling and Pixtral vision pass",
     },
-    "nemochonk-nano-4x5090": {
-        "hw_group": "rtx-5090",
-        "subtitle": "Mistral 5 Nano · 1M context and vision",
-        "coords": "SM_120 · TP4 · 1M CTX\n32 GDP · 8 DSA · 28 MOE",
-        "topology": "4x-ring",
-        "summary": "NemoChonk-Nano-95B-A7B (Mistral 5 Nano) on 4× RTX 5090: 415–524 tok/s on one stream and 1,392 tok/s on 16, with a 1M-token context and Pixtral vision.",
-        "stats": {"one": "415–524 tok/s", "many": (16, "1,392 tok/s"), "context": "1M"},
-        "hb_metrics": [
-            ("1 stream", "415–524 tok/s", "400 W cap · 207.7 steps/s"),
-            ("16 streams", "1,392 tok/s", "1,146 at 8, 2 draft tokens"),
-            ("Prefill", "19.3K tok/s", "cold 47K-token prompt"),
-            ("GPU KV cache", "1.09M tok", "1M context + vision"),
-        ],
-        "notes": [
-            "Mistral 5 Nano (95.2B total, 6.7B active: 32 Householder GDP layers, 8 sparse-MQA layers, 28 MXFP4 routed-MoE layers) on four consumer cards: decode runs at <strong>207.7 steps/s</strong> against <code>102.1</code> for a plain <code>sm_120</code> port, both at a 400 W cap.",
-            "Serving the checkpoint's own BF16 trunk replaces 106 small-batch MXFP8 linear calls per step (<code>15.6 µs</code> each) with cuBLAS BF16 (<code>4.8 µs</code>): <code>170.5</code> to <code>195.4 steps/s</code>, with the weights exactly as released.",
-            "Three kernels close the rest of the gap: the indexer projection drops from <code>27.5</code> to <code>2.3 µs</code>, the MoE gate reads its weights in BF16 (half the memory traffic), and target-verify logits use a bit-exact PCIe P2P all-gather in place of an <code>88.2 µs</code> NCCL one.",
-            "PCIe P2P all-reduce on consumer RTX 5090s (unlocked by <code>rtx-p2p</code>, no driver patches) is bit-exact with NCCL at all 64 batch sizes. Two draft tokens instead of three (<code>SPEC_TOKENS=2</code>) give the peak multi-stream figures: <code>1,146 tok/s</code> on 8 streams, <code>1,392</code> on 16.",
-        ],
-        "quality_gate": "GSM8K 98–99/100 · needle-in-a-haystack 3/3 up to 262K · tool calling and Pixtral vision pass",
-    },
     "nemochonk-nano-2x5090": {
         "hw_group": "rtx-5090",
         "subtitle": "Mistral 5 Nano · EXL3 trunk, with vision",
@@ -327,7 +306,7 @@ RECIPE_META: dict[str, dict[str, Any]] = {
             ("At 1M context", "331–432 tok/s", "400 W cap · KV in host RAM"),
         ],
         "notes": [
-            "The full 95B model, its MTP drafter and the Pixtral vision tower stay resident on two 32 GB cards (<code>25.94 GiB</code> each), with every routed expert in the checkpoint's own MXFP4. One stream decodes at <strong>449–541 tok/s</strong> at 600 W, and at <code>410–493</code> with the power capped at 400 W, where the four-card plate measures <code>415–524</code>.",
+            "The full 95B model, its MTP drafter and the Pixtral vision tower stay resident on two 32 GB cards (<code>25.94 GiB</code> each), with every routed expert in the checkpoint's own MXFP4. One stream decodes at <strong>449–541 tok/s</strong> at 600 W, and at <code>410–493</code> with the power capped at 400 W, where the BF16 model on four cards measures <code>415–524</code>.",
             "The dense trunk runs from an EXL3 pack at 7 bits per weight (6 for the vision tower, <code>lm_head</code> and the drafter's dense layers) instead of BF16, which makes the room for vision and a long context; the pack measures <code>KL 0.00706</code> against the BF16 model. Its matrix products are <code>cubit</code>-assembled SM120 SASS kernels with <code>L2::evict_first</code> loads, up to <code>1.55×</code> faster than the compiled ones on a cold L2.",
             "The context reaches a native 1M tokens: <code>PROFILE=1m</code> keeps <code>1.38M</code> tokens of 4-bit <code>trellis-kv</code> in host RAM (<code>3.25 GiB</code> per card), read over PCIe, and decodes at <code>331–432 tok/s</code> with the power capped at 400 W. Kept in VRAM, the same cache holds <code>709K</code> tokens for a 524K context at <code>361–470 tok/s</code> (600 W). FP8, the default and the fastest, holds <code>406K</code> tokens for a 262K context.",
             "On four streams the FP8 profile holds <code>798 tok/s</code> and on eight <code>1,057</code>, and it prefills a cold 31K prompt at <code>14.7K tok/s</code>. The 600 W figures were measured with clock offsets of +300 (core) and +6000 (memory). The two cards talk over a full-duplex PCIe P2P all-reduce, unlocked on consumer RTX 5090s by <code>rtx-p2p</code> without driver patches.",
@@ -387,7 +366,6 @@ INDEX_ORDER = [
     "deepseek-v41-hybrid-5090",
     "nemochonk-flash-4xpro6000",   # Mistral 5: Flash, then Nano
     "nemochonk-nano-2x5090",
-    "nemochonk-nano-4x5090",
     "nemochonk-nano-1x5090",
     "glm53-exl3-8xpro6000",        # the largest models: 753B, then 1T+
     "glm53-exl3-4xpro6000",
@@ -1214,6 +1192,29 @@ def lint_order(recipes: list[dict[str, Any]]) -> list[str]:
     return problems
 
 
+def remove_stale_pages(live: set[str]) -> list[str]:
+    """Delete the pages of plates that are no longer in the catalogs: recipes/ holds build output only."""
+    root = os.path.join(SITE_DIR, "recipes")
+    stale: list[str] = []
+    for name in sorted(os.listdir(root)):
+        path = os.path.join(root, name)
+        if os.path.isdir(path) and name not in live:
+            if os.listdir(path) not in ([], ["index.html"]):
+                raise SystemExit(f"recipes/{name}/ is not a plate of the catalogs and holds more than a built page; remove it by hand")
+            stale.append(name)
+        elif os.path.isfile(path) and name.endswith(".html") and name[: -len(".html")] not in live:
+            stale.append(name)
+    for name in stale:
+        path = os.path.join(root, name)
+        if os.path.isdir(path):
+            for page in os.listdir(path):
+                os.remove(os.path.join(path, page))
+            os.rmdir(path)
+        else:
+            os.remove(path)
+    return stale
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Build thepiratelab.com static site from catalog.json")
     ap.add_argument("--catalog", default=DEFAULT_CATALOG, help="Path to vLLM-Moet recipes/catalog.json")
@@ -1242,6 +1243,10 @@ def main() -> None:
             f"{len(problems)} editorial problem(s); nothing was written "
             "(see README.md, 'Editorial rules' and 'Order of the index'):\n  " + "\n  ".join(problems)
         )
+
+    # A plate that left the catalogs leaves the site with them
+    for name in remove_stale_pages({rec["id"] for rec in catalog["recipes"]}):
+        print(f"Removed recipes/{name}: no such plate in the catalogs")
 
     # The feed at the site root, for direct API / blog access. It is written the way the vLLM-Moet
     # file is (2-space indent, UTF-8), so that part of it stays byte-for-byte what upstream publishes.

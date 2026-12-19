@@ -48,8 +48,9 @@ python3 build_site.py --catalog /workspace/vllm-moet/recipes/catalog.json
 The catalog supplies the facts (name, hardware, image, checkpoints, documents); the words on a plate
 are this repo's. When the measurements of a recipe change, update its block in `RECIPE_META` to
 match; a new recipe needs a block of its own and a place in `INDEX_ORDER`
-([Order of the index](#order-of-the-index)). The build prints every editorial problem and writes
-nothing until there are none.
+([Order of the index](#order-of-the-index)). A recipe that leaves the catalog takes its plate with
+it: drop its block and its place in `INDEX_ORDER`, and the build deletes its pages from `recipes/`.
+The build prints every editorial problem and writes nothing until there are none.
 
 Then check the layout of what was built, and after a visual change refresh the social card and the
 recipe preview:
