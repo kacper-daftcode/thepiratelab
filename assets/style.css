@@ -1034,6 +1034,10 @@ html:not(.js) .copy-btn { display: none; }
   color: var(--ink-4);
 }
 
+/* The specimen is centred as one block. Centring each line on its own shifts a row that ends
+   early (trailing blanks are trimmed) against the rows above and below it. */
+.topo-block { display: inline-block; text-align: left; }
+
 .specimen figcaption {
   margin-top: 10px;
   font-family: var(--font-serif);

@@ -856,6 +856,16 @@ def generate_topology_plate(kind: str, seed: int = 7) -> str:
         draw_die(2, 34, 9, 18, "AVX-512 VNNI", "s-hi")
         put_str(4, 37, "COLD EXPERTS", "s-mid")
         put_str(8, 37, "MXFP4 STORE", "w-hi")
+    elif kind == "2x-pro6000-hybrid":
+        # two cards hold most of every layer's experts; the host's CPU computes the rest beside rank 0
+        draw_die(1, 2, 5, 20, "GPU0 · 96G · HOT", "s-hi")
+        draw_die(1, 31, 5, 20, "GPU1 · 96G · HOT", "s-hi")
+        put_str(3, 23, "<=P2P=>", "w-hi")
+        for rr in (6, 7, 8):
+            put_str(rr, 11, "||", "w-mid")
+            put_str(rr, 40, "||", "w-mid")
+        put_str(7, 16, "MISSES JOIN AT RANK 0", "p-bone")
+        draw_die(9, 2, 5, 49, "AVX-512 VNNI · COLD EXPERTS · MXFP4 STORE", "s-mid")
     elif kind == "hybrid-5090":
         draw_die(1, 2, 5, 22, "4x RTX 5090 · HOT", "s-hi")
         draw_die(1, 30, 5, 22, "AVX-512 · COLD MoE", "w-hi")
@@ -911,7 +921,7 @@ def main() -> None:
         "hero_sm": render_ship_plate(132, 58),
         "topologies": {
             k: generate_topology_plate(k)
-            for k in ("4x-ring", "2x-pair", "8x-hypercube", "1x-5090-uva", "1x-5090-hybrid", "hybrid-5090", "8x-b300", "m5max-unified")
+            for k in ("4x-ring", "2x-pair", "2x-pro6000-hybrid", "8x-hypercube", "1x-5090-uva", "1x-5090-hybrid", "hybrid-5090", "8x-b300", "m5max-unified")
         },
     }
     out_path = os.path.join(OUT_DIR, "assets", "plates.json")

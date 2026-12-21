@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add("js");setTimeout(function(){document.documentElement.classList.add("plates-ready")},2600);</script>
-<link rel="stylesheet" href="assets/style.css?v=2e18347e62">
+<link rel="stylesheet" href="assets/style.css?v=262501a63c">
 </head>
 <body class="page-home">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -54,7 +54,7 @@
         <h1 class="plate-title" id="hero-title">The Pirate Lab</h1>
         <p class="plate-binomial">Navis nigra.</p>
       </div>
-      <p class="plate-coords">52&deg;13&prime;N &middot; 21&deg;00&prime;E<br>Inference Field Study<br>14 Plates &middot; Agent-Ready</p>
+      <p class="plate-coords">52&deg;13&prime;N &middot; 21&deg;00&prime;E<br>Inference Field Study<br>15 Plates &middot; Agent-Ready</p>
     </header>
 
     <div class="ascii-stage" role="img" aria-label="ASCII lithograph of the Flying Dutchman: a three-masted ship under full sail on a night sea, lanterns lit.">
@@ -239,7 +239,7 @@
   <section class="section" id="plates" aria-labelledby="plates-title">
     <header class="section-head">
       <div>
-        <p class="section-kicker">Index of Plates <span aria-hidden="true">&middot;</span> I&ndash;XIV <span aria-hidden="true">&middot;</span> <span class="nw">best first</span></p>
+        <p class="section-kicker">Index of Plates <span aria-hidden="true">&middot;</span> I&ndash;XV <span aria-hidden="true">&middot;</span> <span class="nw">best first</span></p>
         <h2 class="section-title" id="plates-title">Field Recipes</h2>
       </div>
       <p class="section-note">Every plate is a measured, reproducible stack. Copy its prompt into Cursor, Claude Code or Codex and point the agent at your machine.</p>
@@ -247,9 +247,9 @@
 
     <div class="filter-row">
       <div class="filters" role="group" aria-label="Filter plates by hardware">
-        <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">All <sup>14</sup></button><button type="button" class="filter-btn" data-filter="rtx-pro-6000" aria-pressed="false">RTX PRO 6000 <sup>9</sup></button><button type="button" class="filter-btn" data-filter="rtx-5090" aria-pressed="false">RTX 5090 <sup>4</sup></button><button type="button" class="filter-btn" data-filter="b300" aria-pressed="false">B300 <sup>1</sup></button><button type="button" class="filter-btn" data-filter="apple-silicon" aria-pressed="false">Apple Silicon <sup>1</sup></button>
+        <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">All <sup>15</sup></button><button type="button" class="filter-btn" data-filter="rtx-pro-6000" aria-pressed="false">RTX PRO 6000 <sup>10</sup></button><button type="button" class="filter-btn" data-filter="rtx-5090" aria-pressed="false">RTX 5090 <sup>4</sup></button><button type="button" class="filter-btn" data-filter="b300" aria-pressed="false">B300 <sup>1</sup></button><button type="button" class="filter-btn" data-filter="apple-silicon" aria-pressed="false">Apple Silicon <sup>1</sup></button>
       </div>
-      <p class="filter-count" id="visible-count" aria-live="polite">14 plates</p>
+      <p class="filter-count" id="visible-count" aria-live="polite">15 plates</p>
     </div>
 
     <ol class="plate-ledger" aria-label="Recipe plates">
@@ -291,23 +291,40 @@
         <span class="row-num" aria-hidden="true">III</span>
         <div class="row-name">
           <h3 class="row-title"><a href="recipes/nemochonk-flash-4xpro6000.html"><span class="visually-hidden">Plate III: </span>NemoChonk-Flash-422B-A24B</a></h3>
-          <p class="row-sub">Mistral 5 Flash · native sm_120</p>
+          <p class="row-sub">Mistral 5 Flash · EXL3 trunk, direct SASS</p>
         </div>
         <p class="row-hw"><span>4× RTX PRO 6000</span><span class="dim">96 GB</span></p>
-        <dl class="row-stats"><div class="row-stat"><dt>1 stream</dt><dd>251–291 tok/s</dd></div><div class="row-stat"><dt>8 streams</dt><dd>656 tok/s</dd></div><div class="row-stat"><dt>Context</dt><dd>1M</dd></div></dl>
+        <dl class="row-stats"><div class="row-stat"><dt>1 stream</dt><dd>324–447 tok/s</dd></div><div class="row-stat"><dt>8 streams</dt><dd>770 tok/s</dd></div><div class="row-stat"><dt>Context</dt><dd>1M</dd></div></dl>
         <div class="row-actions">
-          <button type="button" class="copy-btn" data-copy-prompt="Deploy NemoChonk-Flash-422B-A24B (Mistral 5) on my 4× RTX PRO 6000 (96 GB) following the vLLM-Moet recipe `recipes/nemochonk-flash-4xpro6000.md` from https://github.com/kacper-daftcode/vLLM-Moet.
+          <button type="button" class="copy-btn" data-copy-prompt="Deploy NemoChonk-Flash-422B-A24B (Turbo EXL3 + cubit SASS) on my 4× RTX PRO 6000 (96 GB) following the vLLM-Moet recipe `recipes/nemochonk-flash-4xpro6000.md` from https://github.com/kacper-daftcode/vLLM-Moet.
 1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py nemochonk-flash-4xpro6000` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
-2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:nemochonk-r8` (fallback: build `Dockerfile.sm120-nemochonk`).
-3. Download `mistralai/NemoChonk-Flash-422B-A24B-Preview` from HuggingFace.
-4. Launch `docker/sm120/run-nemochonk.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py nemochonk-flash-4xpro6000 --url &lt;server-url&gt;`."><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for NemoChonk-Flash-422B-A24B on 4× RTX PRO 6000 (96 GB)</span></button>
+2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:nemochonk-flash-r13` (fallback: build `Dockerfile.sm120-nemochonk-flash-pro6000`).
+3. Download `mistralai/NemoChonk-Flash-422B-A24B-Preview, thepiratelab/NemoChonk-Flash-422B-A24B-EXL3-Trunk-d7v6` from HuggingFace.
+4. Launch `docker/sm120/run-nemochonk-flash-4gpu-turbo.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py nemochonk-flash-4xpro6000 --url &lt;server-url&gt;`."><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for NemoChonk-Flash-422B-A24B on 4× RTX PRO 6000 (96 GB)</span></button>
+          <span class="row-arrow" aria-hidden="true"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </div>
+      </li>
+      <li class="plate-row" data-hw="rtx-pro-6000">
+        <span class="row-num" aria-hidden="true">IV</span>
+        <div class="row-name">
+          <h3 class="row-title"><a href="recipes/nemochonk-flash-2xpro6000.html"><span class="visually-hidden">Plate IV: </span>NemoChonk-Flash-422B-A24B</a></h3>
+          <p class="row-sub">Mistral 5 Flash · GPU pool + CPU spillover</p>
+        </div>
+        <p class="row-hw"><span>2× RTX PRO 6000</span><span class="dim">96 GB, ≥256 GB RAM</span></p>
+        <dl class="row-stats"><div class="row-stat"><dt>1 stream</dt><dd>145–175 tok/s</dd></div><div class="row-stat"><dt>4 streams</dt><dd>234 tok/s</dd></div><div class="row-stat"><dt>Context</dt><dd>1M</dd></div></dl>
+        <div class="row-actions">
+          <button type="button" class="copy-btn" data-copy-prompt="Deploy NemoChonk-Flash-422B-A24B (Hybrid-Turbo EXL3 + CPU spillover) on my 2× RTX PRO 6000 (96 GB, ≥256 GB RAM) following the vLLM-Moet recipe `recipes/nemochonk-flash-2xpro6000.md` from https://github.com/kacper-daftcode/vLLM-Moet.
+1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py nemochonk-flash-2xpro6000` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
+2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:nemochonk-flash-r13` (fallback: build `Dockerfile.sm120-nemochonk-flash-pro6000`).
+3. Download `mistralai/NemoChonk-Flash-422B-A24B-Preview, thepiratelab/NemoChonk-Flash-422B-A24B-EXL3-Trunk-d7v6` from HuggingFace.
+4. Launch `docker/sm120/run-nemochonk-flash-2gpu-turbo.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py nemochonk-flash-2xpro6000 --url &lt;server-url&gt;`."><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for NemoChonk-Flash-422B-A24B on 2× RTX PRO 6000 (96 GB, ≥256 GB RAM)</span></button>
           <span class="row-arrow" aria-hidden="true"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </div>
       </li>
       <li class="plate-row" data-hw="rtx-5090">
-        <span class="row-num" aria-hidden="true">IV</span>
+        <span class="row-num" aria-hidden="true">V</span>
         <div class="row-name">
-          <h3 class="row-title"><a href="recipes/nemochonk-nano-2x5090.html"><span class="visually-hidden">Plate IV: </span>NemoChonk-Nano-95B-A7B</a></h3>
+          <h3 class="row-title"><a href="recipes/nemochonk-nano-2x5090.html"><span class="visually-hidden">Plate V: </span>NemoChonk-Nano-95B-A7B</a></h3>
           <p class="row-sub">Mistral 5 Nano · EXL3 trunk, with vision</p>
         </div>
         <p class="row-hw"><span>2× RTX 5090</span><span class="dim">32 GB</span></p>
@@ -322,9 +339,9 @@
         </div>
       </li>
       <li class="plate-row" data-hw="rtx-5090">
-        <span class="row-num" aria-hidden="true">V</span>
+        <span class="row-num" aria-hidden="true">VI</span>
         <div class="row-name">
-          <h3 class="row-title"><a href="recipes/nemochonk-nano-1x5090.html"><span class="visually-hidden">Plate V: </span>NemoChonk-Nano-95B-A7B</a></h3>
+          <h3 class="row-title"><a href="recipes/nemochonk-nano-1x5090.html"><span class="visually-hidden">Plate VI: </span>NemoChonk-Nano-95B-A7B</a></h3>
           <p class="row-sub">Mistral 5 Nano · GPU + CPU hybrid</p>
         </div>
         <p class="row-hw"><span>1× RTX 5090</span><span class="dim">32 GB, ≥64 GB RAM</span></p>
@@ -339,9 +356,9 @@
         </div>
       </li>
       <li class="plate-row" data-hw="rtx-pro-6000">
-        <span class="row-num" aria-hidden="true">VI</span>
+        <span class="row-num" aria-hidden="true">VII</span>
         <div class="row-name">
-          <h3 class="row-title"><a href="recipes/glm53-exl3-8xpro6000.html"><span class="visually-hidden">Plate VI: </span>GLM-5.3</a></h3>
+          <h3 class="row-title"><a href="recipes/glm53-exl3-8xpro6000.html"><span class="visually-hidden">Plate VII: </span>GLM-5.3</a></h3>
           <p class="row-sub">753B · EXL3 3.08 bpw · eight cards</p>
         </div>
         <p class="row-hw"><span>8× RTX PRO 6000</span><span class="dim">96 GB</span></p>
@@ -356,9 +373,9 @@
         </div>
       </li>
       <li class="plate-row" data-hw="rtx-pro-6000">
-        <span class="row-num" aria-hidden="true">VII</span>
+        <span class="row-num" aria-hidden="true">VIII</span>
         <div class="row-name">
-          <h3 class="row-title"><a href="recipes/glm53-exl3-4xpro6000.html"><span class="visually-hidden">Plate VII: </span>GLM-5.3</a></h3>
+          <h3 class="row-title"><a href="recipes/glm53-exl3-4xpro6000.html"><span class="visually-hidden">Plate VIII: </span>GLM-5.3</a></h3>
           <p class="row-sub">753B · EXL3 3.08 bpw · four cards</p>
         </div>
         <p class="row-hw"><span>4× RTX PRO 6000</span><span class="dim">96 GB</span></p>
@@ -373,9 +390,9 @@
         </div>
       </li>
       <li class="plate-row" data-hw="b300">
-        <span class="row-num" aria-hidden="true">VIII</span>
+        <span class="row-num" aria-hidden="true">IX</span>
         <div class="row-name">
-          <h3 class="row-title"><a href="recipes/kimi-k31-8xb300.html"><span class="visually-hidden">Plate VIII: </span>Kimi-K3.1-Pro</a></h3>
+          <h3 class="row-title"><a href="recipes/kimi-k31-8xb300.html"><span class="visually-hidden">Plate IX: </span>Kimi-K3.1-Pro</a></h3>
           <p class="row-sub">sm_103a · 148-SM decode unlock</p>
         </div>
         <p class="row-hw"><span>8× B300 HGX</span><span class="dim">275 GiB HBM3e</span></p>
@@ -390,9 +407,9 @@
         </div>
       </li>
       <li class="plate-row" data-hw="rtx-pro-6000">
-        <span class="row-num" aria-hidden="true">IX</span>
+        <span class="row-num" aria-hidden="true">X</span>
         <div class="row-name">
-          <h3 class="row-title"><a href="recipes/kimi-k31-hybrid-8xpro6000.html"><span class="visually-hidden">Plate IX: </span>Kimi-K3.1-Pro</a></h3>
+          <h3 class="row-title"><a href="recipes/kimi-k31-hybrid-8xpro6000.html"><span class="visually-hidden">Plate X: </span>Kimi-K3.1-Pro</a></h3>
           <p class="row-sub">1T+ hybrid MoE over PCIe</p>
         </div>
         <p class="row-hw"><span>8× RTX PRO 6000</span><span class="dim">96 GB, PCIe</span></p>
@@ -407,9 +424,9 @@
         </div>
       </li>
       <li class="plate-row" data-hw="rtx-5090">
-        <span class="row-num" aria-hidden="true">X</span>
+        <span class="row-num" aria-hidden="true">XI</span>
         <div class="row-name">
-          <h3 class="row-title"><a href="recipes/qwen4-35b-exl3-1x5090.html"><span class="visually-hidden">Plate X: </span>Qwen4-35B-A3B</a></h3>
+          <h3 class="row-title"><a href="recipes/qwen4-35b-exl3-1x5090.html"><span class="visually-hidden">Plate XI: </span>Qwen4-35B-A3B</a></h3>
           <p class="row-sub">EXL3 5.75-d7 · 4-bit trellis-kv</p>
         </div>
         <p class="row-hw"><span>1× RTX 5090</span><span class="dim">32 GB, ≥64 GB RAM</span></p>
@@ -424,9 +441,9 @@
         </div>
       </li>
       <li class="plate-row" data-hw="rtx-pro-6000">
-        <span class="row-num" aria-hidden="true">XI</span>
+        <span class="row-num" aria-hidden="true">XII</span>
         <div class="row-name">
-          <h3 class="row-title"><a href="recipes/qwen38-flash-4xpro6000.html"><span class="visually-hidden">Plate XI: </span>Qwen3.8-Flash-Next-FP8</a></h3>
+          <h3 class="row-title"><a href="recipes/qwen38-flash-4xpro6000.html"><span class="visually-hidden">Plate XII: </span>Qwen3.8-Flash-Next-FP8</a></h3>
           <p class="row-sub">177B-A6B · bit-exact sm_120 decode</p>
         </div>
         <p class="row-hw"><span>4× RTX PRO 6000</span><span class="dim">96 GB</span></p>
@@ -441,9 +458,9 @@
         </div>
       </li>
       <li class="plate-row" data-hw="apple-silicon">
-        <span class="row-num" aria-hidden="true">XII</span>
+        <span class="row-num" aria-hidden="true">XIII</span>
         <div class="row-name">
-          <h3 class="row-title"><a href="recipes/heavymetal-m5max.html"><span class="visually-hidden">Plate XII: </span>HeavyMetal</a></h3>
+          <h3 class="row-title"><a href="recipes/heavymetal-m5max.html"><span class="visually-hidden">Plate XIII: </span>HeavyMetal</a></h3>
           <p class="row-sub">Native Metal 4.1 engine for Apple Silicon</p>
         </div>
         <p class="row-hw"><span>Apple M5 Max</span><span class="dim">128 GB unified memory</span></p>
@@ -458,9 +475,9 @@
         </div>
       </li>
       <li class="plate-row" data-hw="rtx-pro-6000">
-        <span class="row-num" aria-hidden="true">XIII</span>
+        <span class="row-num" aria-hidden="true">XIV</span>
         <div class="row-name">
-          <h3 class="row-title"><a href="recipes/ripple-65b-4xpro6000.html"><span class="visually-hidden">Plate XIII: </span>Ripple-65B Preview</a></h3>
+          <h3 class="row-title"><a href="recipes/ripple-65b-4xpro6000.html"><span class="visually-hidden">Plate XIV: </span>Ripple-65B Preview</a></h3>
           <p class="row-sub">Dense 65B + DFlash2 drafter</p>
         </div>
         <p class="row-hw"><span>4× RTX PRO 6000</span><span class="dim">96 GB</span></p>
@@ -475,9 +492,9 @@
         </div>
       </li>
       <li class="plate-row" data-hw="rtx-pro-6000">
-        <span class="row-num" aria-hidden="true">XIV</span>
+        <span class="row-num" aria-hidden="true">XV</span>
         <div class="row-name">
-          <h3 class="row-title"><a href="recipes/inkling2-4xpro6000.html"><span class="visually-hidden">Plate XIV: </span>Inkling-2-Small</a></h3>
+          <h3 class="row-title"><a href="recipes/inkling2-4xpro6000.html"><span class="visually-hidden">Plate XV: </span>Inkling-2-Small</a></h3>
           <p class="row-sub">594B MoE · sm_100 → sm_120 port</p>
         </div>
         <p class="row-hw"><span>4× RTX PRO 6000</span><span class="dim">96 GB</span></p>
