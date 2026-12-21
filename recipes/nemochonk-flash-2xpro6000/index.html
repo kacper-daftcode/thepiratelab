@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NemoChonk-Flash-422B-A24B on 2× RTX PRO 6000 — The Pirate Lab</title>
-<meta name="description" content="NemoChonk-Flash-422B-A24B (Mistral 5 Flash) on 2× RTX PRO 6000: the 422B model with vision on two cards and a CPU tier, 145–175 tok/s on one stream, up to a 1M context.">
+<meta name="description" content="NemoChonk-Flash-422B-A24B (Mistral 5 Flash) on 2× RTX PRO 6000: the 422B model with vision on two cards and a CPU tier, 172–237 tok/s on one stream and 379 on eight.">
 <meta name="theme-color" content="#070907">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://thepiratelab.com/recipes/nemochonk-flash-2xpro6000">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <meta property="og:site_name" content="The Pirate Lab">
 <meta property="og:title" content="NemoChonk-Flash-422B-A24B on 2× RTX PRO 6000 — The Pirate Lab">
-<meta property="og:description" content="NemoChonk-Flash-422B-A24B (Mistral 5 Flash) on 2× RTX PRO 6000: the 422B model with vision on two cards and a CPU tier, 145–175 tok/s on one stream, up to a 1M context.">
+<meta property="og:description" content="NemoChonk-Flash-422B-A24B (Mistral 5 Flash) on 2× RTX PRO 6000: the 422B model with vision on two cards and a CPU tier, 172–237 tok/s on one stream and 379 on eight.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://thepiratelab.com/recipes/nemochonk-flash-2xpro6000">
 <meta property="og:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="NemoChonk-Flash-422B-A24B on 2× RTX PRO 6000 — The Pirate Lab">
-<meta name="twitter:description" content="NemoChonk-Flash-422B-A24B (Mistral 5 Flash) on 2× RTX PRO 6000: the 422B model with vision on two cards and a CPU tier, 145–175 tok/s on one stream, up to a 1M context.">
+<meta name="twitter:description" content="NemoChonk-Flash-422B-A24B (Mistral 5 Flash) on 2× RTX PRO 6000: the 422B model with vision on two cards and a CPU tier, 172–237 tok/s on one stream and 379 on eight.">
 <meta name="twitter:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -48,13 +48,13 @@
 <main class="wrap" id="main">
 
   <nav class="crumb" aria-label="Breadcrumb">
-    <a href="../../index.html">The Pirate Lab</a><span aria-hidden="true">/</span><a href="../../index.html#plates">Plates</a><span aria-hidden="true">/</span><span aria-current="page">Plate IV</span>
+    <a href="../../index.html">The Pirate Lab</a><span aria-hidden="true">/</span><a href="../../index.html#plates">Plates</a><span aria-hidden="true">/</span><span aria-current="page">Plate V</span>
   </nav>
 
   <section class="monograph-plate recipe-plate" aria-labelledby="plate-title">
     <header class="plate-head">
       <div class="plate-title-group">
-        <p class="plate-kicker">Recipe Monograph <span aria-hidden="true">&middot;</span> Plate IV</p>
+        <p class="plate-kicker">Recipe Monograph <span aria-hidden="true">&middot;</span> Plate V</p>
         <h1 class="plate-title" id="plate-title">NemoChonk-Flash-422B-A24B</h1>
         <p class="plate-binomial">Mistral 5 Flash · GPU pool + CPU spillover</p>
       </div>
@@ -64,23 +64,23 @@
     <dl class="herobox-metrics">
       <div class="hb-metric">
         <dt class="hb-label">1 stream</dt>
-        <dd class="hb-value">145–175 tok/s</dd>
-        <dd class="hb-sub">400&nbsp;W cap · 237&nbsp;at best</dd>
+        <dd class="hb-value">172–237 tok/s</dd>
+        <dd class="hb-sub">400&nbsp;W cap · 81.3&nbsp;steps/s</dd>
       </div>
       <div class="hb-metric">
-        <dt class="hb-label">4 streams</dt>
-        <dd class="hb-value">234 tok/s</dd>
-        <dd class="hb-sub">96&nbsp;tok/s per stream</dd>
+        <dt class="hb-label">8 streams</dt>
+        <dd class="hb-value">379 tok/s</dd>
+        <dd class="hb-sub">315&nbsp;tok/s at 4&nbsp;streams</dd>
       </div>
       <div class="hb-metric">
         <dt class="hb-label">GPU hit rate</dt>
-        <dd class="hb-value">99.5%</dd>
+        <dd class="hb-value">99.6%</dd>
         <dd class="hb-sub">14,208&nbsp;of 18,944&nbsp;experts</dd>
       </div>
       <div class="hb-metric">
         <dt class="hb-label">At 1M context</dt>
-        <dd class="hb-value">126–165 tok/s</dd>
-        <dd class="hb-sub">host-&#8288;RAM KV · first build</dd>
+        <dd class="hb-value">157–239 tok/s</dd>
+        <dd class="hb-sub">host-&#8288;RAM KV · 291&nbsp;at 4</dd>
       </div>
     </dl>
 
@@ -100,7 +100,7 @@
       </div>
     </div>
 
-    <p class="quality-gate"><span>Quality gate</span>KL 0.0035 against BF16 · tool calling pass · first build: GSM8K 99/100, needle-in-a-haystack to 131K (268K at 1M context), vision</p>
+    <p class="quality-gate"><span>Quality gate</span>GSM8K 99/100 (99.0%) · KL 0.00311 against BF16 (0.00331 at 1M) · needle 32K/134K (269K at 1M) · vision and tool calling pass</p>
 
     <nav class="plate-links" aria-label="Source documents">
       <a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/recipes/nemochonk-flash-2xpro6000.md" target="_blank" rel="noopener">Agent runbook <svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M3 9l6-6M4.2 3H9v4.8" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -111,7 +111,7 @@
     <footer class="plate-colophon">
       <span>SM_120</span>
       <span>The Pirate Lab Archive</span>
-      <span>Plate IV</span>
+      <span>Plate V</span>
     </footer>
   </section>
 
@@ -119,10 +119,10 @@
     <article class="ledger-box">
       <h2>What makes this plate fast</h2>
       <ul class="notes-list">
-        <li>The 206 GiB of routed experts do not fit two 96 GB cards. The GPUs keep 14,208 of the 18,944 experts resident, between 320 and 480 per layer by measured demand, and serve <strong>99.5%</strong> of the expert calls from VRAM. The full model runs with its MTP drafter, Pixtral vision and every expert in the checkpoint's own MXFP4, at <code class="nw">86 GiB</code> per card.</li>
+        <li>The 206 GiB of routed experts do not fit two 96 GB cards. The GPUs keep 14,208 of the 18,944 experts resident, between 320 and 480 per layer by measured demand, and serve <strong>99.63%</strong> of the expert calls from VRAM across 28.4M calls. The full model runs with its MTP drafter, Pixtral vision and every expert in the checkpoint's own MXFP4, at <code class="nw">86.9 GiB</code> per card.</li>
 <li>A miss does not stall the step. Rank 0 publishes the missing experts before the layer's attention runs, an AVX-512 VNNI tier computes them on the host while both GPUs run attention, shared experts and their resident experts, and the result joins rank 0's output before the P2P all-reduce: the sum is the full MoE. Against the GPU kernel the CPU tier agrees to one BF16 unit in the last place.</li>
-<li>The host holds the 206 GiB expert store once: rank 0 maps it and rank 1 reads its half on demand, so 256 GB of RAM is enough. Promotions into the resident pool are planned on rank 0 and applied on both ranks in lockstep, with no CUDA graph recaptured. The trunk is the EXL3 pack of the four-card plate, run by the same SASS kernels, at <code class="nw">KL 0.0035</code> against the BF16 model.</li>
-<li>One stream decodes at <code class="nw">145–175 tok/s</code> (medians; the best math run reached <code class="nw">237</code>), four at <code class="nw">234</code>, at a 400 W cap with a memory clock offset of +5000. <code class="nw">PROFILE=1m</code> keeps a 4-bit <code class="nw">trellis-kv</code> cache in host RAM for a native 1M context: <code class="nw">126–165 tok/s</code> and a 268K needle run on the first build of this stack. One card runs the same stack with a third of the experts on the GPU at <code class="nw">50–86 tok/s</code>.</li>
+<li>The host holds the 206 GiB expert store once: rank 0 maps it and rank 1 reads its half on demand, so 256 GB of RAM is enough. Promotions into the resident pool are planned on rank 0 and applied on both ranks in lockstep, with no CUDA graph recaptured. The trunk is the EXL3 pack of the four-card plate, run by the same SASS kernels, at <code class="nw">KL 0.00311</code> against BF16 and <code class="nw">99/100</code> on GSM8K.</li>
+<li>One stream decodes at <strong>172–237 tok/s</strong> (up to <code class="nw">81.3 steps/s</code>, <code class="nw">169</code> sampled), four at <code class="nw">315</code> and eight at <strong>379 tok/s</strong>, with cold prefill reaching <code class="nw">2.11K tok/s</code> at 187K tokens (400 W cap, +5000 memory clock). <code class="nw">PROFILE=1m</code> keeps <code class="nw">1.36M</code> tokens of 4-bit <code class="nw">trellis-kv</code> in host RAM for a native 1M context at <strong>157–239 tok/s</strong> (<code class="nw">291</code> on four streams) and passes a 269K needle test.</li>
       </ul>
       <figure class="specimen">
         <pre class="topo-art" aria-hidden="true"><span class="topo-block">
@@ -140,7 +140,7 @@
   <span class="w-mid">|</span><span class="s-sh">:.:.:.#.=.:.=.:.:.=.:...#.:.=.:...:.....=.=.=.:</span><span class="w-mid">|</span>
   <span class="w-hi">+</span><span class="w-mid">-----------------------------------------------</span><span class="w-hi">+</span>
 </span></pre>
-        <figcaption>Fig. IV &mdash; hardware topology specimen</figcaption>
+        <figcaption>Fig. V &mdash; hardware topology specimen</figcaption>
       </figure>
     </article>
 
@@ -161,8 +161,8 @@
   </section>
 
   <nav class="plate-nav" aria-label="Plate pagination">
-    <a href="../../recipes/nemochonk-flash-4xpro6000.html"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M10.5 6h-9M5 2.5 1.5 6 5 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small>Plate III</small>NemoChonk-Flash-422B-A24B · 4× RTX PRO 6000</span></a>
-    <a href="../../recipes/nemochonk-nano-2x5090.html"><span><small>Plate V</small>NemoChonk-Nano-95B-A7B · 2× RTX 5090</span><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <a href="../../recipes/nemochonk-flash-bf16-4xpro6000.html"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M10.5 6h-9M5 2.5 1.5 6 5 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small>Plate IV</small>NemoChonk-Flash-422B-A24B · 4× RTX PRO 6000 (BF16)</span></a>
+    <a href="../../recipes/nemochonk-flash-1xpro6000.html"><span><small>Plate VI</small>NemoChonk-Flash-422B-A24B · 1× RTX PRO 6000</span><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   </nav>
 
 </main>

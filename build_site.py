@@ -261,44 +261,86 @@ RECIPE_META: dict[str, dict[str, Any]] = {
         "quality_gate": "GSM8K-200 196/200 (stock 197/200) · prefix-cache hits and multi-turn acceptance identical to stock",
     },
     "nemochonk-flash-4xpro6000": {
+        "nav_tag": "EXL3",
         "subtitle": "Mistral 5 Flash · EXL3 trunk, direct SASS",
         "coords": "SM_120 · TP4 · 1M CTX\nEXL3 7/6 BPW · 277 CUBINS",
         "topology": "4x-ring",
-        "summary": "NemoChonk-Flash-422B-A24B (Mistral 5 Flash) on 4× RTX PRO 6000: 324–447 tok/s on one stream and 770 tok/s on eight, with vision and a 1M context in a 3.61M-token KV pool.",
-        "stats": {"one": "324–447 tok/s", "many": (8, "770 tok/s"), "context": "1M"},
+        "summary": "NemoChonk-Flash-422B-A24B (Mistral 5 Flash) on 4× RTX PRO 6000: 348–488 tok/s on one stream and 770 tok/s on eight, with vision and a 1M context in a 3.61M-token KV pool.",
+        "stats": {"one": "348–488 tok/s", "many": (8, "770 tok/s"), "context": "1M"},
         "hb_metrics": [
-            ("1 stream", "324–447 tok/s", "400 W cap · 153 steps/s"),
-            ("8 streams", "770 tok/s", "687 tok/s at 4 streams"),
-            ("Prefill", "8.45K tok/s", "cold 47K-token prompt"),
+            ("1 stream", "348–488 tok/s", "400 W cap · 153.7 steps/s"),
+            ("8 streams", "770 tok/s", "687 at 4 · 886 on GSM8K"),
+            ("Prefill", "8.49K tok/s", "cold 47K · 7.51K at 187K"),
             ("GPU KV cache", "3.61M tok", "3.44× a full 1M context"),
         ],
         "notes": [
-            "Mistral's 422B-A24B hybrid with its MTP drafter and Pixtral vision tower, resident on four 96 GB cards at <code>56.78 GiB</code> each, every routed expert in the checkpoint's own MXFP4. Decode runs at <strong>153.4 steps/s</strong>, against <code>95.4</code> for the BF16 stack this one is built on: <code>324–447 tok/s</code> on one stream, <code>687</code> on four and <code>770</code> on eight.",
-            "The dense trunk runs from an EXL3 pack at 7 bits per weight (6 for the vision tower, <code>lm_head</code> and the drafter's dense layers), calibrated on activation Hessians; nine FFN matrices that quantize poorly stay BF16. It measures <code>KL 0.0032–0.0039</code> against the BF16 model. With the token embeddings moved to host RAM, the freed memory doubles the FP8 KV pool to <code>3.61M</code> tokens: 3.44 full 1M contexts in VRAM.",
+            "Mistral's 422B-A24B hybrid with its MTP drafter and Pixtral vision tower, resident on four 96 GB cards at <code>56.78 GiB</code> each, every routed expert in the checkpoint's own MXFP4. Decode runs at <strong>153.7 steps/s</strong> (2.4× stock): <code>348–488 tok/s</code> on one stream (<code>304</code> sampled), <code>687</code> on four and <code>770</code> on eight (<code>886</code> on GSM8K).",
+            "The dense trunk runs from an EXL3 pack at 7 bits per weight (6 for the vision tower, <code>lm_head</code> and the drafter's dense layers), calibrated on activation Hessians; nine FFN matrices that quantize poorly stay BF16. It measures <code>KL 0.00295</code> against the BF16 model and keeps <code>99/100</code> on GSM8K. With token embeddings in host RAM, the FP8 KV pool doubles to <code>3.61M</code> tokens: 3.44 full 1M contexts in VRAM.",
             "277 kernels are assembled directly in Blackwell SASS with <code>cubit</code> instead of compiled: EXL3 matrix products with <code>L2::evict_first</code> loads, split-K variants without atomics, fused MLP epilogues, a one-launch <code>lm_head</code>. <code>sasskit</code> then rewrites kernels inside five compiled libraries (ALU port balance, register reuse, L2 policy) and keeps a rewrite only if it is bit-identical and faster in an AB/BA run on silicon.",
-            "Kernel work took the step rate from <code>110</code> to <code>153 steps/s</code> on the same trunk. The W4A8 MoE kernel lost its grid-wide barriers; the GDP layers, the sparse indexer with its remap, sampling and the PCIe P2P all-reduce were fused into fewer launches, each sized to share an SM with the MoE side stream beside it. The drafter proposes from a 4-bit EXL3 copy of <code>lm_head</code>. Measured at a 400 W cap with a memory clock offset of +5000.",
+            "Kernel work lifted the step rate from <code>110</code> to <code>153.7 steps/s</code> on the same trunk. The W4A8 MoE kernel lost its grid-wide barriers; the GDP layers, the sparse indexer with its remap, sampling and the PCIe P2P all-reduce were fused into fewer launches, each sized to share an SM with the MoE side stream beside it. The drafter proposes from a 4-bit EXL3 copy of <code>lm_head</code>. Measured at a 400 W cap with a memory clock offset of +5000.",
         ],
-        "quality_gate": "KL 0.0032–0.0039 against BF16 · needle-in-a-haystack and tool calling pass · first build: GSM8K 98/100, needle 3/3 to 262K, vision",
+        "quality_gate": "GSM8K 99/100 (99.0%) · KL 0.00295 against BF16 · needle-in-a-haystack 3/3 up to 269K · Pixtral vision and tool calling pass",
+    },
+    "nemochonk-flash-bf16-4xpro6000": {
+        "nav_tag": "BF16",
+        "subtitle": "Mistral 5 Flash · official BF16 checkpoint",
+        "coords": "SM_120 · TP4 · 1M CTX\nOFFICIAL BF16 · NO EXL3",
+        "topology": "4x-ring",
+        "summary": "NemoChonk-Flash-422B-A24B on 4× RTX PRO 6000 with the official untouched BF16 checkpoint: 242–355 tok/s on one stream, 772 tok/s on eight and 1M context.",
+        "stats": {"one": "242–355 tok/s", "many": (8, "772 tok/s"), "context": "1M"},
+        "hb_metrics": [
+            ("1 stream", "242–355 tok/s", "400 W cap · 116.2 steps/s"),
+            ("8 streams", "772 tok/s", "571 at 4 · 825 on GSM8K"),
+            ("Prefill", "8.62K tok/s", "cold 47K · 7.41K at 187K"),
+            ("GPU KV cache", "1.75M tok", "1.67× a full 1M context"),
+        ],
+        "notes": [
+            "Serves the official <code>mistralai/NemoChonk-Flash-422B-A24B-Preview</code> checkpoint untouched — no EXL3 sidecar download required — on four 96 GB cards at <code>68.19 GiB</code> each with Pixtral vision and MTP drafting. Decode hits <strong>116.2 steps/s</strong> (+81% over stock): <code>242–355 tok/s</code> on one stream (<code>244</code> sampled), <code>571</code> on four and <code>772</code> on eight.",
+            "All 484 dense trunk, vision and target <code>lm_head</code> projections run in unquantized BF16, paired with bit-exact Zero-Plane 12+4 compression on hot decode projections and native MXFP4 routed experts. The drafter proposes from an on-the-fly NVFP4 copy of <code>lm_head</code> while the target verifies against the exact BF16 head, keeping target verification mathematically lossless.",
+            "Shares the full SM120 kernel stack of the EXL3 Turbo plate: barrier-free W4A8 MoE, fused rank-3 Householder GDP pre/post launches, fused sparse indexer with remap, native FP8 sparse attention, one-launch sampling, <code>sasskit</code>-patched libraries and a fused PCIe P2P all-reduce + wide-residual update.",
+            "Pinned host-RAM token embeddings (exact BF16) leave a <code>1.75M</code>-token FP8 KV pool in VRAM (1.67 full 1M contexts), and the topology-aware zero-SM copy-engine all-reduce (<code>CE-ALT</code>) drives cold prefill to <strong>8.62K tok/s</strong> at 47K tokens (<code>7.41K</code> at 187K). Measured at a 400 W cap with a memory clock offset of +5000.",
+        ],
+        "quality_gate": "100% official BF16 trunk · GSM8K 99/100 (99.0%) · needle-in-a-haystack 3/3 up to 269K · Pixtral vision and tool calling pass",
     },
     "nemochonk-flash-2xpro6000": {
         "subtitle": "Mistral 5 Flash · GPU pool + CPU spillover",
         "coords": "SM_120 · TP2 · 1M CTX\nAVX-512 VNNI · 256 GB RAM",
         "topology": "2x-pro6000-hybrid",
-        "summary": "NemoChonk-Flash-422B-A24B (Mistral 5 Flash) on 2× RTX PRO 6000: the 422B model with vision on two cards and a CPU tier, 145–175 tok/s on one stream, up to a 1M context.",
-        "stats": {"one": "145–175 tok/s", "many": (4, "234 tok/s"), "context": "1M"},
+        "summary": "NemoChonk-Flash-422B-A24B (Mistral 5 Flash) on 2× RTX PRO 6000: the 422B model with vision on two cards and a CPU tier, 172–237 tok/s on one stream and 379 on eight.",
+        "stats": {"one": "172–237 tok/s", "many": (8, "379 tok/s"), "context": "1M"},
         "hb_metrics": [
-            ("1 stream", "145–175 tok/s", "400 W cap · 237 at best"),
-            ("4 streams", "234 tok/s", "96 tok/s per stream"),
-            ("GPU hit rate", "99.5%", "14,208 of 18,944 experts"),
-            ("At 1M context", "126–165 tok/s", "host-RAM KV · first build"),
+            ("1 stream", "172–237 tok/s", "400 W cap · 81.3 steps/s"),
+            ("8 streams", "379 tok/s", "315 tok/s at 4 streams"),
+            ("GPU hit rate", "99.6%", "14,208 of 18,944 experts"),
+            ("At 1M context", "157–239 tok/s", "host-RAM KV · 291 at 4"),
         ],
         "notes": [
-            "The 206 GiB of routed experts do not fit two 96 GB cards. The GPUs keep 14,208 of the 18,944 experts resident, between 320 and 480 per layer by measured demand, and serve <strong>99.5%</strong> of the expert calls from VRAM. The full model runs with its MTP drafter, Pixtral vision and every expert in the checkpoint's own MXFP4, at <code>86 GiB</code> per card.",
+            "The 206 GiB of routed experts do not fit two 96 GB cards. The GPUs keep 14,208 of the 18,944 experts resident, between 320 and 480 per layer by measured demand, and serve <strong>99.63%</strong> of the expert calls from VRAM across 28.4M calls. The full model runs with its MTP drafter, Pixtral vision and every expert in the checkpoint's own MXFP4, at <code>86.9 GiB</code> per card.",
             "A miss does not stall the step. Rank 0 publishes the missing experts before the layer's attention runs, an AVX-512 VNNI tier computes them on the host while both GPUs run attention, shared experts and their resident experts, and the result joins rank 0's output before the P2P all-reduce: the sum is the full MoE. Against the GPU kernel the CPU tier agrees to one BF16 unit in the last place.",
-            "The host holds the 206 GiB expert store once: rank 0 maps it and rank 1 reads its half on demand, so 256 GB of RAM is enough. Promotions into the resident pool are planned on rank 0 and applied on both ranks in lockstep, with no CUDA graph recaptured. The trunk is the EXL3 pack of the four-card plate, run by the same SASS kernels, at <code>KL 0.0035</code> against the BF16 model.",
-            "One stream decodes at <code>145–175 tok/s</code> (medians; the best math run reached <code>237</code>), four at <code>234</code>, at a 400 W cap with a memory clock offset of +5000. <code>PROFILE=1m</code> keeps a 4-bit <code>trellis-kv</code> cache in host RAM for a native 1M context: <code>126–165 tok/s</code> and a 268K needle run on the first build of this stack. One card runs the same stack with a third of the experts on the GPU at <code>50–86 tok/s</code>.",
+            "The host holds the 206 GiB expert store once: rank 0 maps it and rank 1 reads its half on demand, so 256 GB of RAM is enough. Promotions into the resident pool are planned on rank 0 and applied on both ranks in lockstep, with no CUDA graph recaptured. The trunk is the EXL3 pack of the four-card plate, run by the same SASS kernels, at <code>KL 0.00311</code> against BF16 and <code>99/100</code> on GSM8K.",
+            "One stream decodes at <strong>172–237 tok/s</strong> (up to <code>81.3 steps/s</code>, <code>169</code> sampled), four at <code>315</code> and eight at <strong>379 tok/s</strong>, with cold prefill reaching <code>2.11K tok/s</code> at 187K tokens (400 W cap, +5000 memory clock). <code>PROFILE=1m</code> keeps <code>1.36M</code> tokens of 4-bit <code>trellis-kv</code> in host RAM for a native 1M context at <strong>157–239 tok/s</strong> (<code>291</code> on four streams) and passes a 269K needle test.",
         ],
-        "quality_gate": "KL 0.0035 against BF16 · tool calling pass · first build: GSM8K 99/100, needle-in-a-haystack to 131K (268K at 1M context), vision",
+        "quality_gate": "GSM8K 99/100 (99.0%) · KL 0.00311 against BF16 (0.00331 at 1M) · needle 32K/134K (269K at 1M) · vision and tool calling pass",
+    },
+    "nemochonk-flash-1xpro6000": {
+        "subtitle": "Mistral 5 Flash · single-card GPU + CPU",
+        "coords": "SM_120 · 1 GPU · 1M CTX\nAVX-512 VNNI · 256 GB RAM",
+        "topology": "1x-pro6000-hybrid",
+        "summary": "NemoChonk-Flash-422B-A24B (Mistral 5 Flash) on one RTX PRO 6000: a 422B GPU + CPU hybrid with vision, 55–88 tok/s (92 FP8) and up to a native 1M context.",
+        "stats": {"one": "55–88 tok/s", "many": (2, "59.1 tok/s"), "context": "1M"},
+        "hb_metrics": [
+            ("1 stream", "55–88 tok/s", "524K VRAM · 92.3 on FP8"),
+            ("2 streams", "59.1 tok/s", "37.8 per stream · 53 GSM8K"),
+            ("GPU hit rate", "91.6%", "6,656 of 18,944 experts"),
+            ("At 1M context", "55–90 tok/s", "host-RAM KV · 1.22M pool"),
+        ],
+        "notes": [
+            "Serves the full 422B-A24B model with Pixtral vision, MTP drafting (<code>k=2</code>) and every routed expert in native MXFP4 from a <strong>single 96 GB card</strong> (<code>88.8 GiB</code>) and a 256 GB AVX-512 host. The GPU holds 6,656 of the 18,944 experts resident (120–272 per layer by measured demand) and hits <strong>91.6%</strong> of routed expert calls in VRAM across 20M calls.",
+            "Cold experts execute on a 60-thread AVX-512 VNNI CPU tier from the single <code>206.4 GiB</code> host-RAM store while the GPU runs the layer's attention, shared experts and resident experts in parallel. The dense trunk is the same Hessian-calibrated EXL3 7/6-bpw pack and 277 <code>cubit</code> SASS kernels as the four-card plate, with token embeddings pinned in host RAM.",
+            "The default <code>PROFILE=vram512k</code> keeps <code>574K</code> tokens of 4-bit <code>trellis-kv</code> in VRAM for a 524K context: <strong>55–88 tok/s</strong> on one stream (<code>34.0 steps/s</code>, <code>59</code> sampled), <strong>59.1 tok/s</strong> across two streams, and <code>710 tok/s</code> cold prefill at 47K tokens, at <code>KL 0.00440</code> against BF16 and <strong>99/100</strong> on GSM8K.",
+            "<code>PROFILE=speed</code> switches to FP8 KV for a 262K context at up to <strong>92.3 tok/s</strong> (<code>737 tok/s</code> cold prefill, <code>KL 0.00341</code>). <code>PROFILE=1m</code> moves <code>trellis-kv</code> into <code>4.33 GiB</code> of NUMA-local host RAM for a native 1M context (<code>1.22M</code> tokens) at <strong>55–90 tok/s</strong> (<code>52.6</code> on two streams). Measured at a 400 W cap with a +5000 memory clock.",
+        ],
+        "quality_gate": "GSM8K 99/100 (99.0%) · KL 0.00440 (0.00341 FP8, 0.00401 1M) · needle 32K/134K · Pixtral vision and tool calling pass",
     },
     "nemochonk-nano-2x5090": {
         "subtitle": "Mistral 5 Nano · EXL3 trunk, with vision",
@@ -370,7 +412,9 @@ INDEX_ORDER = [
     "deepseek-v41-4xpro6000",      # the flagship
     "deepseek-v41-hybrid-5090",
     "nemochonk-flash-4xpro6000",   # Mistral 5: Flash, then Nano
+    "nemochonk-flash-bf16-4xpro6000",
     "nemochonk-flash-2xpro6000",
+    "nemochonk-flash-1xpro6000",
     "nemochonk-nano-2x5090",
     "nemochonk-nano-1x5090",
     "glm53-exl3-8xpro6000",        # the largest models: 753B, then 1T+
@@ -489,7 +533,9 @@ def linkify(text: str) -> str:
 
 def plate_label(rec: dict[str, Any]) -> str:
     """'GLM-5.3 · 8× RTX PRO 6000': names a plate unambiguously, since a model can have several."""
-    return f"{plate_title(rec)} · {hardware_short(rec['hardware'])}"
+    tag = RECIPE_META.get(rec["id"], {}).get("nav_tag")
+    suffix = f" ({tag})" if tag else ""
+    return f"{plate_title(rec)} · {hardware_short(rec['hardware'])}{suffix}"
 
 
 def plate_stats(meta: dict[str, Any]) -> list[tuple[str, str]]:

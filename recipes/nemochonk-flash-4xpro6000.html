@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NemoChonk-Flash-422B-A24B on 4× RTX PRO 6000 — The Pirate Lab</title>
-<meta name="description" content="NemoChonk-Flash-422B-A24B (Mistral 5 Flash) on 4× RTX PRO 6000: 324–447 tok/s on one stream and 770 tok/s on eight, with vision and a 1M context in a 3.61M-token KV pool.">
+<meta name="description" content="NemoChonk-Flash-422B-A24B (Mistral 5 Flash) on 4× RTX PRO 6000: 348–488 tok/s on one stream and 770 tok/s on eight, with vision and a 1M context in a 3.61M-token KV pool.">
 <meta name="theme-color" content="#070907">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://thepiratelab.com/recipes/nemochonk-flash-4xpro6000">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <meta property="og:site_name" content="The Pirate Lab">
 <meta property="og:title" content="NemoChonk-Flash-422B-A24B on 4× RTX PRO 6000 — The Pirate Lab">
-<meta property="og:description" content="NemoChonk-Flash-422B-A24B (Mistral 5 Flash) on 4× RTX PRO 6000: 324–447 tok/s on one stream and 770 tok/s on eight, with vision and a 1M context in a 3.61M-token KV pool.">
+<meta property="og:description" content="NemoChonk-Flash-422B-A24B (Mistral 5 Flash) on 4× RTX PRO 6000: 348–488 tok/s on one stream and 770 tok/s on eight, with vision and a 1M context in a 3.61M-token KV pool.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://thepiratelab.com/recipes/nemochonk-flash-4xpro6000">
 <meta property="og:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="NemoChonk-Flash-422B-A24B on 4× RTX PRO 6000 — The Pirate Lab">
-<meta name="twitter:description" content="NemoChonk-Flash-422B-A24B (Mistral 5 Flash) on 4× RTX PRO 6000: 324–447 tok/s on one stream and 770 tok/s on eight, with vision and a 1M context in a 3.61M-token KV pool.">
+<meta name="twitter:description" content="NemoChonk-Flash-422B-A24B (Mistral 5 Flash) on 4× RTX PRO 6000: 348–488 tok/s on one stream and 770 tok/s on eight, with vision and a 1M context in a 3.61M-token KV pool.">
 <meta name="twitter:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -64,18 +64,18 @@
     <dl class="herobox-metrics">
       <div class="hb-metric">
         <dt class="hb-label">1 stream</dt>
-        <dd class="hb-value">324–447 tok/s</dd>
-        <dd class="hb-sub">400&nbsp;W cap · 153&nbsp;steps/s</dd>
+        <dd class="hb-value">348–488 tok/s</dd>
+        <dd class="hb-sub">400&nbsp;W cap · 153.7&nbsp;steps/s</dd>
       </div>
       <div class="hb-metric">
         <dt class="hb-label">8 streams</dt>
         <dd class="hb-value">770 tok/s</dd>
-        <dd class="hb-sub">687&nbsp;tok/s at 4&nbsp;streams</dd>
+        <dd class="hb-sub">687&nbsp;at 4 · 886&nbsp;on GSM8K</dd>
       </div>
       <div class="hb-metric">
         <dt class="hb-label">Prefill</dt>
-        <dd class="hb-value">8.45K tok/s</dd>
-        <dd class="hb-sub">cold 47K-&#8288;token prompt</dd>
+        <dd class="hb-value">8.49K tok/s</dd>
+        <dd class="hb-sub">cold 47K · 7.51K at 187K</dd>
       </div>
       <div class="hb-metric">
         <dt class="hb-label">GPU KV cache</dt>
@@ -100,7 +100,7 @@
       </div>
     </div>
 
-    <p class="quality-gate"><span>Quality gate</span>KL 0.0032–0.0039 against BF16 · needle-in-a-haystack and tool calling pass · first build: GSM8K 98/100, needle 3/3 to 262K, vision</p>
+    <p class="quality-gate"><span>Quality gate</span>GSM8K 99/100 (99.0%) · KL 0.00295 against BF16 · needle-in-a-haystack 3/3 up to 269K · Pixtral vision and tool calling pass</p>
 
     <nav class="plate-links" aria-label="Source documents">
       <a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/recipes/nemochonk-flash-4xpro6000.md" target="_blank" rel="noopener">Agent runbook <svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M3 9l6-6M4.2 3H9v4.8" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -119,10 +119,10 @@
     <article class="ledger-box">
       <h2>What makes this plate fast</h2>
       <ul class="notes-list">
-        <li>Mistral's 422B-A24B hybrid with its MTP drafter and Pixtral vision tower, resident on four 96 GB cards at <code class="nw">56.78 GiB</code> each, every routed expert in the checkpoint's own MXFP4. Decode runs at <strong>153.4 steps/s</strong>, against <code class="nw">95.4</code> for the BF16 stack this one is built on: <code class="nw">324–447 tok/s</code> on one stream, <code class="nw">687</code> on four and <code class="nw">770</code> on eight.</li>
-<li>The dense trunk runs from an EXL3 pack at 7 bits per weight (6 for the vision tower, <code class="nw">lm_head</code> and the drafter's dense layers), calibrated on activation Hessians; nine FFN matrices that quantize poorly stay BF16. It measures <code class="nw">KL 0.0032–0.0039</code> against the BF16 model. With the token embeddings moved to host RAM, the freed memory doubles the FP8 KV pool to <code class="nw">3.61M</code> tokens: 3.44 full 1M contexts in VRAM.</li>
+        <li>Mistral's 422B-A24B hybrid with its MTP drafter and Pixtral vision tower, resident on four 96 GB cards at <code class="nw">56.78 GiB</code> each, every routed expert in the checkpoint's own MXFP4. Decode runs at <strong>153.7 steps/s</strong> (2.4× stock): <code class="nw">348–488 tok/s</code> on one stream (<code class="nw">304</code> sampled), <code class="nw">687</code> on four and <code class="nw">770</code> on eight (<code class="nw">886</code> on GSM8K).</li>
+<li>The dense trunk runs from an EXL3 pack at 7 bits per weight (6 for the vision tower, <code class="nw">lm_head</code> and the drafter's dense layers), calibrated on activation Hessians; nine FFN matrices that quantize poorly stay BF16. It measures <code class="nw">KL 0.00295</code> against the BF16 model and keeps <code class="nw">99/100</code> on GSM8K. With token embeddings in host RAM, the FP8 KV pool doubles to <code class="nw">3.61M</code> tokens: 3.44 full 1M contexts in VRAM.</li>
 <li>277 kernels are assembled directly in Blackwell SASS with <code class="nw">cubit</code> instead of compiled: EXL3 matrix products with <code class="nw">L2::evict_first</code> loads, split-K variants without atomics, fused MLP epilogues, a one-launch <code class="nw">lm_head</code>. <code class="nw">sasskit</code> then rewrites kernels inside five compiled libraries (ALU port balance, register reuse, L2 policy) and keeps a rewrite only if it is bit-identical and faster in an AB/BA run on silicon.</li>
-<li>Kernel work took the step rate from <code class="nw">110</code> to <code class="nw">153 steps/s</code> on the same trunk. The W4A8 MoE kernel lost its grid-wide barriers; the GDP layers, the sparse indexer with its remap, sampling and the PCIe P2P all-reduce were fused into fewer launches, each sized to share an SM with the MoE side stream beside it. The drafter proposes from a 4-bit EXL3 copy of <code class="nw">lm_head</code>. Measured at a 400 W cap with a memory clock offset of +5000.</li>
+<li>Kernel work lifted the step rate from <code class="nw">110</code> to <code class="nw">153.7 steps/s</code> on the same trunk. The W4A8 MoE kernel lost its grid-wide barriers; the GDP layers, the sparse indexer with its remap, sampling and the PCIe P2P all-reduce were fused into fewer launches, each sized to share an SM with the MoE side stream beside it. The drafter proposes from a 4-bit EXL3 copy of <code class="nw">lm_head</code>. Measured at a 400 W cap with a memory clock offset of +5000.</li>
       </ul>
       <figure class="specimen">
         <pre class="topo-art" aria-hidden="true"><span class="topo-block">
@@ -162,7 +162,7 @@
 
   <nav class="plate-nav" aria-label="Plate pagination">
     <a href="../recipes/deepseek-v41-hybrid-5090.html"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M10.5 6h-9M5 2.5 1.5 6 5 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small>Plate II</small>DeepSeek-V4.1-Flash-1214 · 1–4× RTX 5090</span></a>
-    <a href="../recipes/nemochonk-flash-2xpro6000.html"><span><small>Plate IV</small>NemoChonk-Flash-422B-A24B · 2× RTX PRO 6000</span><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <a href="../recipes/nemochonk-flash-bf16-4xpro6000.html"><span><small>Plate IV</small>NemoChonk-Flash-422B-A24B · 4× RTX PRO 6000 (BF16)</span><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   </nav>
 
 </main>
