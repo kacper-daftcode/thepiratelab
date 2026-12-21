@@ -322,6 +322,26 @@ RECIPE_META: dict[str, dict[str, Any]] = {
         ],
         "quality_gate": "GSM8K 99/100 (99.0%) · KL 0.00311 against BF16 (0.00331 at 1M) · needle 32K/134K (269K at 1M) · vision and tool calling pass",
     },
+    "nemochonk-flash-4x5090": {
+        "subtitle": "Mistral 5 Flash · four-card GPU + CPU",
+        "coords": "SM_120 · TP4 · 1M CTX\nAVX-512 VNNI · 256 GB RAM",
+        "topology": "hybrid-5090",
+        "summary": "NemoChonk-Flash-422B-A24B (Mistral 5 Flash) on 4× RTX 5090: a 422B GPU + CPU hybrid with vision, 97–196 tok/s on one stream (196 on eight) and up to 1M context.",
+        "stats": {"one": "97–196 tok/s", "many": (8, "195.7 tok/s"), "context": "1M"},
+        "hb_metrics": [
+            ("1 stream", "97–196 tok/s", "600 W · 96–212 at 400 W"),
+            ("8 streams", "195.7 tok/s", "124 at 4 · 178 at 400 W"),
+            ("524K in VRAM", "96–177 tok/s", "586K 4-bit trellis-kv"),
+            ("At 1M context", "91–172 tok/s", "host-RAM KV · 1.22M pool"),
+        ],
+        "notes": [
+            "Serves the full 422B-A24B model with Pixtral vision, MTP drafting (<code>k=3</code>) and every routed expert in native MXFP4 across <strong>four 32 GB cards</strong> (<code>25.4 GiB/card</code>) and a 256 GB AVX-512 host. Together the four cards hold 7,400 of the 18,944 experts in VRAM with 4× the HBM bandwidth of a single 96 GB card.",
+            "Dual-stream hybrid overlap runs resident GPU experts on a side stream concurrently with attention and shared experts on a high-priority main stream while a zero-spill 8-bit <code>vpdpbusd</code> AVX-512 VNNI CPU tier computes cold misses from a single <code>206.4 GiB</code> RAM store in parallel. Sharded 4× H2D staging and async promotion buffers eliminate copy-stream host stalls.",
+            "The default FP8 profile holds <code>271K</code> tokens for a 262K context: <strong>97–196 tok/s</strong> on one stream at 600 W (<code>108</code> sampled, <code>195.7 tok/s</code> across eight streams, <code>1,017 tok/s</code> cold prefill at 47K) and <strong>96–212 tok/s</strong> at a 400 W cap (<code>1,057 tok/s</code> at 187K), scoring <strong>99/100</strong> on GSM8K at <code>KL 0.00383</code> against BF16.",
+            "<code>PROFILE=vram512k</code> fits 586K tokens of 4-bit <code>trellis-kv</code> in VRAM for a 524K context at <strong>96–177 tok/s</strong> (178 on eight streams, <code>KL 0.00498</code>). <code>PROFILE=1m</code> moves 1.22M tokens into host RAM for a native 1M context at <strong>91–172 tok/s</strong> (<code>KL 0.00442</code>). The 600 W figures use clock offsets of +300 (core) and +6000 (memory) over PCIe P2P via <code>rtx-p2p</code>.",
+        ],
+        "quality_gate": "GSM8K 99/100 (99.0%) · KL 0.00383 (0.00498 524K, 0.00442 1M) · needle 33K/131K/246K & 262K 4-bit · Pixtral vision & tools pass",
+    },
     "nemochonk-flash-1xpro6000": {
         "subtitle": "Mistral 5 Flash · single-card GPU + CPU",
         "coords": "SM_120 · 1 GPU · 1M CTX\nAVX-512 VNNI · 256 GB RAM",
@@ -414,6 +434,7 @@ INDEX_ORDER = [
     "nemochonk-flash-4xpro6000",   # Mistral 5: Flash, then Nano
     "nemochonk-flash-bf16-4xpro6000",
     "nemochonk-flash-2xpro6000",
+    "nemochonk-flash-4x5090",
     "nemochonk-flash-1xpro6000",
     "nemochonk-nano-2x5090",
     "nemochonk-nano-1x5090",
