@@ -445,21 +445,21 @@ RECIPE_META: dict[str, dict[str, Any]] = {
     # --- plates from catalog.local.json (engines outside vLLM-Moet); their summary and quality
     #     gate live in that file ---
     "heavymetal-m5max": {
-        "subtitle": "Native Metal 4.1 engine for Apple Silicon",
-        "coords": "METAL 4.1 · NAX · 40 GPU CORES\n1M CTX · HMQ V2 FULL + LITE",
+        "subtitle": "Metal 4.1 · Qwen4, Dory2.0-4B & Edge0",
+        "coords": "METAL 4.1 · NAX · 40 GPU CORES\n1M CTX · HMQ V2 · DORY2 K=1–4",
         "topology": "m5max-unified",
         "stats": {"one": "120.4 tok/s", "many": (8, "151.0 tok/s"), "context": "1M"},
         "hb_metrics": [
             ("1 stream", "120.4 tok/s", "Qwen4-35B-A3B · MTP3 K=3"),
             ("8 streams", "151.0 tok/s", "131.8 tok/s at 4 streams"),
-            ("Prefix cache", "55.3 ms", "restores a 100K prefix"),
+            ("Dory2.0-4B", "178.5 tok/s", "K=1 burst · 95.3 at K=4"),
             ("1M context", "5.67 GiB", "4-bit trellis-kv, 22.72 dB"),
         ],
         "notes": [
-            "<strong>No runtime dependencies</strong>: C++20 / Objective-C++20 and Metal 4.1 only &mdash; no Python, PyTorch or Docker &mdash; with <code>heavymetal.metallib</code> embedded in the <code>hm</code> binary. Each engine picks its path by batch width: coalesced <code>uint4</code> register GEMV for <code>M&nbsp;≤&nbsp;4</code>, NAX <code>matmul2d</code> from the measured crossover at <code>M&nbsp;=&nbsp;8</code>.",
-            "<strong>Progressive HMQ v2</strong> splits Qwen4-35B-A3B into a 4-bit base (<code>~20.8&nbsp;GiB</code>) and a low-bit delta (<code>~8.6&nbsp;GiB</code>), so the Full (6b/8b) and Lite (4-bit) profiles are served from the same buffer with <code>+0&nbsp;B</code> of duplicated RAM &mdash; and a 64 GB Mac can skip the delta. The <code>38.15&nbsp;GiB</code> lossless BF16 PLE table stays on a CPU <code>mmap</code>, outside the GPU working set.",
-            "<strong>4-bit L=12 <code>trellis-kv</code></strong> (<code>132&nbsp;B/vec</code>, a 128-state Viterbi encoder inside <code>18,608&nbsp;B</code> of threadgroup memory) holds 1M context tokens in <code>5.67&nbsp;GiB</code> at <code>22.72&nbsp;dB</code> SQNR; the ten sparse-attention layers read it in <code>0.305&nbsp;ms</code> per token at 1M context. A two-tier prefix cache restores a 100K-token prefix from NVMe in <code>55.3&nbsp;ms</code>.",
-            "<strong>A laptop-native daemon</strong>: starts at <code>0&nbsp;GB</code> GPU RAM, wakes on the first request and unloads after <code>300&nbsp;s</code> idle (<code>60&nbsp;s</code> on battery). One port speaks OpenAI and Anthropic Messages, so Claude Code works against it out of the box; it enforces JSON Schema outputs and answers <code>POST /v1/decide</code> &mdash; three decisions in <code>36.4&nbsp;ms</code>, zero generated tokens. <code>Edge0-8B-A1B</code>, a <code>4.17&nbsp;GiB</code> 4-bit pack, covers Macs from 16 GB.",
+            "<strong>Zero external runtime</strong>: pure C++20, Objective-C++20 and Metal 4.1 with <code>heavymetal.metallib</code> embedded directly in the <code>hm</code> binary &mdash; no Python, PyTorch or Docker. Each engine selects its kernel path by batch width: coalesced <code>uint4</code> register GEMV for <code>M&nbsp;≤&nbsp;4</code> and NAX <code>matmul2d</code> from the crossover at <code>M&nbsp;=&nbsp;8</code>, serving three model architectures on one port.",
+            "<strong>Engine 7 for Dory2.0-4B</strong> runs a 3.36 GiB calibrated <code>5b6b</code> HMQ ABI v2 pack (<code>RHT128_LM5_G128</code> mixers and inline 6-bit ReLU² sparse <code>down_proj</code> at ~87% sparsity) across 52 looped Householder-GDP layers (262K context). Per-request effort scales <code>K=1–4</code>, while lossless multi-slot <code>loop_draft</code> (1→3/4) reaches <strong>178.5</strong>, <strong>124.6</strong>, <strong>100.4</strong> and <strong>95.3 tok/s</strong> across K=1–4 with 160 ms auto-wake.",
+            "<strong>Qwen4-35B-A3B</strong> ships as progressive HMQ v2 (Full 6b/8b and Lite 4-bit share the <code>~20.8&nbsp;GiB</code> base with <code>+0&nbsp;B</code> extra RAM; <code>38.15&nbsp;GiB</code> BF16 PLE stays on CPU <code>mmap</code>) plus a <code>26.7&nbsp;GiB</code> 3-bit RHT-64 pack for 24–32 GB Macs (~15.6 GiB GPU). 4-bit L=12 <code>trellis-kv</code> holds 1M tokens in <strong>5.67 GiB</strong> (22.72 dB SQNR, 0.305 ms/tok), and the NVMe prefix cache restores 100K tokens in <strong>55.3 ms</strong>.",
+            "<strong>A laptop-native daemon</strong>: starts at <code>0&nbsp;GB</code> GPU RAM, wakes on demand and unloads after 300 s idle (60 s on battery), paired with <code>HeavyMetalBar.app</code>. One port speaks OpenAI and Anthropic Messages (<code>/v1/messages</code> with prompt caching for Claude Code), enforces JSON Schema outputs and serves <code>POST /v1/decide</code> &mdash; three decisions in <strong>36.4 ms</strong> with zero generated tokens. <code>Edge0-8B-A1B</code> (4.17 GiB) and <code>Dory2.0-4B</code> run from 16 GB.",
         ],
     },
 }

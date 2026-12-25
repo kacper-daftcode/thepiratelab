@@ -73,8 +73,9 @@ container manifest. To add one: an entry in `catalog.local.json`, its `RECIPE_ME
 place in `INDEX_ORDER` in `build_site.py`, a GPU type in `HW_FILTERS` when its hardware is a new one
 ([Hardware filter](#hardware-filter)), and a topology specimen in `gen_ascii_plates.py`.
 
-The numbers on the HeavyMetal plate are the ones its README publishes for release v0.2.0
-(*Measured Silicon Performance*, Apple M5 Max, 128 GB) and `docs/ARCHITECTURE.md`.
+The numbers on the HeavyMetal plate are the ones its README publishes for release v0.3.0
+(*Measured Silicon Performance*, Apple M5 Max, 128 GB), `docs/ARCHITECTURE.md` and the
+`thepiratelab/Dory2.0-4B-HMQ` / `thepiratelab/Qwen4-35B-A3B-HMQ-3b` model cards.
 
 ## Order of the index
 

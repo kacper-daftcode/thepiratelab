@@ -1165,7 +1165,7 @@ html:not(.js) .copy-btn { display: none; }
 /* ---------- Responsive ---------- */
 @media (max-width: 1180px) {
   .plate-row {
-    grid-template-columns: 44px minmax(0, 1.2fr) minmax(0, 1fr) auto;
+    grid-template-columns: 60px minmax(0, 1.2fr) minmax(0, 1fr) auto;
     grid-template-areas:
       "num name  hw    actions"
       ".   stats stats stats";

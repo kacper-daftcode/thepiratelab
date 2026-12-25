@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add("js");setTimeout(function(){document.documentElement.classList.add("plates-ready")},2600);</script>
-<link rel="stylesheet" href="assets/style.css?v=262501a63c">
+<link rel="stylesheet" href="assets/style.css?v=f937fcd8d3">
 </head>
 <body class="page-home">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -546,15 +546,15 @@
         <span class="row-num" aria-hidden="true">XVIII</span>
         <div class="row-name">
           <h3 class="row-title"><a href="recipes/heavymetal-m5max.html"><span class="visually-hidden">Plate XVIII: </span>HeavyMetal</a></h3>
-          <p class="row-sub">Native Metal 4.1 engine for Apple Silicon</p>
+          <p class="row-sub">Metal 4.1 · Qwen4, Dory2.0-4B &amp; Edge0</p>
         </div>
         <p class="row-hw"><span>Apple M5 Max</span><span class="dim">128 GB unified memory</span></p>
         <dl class="row-stats"><div class="row-stat"><dt>1 stream</dt><dd>120.4 tok/s</dd></div><div class="row-stat"><dt>8 streams</dt><dd>151.0 tok/s</dd></div><div class="row-stat"><dt>Context</dt><dd>1M</dd></div></dl>
         <div class="row-actions">
           <button type="button" class="copy-btn" data-copy-prompt="Install HeavyMetal on my Apple Silicon Mac following the README of https://github.com/kacper-daftcode/HeavyMetal.
-1. Check prerequisites before downloading anything: macOS 26+, an Xcode 26+ SDK that accepts `xcrun -sdk macosx metal -std=metal4.1`, CMake &gt;= 3.24, and enough unified memory and free disk for the profile I can run (edge0: 16 GB RAM, 4.17 GiB disk; qwen4-lite: 64 GB, ~59 GiB; qwen4 full: 96–128 GB, 67.59 GiB).
-2. Clone the repo (branch `main`) and run `./scripts/install.sh --test` to build `hm`, run the CTest suite and install it to `~/.local/bin`.
-3. Pull the pre-packaged HMQ checkpoints that fit (each is verified against its BLAKE3 checksums): `hm pull edge0`, plus `hm pull qwen4` on 96 GB or more, or `hm pull qwen4-lite` on 64 GB.
+1. Check prerequisites before downloading anything: macOS 26+, an Xcode 26+ SDK that accepts `xcrun -sdk macosx metal -std=metal4.1`, CMake &gt;= 3.24, and enough unified memory and free disk for the profile I can run (dory2: 16 GB RAM, 3.36 GiB disk; edge0: 16 GB, 4.17 GiB; qwen4-3b: 24–32 GB, 26.7 GiB; qwen4-lite: 64 GB, ~59 GiB; qwen4 full: 96–128 GB, 67.59 GiB).
+2. Clone the repo (branch `main`) and run `./scripts/install.sh --test` to build `hm`, run the 22 CTest suites and install it to `~/.local/bin` (plus `HeavyMetalBar.app`).
+3. Pull the pre-packaged HMQ checkpoints that fit (each is verified against its BLAKE3 checksums): `hm pull dory2` (auto-configures `effort_scales_loops` + `loop_draft`) and `hm pull edge0`, plus `hm pull qwen4` on 96 GB+, `hm pull qwen4-lite` on 64 GB, or `hm pull qwen4-3b` on 24–32 GB.
 4. Run `hm doctor`, start the daemon with `hm service install`, and verify with `hm service status` and one `&quot;model&quot;: &quot;auto&quot;` request to `http://localhost:8080/v1/chat/completions`."><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span><span class="visually-hidden"> for HeavyMetal on Apple M5 Max (128 GB unified memory)</span></button>
           <span class="row-arrow" aria-hidden="true"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </div>
