@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GLM-5.4 on 8× RTX PRO 6000 — The Pirate Lab</title>
-<meta name="description" content="GLM-5.4 (753B, 106 executed slots) on 8× RTX PRO 6000: 1M pure-VRAM context, 104–138 tok/s on one stream (171 at K=7), 1,017 tok/s on 32. One-prompt agent deployment.">
+<meta name="description" content="GLM-5.4 (753B, 106 executed slots) on 8× RTX PRO 6000: 1.08M pure-VRAM KV, 111–150 tok/s on one stream (171 at K=7), 1,010 tok/s on 32. One-prompt agent deployment.">
 <meta name="theme-color" content="#070907">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://thepiratelab.com/recipes/glm54-nvfp4-8xpro6000">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <meta property="og:site_name" content="The Pirate Lab">
 <meta property="og:title" content="GLM-5.4 on 8× RTX PRO 6000 — The Pirate Lab">
-<meta property="og:description" content="GLM-5.4 (753B, 106 executed slots) on 8× RTX PRO 6000: 1M pure-VRAM context, 104–138 tok/s on one stream (171 at K=7), 1,017 tok/s on 32. One-prompt agent deployment.">
+<meta property="og:description" content="GLM-5.4 (753B, 106 executed slots) on 8× RTX PRO 6000: 1.08M pure-VRAM KV, 111–150 tok/s on one stream (171 at K=7), 1,010 tok/s on 32. One-prompt agent deployment.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://thepiratelab.com/recipes/glm54-nvfp4-8xpro6000">
 <meta property="og:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="GLM-5.4 on 8× RTX PRO 6000 — The Pirate Lab">
-<meta name="twitter:description" content="GLM-5.4 (753B, 106 executed slots) on 8× RTX PRO 6000: 1M pure-VRAM context, 104–138 tok/s on one stream (171 at K=7), 1,017 tok/s on 32. One-prompt agent deployment.">
+<meta name="twitter:description" content="GLM-5.4 (753B, 106 executed slots) on 8× RTX PRO 6000: 1.08M pure-VRAM KV, 111–150 tok/s on one stream (171 at K=7), 1,010 tok/s on 32. One-prompt agent deployment.">
 <meta name="twitter:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -58,28 +58,28 @@
         <h1 class="plate-title" id="plate-title">GLM-5.4</h1>
         <p class="plate-binomial">753B · 106-slot looped MoE · NVFP4</p>
       </div>
-      <p class="plate-coords">8× RTX PRO 6000 (96 GB)<br>SM_120 · TP8 · 1M PURE VRAM<br>HRING-1AP · B12X+CUTLASS</p>
+      <p class="plate-coords">8× RTX PRO 6000 (96 GB)<br>SM_120 · TP8 · 1M PURE VRAM<br>HRINGNORM · B12X+CUTLASS</p>
     </header>
 
     <dl class="herobox-metrics">
       <div class="hb-metric">
         <dt class="hb-label">1 stream</dt>
-        <dd class="hb-value">104–138 tok/s</dd>
-        <dd class="hb-sub">18.9&nbsp;ms/step · 171&nbsp;at K=7</dd>
+        <dd class="hb-value">111–150 tok/s</dd>
+        <dd class="hb-sub">18.6&nbsp;ms/step · 171&nbsp;at K=7</dd>
       </div>
       <div class="hb-metric">
         <dt class="hb-label">32 streams</dt>
-        <dd class="hb-value">1,017 tok/s</dd>
-        <dd class="hb-sub">932&nbsp;decode · 3.06× stock</dd>
+        <dd class="hb-value">1,010 tok/s</dd>
+        <dd class="hb-sub">947&nbsp;decode · 3.13× stock</dd>
       </div>
       <div class="hb-metric">
         <dt class="hb-label">Prefill</dt>
-        <dd class="hb-value">5.75K tok/s</dd>
-        <dd class="hb-sub">5.57K at 262K · 1.97×</dd>
+        <dd class="hb-value">5.81K tok/s</dd>
+        <dd class="hb-sub">5.61K at 262K · 1.99×</dd>
       </div>
       <div class="hb-metric">
         <dt class="hb-label">GPU KV cache</dt>
-        <dd class="hb-value">1.05M tok</dd>
+        <dd class="hb-value">1.08M tok</dd>
         <dd class="hb-sub">1M pure VRAM · 0&nbsp;CPU RAM</dd>
       </div>
     </dl>
@@ -91,7 +91,7 @@
       </div>
       <pre class="prompt-body" id="agent-prompt-text" tabindex="0">Deploy GLM-5.4 (753B / 106-slot, NVFP4 + DFlash2) on my 8× RTX PRO 6000 (96 GB) following the vLLM-Moet recipe `recipes/glm54-nvfp4-8xpro6000.md` from https://github.com/kacper-daftcode/vLLM-Moet.
 1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py glm54-nvfp4-8xpro6000` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
-2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:glm54-nvfp4-r1` (fallback: build `Dockerfile.sm120-glm54`).
+2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:glm54-nvfp4-r2` (fallback: build `Dockerfile.sm120-glm54`).
 3. Download `Inferact/GLM-5.4-NVFP4, Inferact/GLM-5.4-DFlash2` from HuggingFace.
 4. Launch `docker/sm120/run-glm54-sm120.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py glm54-nvfp4-8xpro6000 --url &lt;server-url&gt;`.</pre>
       <div class="prompt-foot">
@@ -100,7 +100,7 @@
       </div>
     </div>
 
-    <p class="quality-gate"><span>Quality gate</span>6/6 quality parity · 3/3 needle-in-a-haystack at 984,102 tokens in pure VRAM (212.8 s, 4.63K tok/s) · bit-exact L2-evict MXFP8</p>
+    <p class="quality-gate"><span>Quality gate</span>6/6 quality parity · 3/3 needle-in-a-haystack at 984,102 tokens in pure VRAM (212.8 s, 4.63K tok/s) · bit-exact fused HRingNorm &amp; L2-evict MXFP8</p>
 
     <nav class="plate-links" aria-label="Source documents">
       <a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/recipes/glm54-nvfp4-8xpro6000.md" target="_blank" rel="noopener">Agent runbook <svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M3 9l6-6M4.2 3H9v4.8" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -120,9 +120,9 @@
       <h2>What makes this plate fast</h2>
       <ul class="notes-list">
         <li>End-to-end FP16 NVFP4 dual-bank MLA (<code class="nw">glm54_dualbank_mla_sm120</code>) pins <code class="nw">Q</code> in 18 registers (<code class="nw">20.5 KiB</code> SMEM, 4 CTAs/SM), cutting 9K-context attention to <code class="nw">8.67 us</code> (4.63× faster than BF16 dequant and faster than FP8 FlashInfer) while freeing <code class="nw">836 MiB/card</code> via a shared Split-K workspace.</li>
-<li>Adaptive Single-Aperture Posted-Write Hierarchical Ring (<code class="nw">HRing-Free/1Ap</code>) obeys SM120's one-PCIe-aperture egress law with 7 hops and half the cross-NUMA traffic of a flat ring, beating posted PCIe5 NCCL by <code class="nw">2.06×</code> at 8 tokens while handing off prefill chunks above <code class="nw">3 MiB</code> to <code class="nw">48 GB/s</code> posted NCCL.</li>
+<li>Fused <code>HRing&nbsp;+&nbsp;ResidualAdd&nbsp;+&nbsp;RMSNorm</code> obeys SM120's one-PCIe-aperture egress law with 7 hops, zero <code class="nw">CCTL.IVALL</code>, and overlapped AllGather + RMSNorm (<code class="nw">11.08 us</code> live at 4 tokens, zero separate <code class="nw">fused_add_rms_norm</code> calls across all 106 layers), while DFlash2 aux-tap dedup halves 32-stream ITL p95 to <code class="nw">74.1 ms</code>.</li>
 <li>Zero-copy hybrid NVFP4 MoE shares identical <code class="nw">[w3, w1]</code> weights and swizzled block scales with zero extra VRAM: <code class="nw">B12X</code> serves decode and multi-session coding up to 512 tokens while <code class="nw">FlashInfer CUTLASS</code> runs <code class="nw">1.62×</code> faster on 4K prefill chunks, paired with an early-PDL fused router and online FP8 DFlash2 + <code class="nw">lm_head</code>.</li>
-<li>Post-compile <code class="nw">sasskit</code> multi-container ELF64 relocation applies <code class="nw">L2::evict_first</code> to all 60 <code class="nw">UTMALDG</code> sites in <code>mxfp8_gemm_cutlass_sm120.so</code> (bit-exact, <code class="nw">1.92×</code> faster 48 MiB KV L2 re-reads), while <code class="nw">TQ_FAIR</code> keeps 4 active decoders at <code class="nw">49 tok/s</code> and new requests at <code class="nw">0.12 s</code> TTFT beside 131K prefills.</li>
+<li>Post-compile <code class="nw">sasskit</code> multi-container ELF64 relocation applies <code class="nw">L2::evict_first</code> to all 60 <code class="nw">UTMALDG</code> sites in <code>mxfp8_gemm_cutlass_sm120.so</code> (bit-exact, <code class="nw">1.92×</code> faster 48 MiB KV L2 re-reads), while <code class="nw">TQ_FAIR</code> keeps 4 active decoders at <code class="nw">49.3 tok/s</code> and new requests at <code class="nw">0.12 s</code> TTFT beside 131K prefills.</li>
       </ul>
       <figure class="specimen">
         <pre class="topo-art" aria-hidden="true"><span class="topo-block">
@@ -148,7 +148,7 @@
       <h2>Artifact &amp; host manifest</h2>
       <table class="spec-table">
         <tr><th scope="row">Hardware</th><td>8× RTX PRO 6000 (96 GB)</td></tr>
-        <tr><th scope="row">GHCR image</th><td><code>ghcr.io/kacper-daftcode/vllm-moet:glm54-nvfp4-r1</code></td></tr>
+        <tr><th scope="row">GHCR image</th><td><code>ghcr.io/kacper-daftcode/vllm-moet:glm54-nvfp4-r2</code></td></tr>
         <tr><th scope="row">Dockerfile</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/Dockerfile.sm120-glm54" target="_blank" rel="noopener">Dockerfile.sm120-glm54</a></td></tr>
         <tr><th scope="row">Launcher</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/docker/sm120/run-glm54-sm120.sh" target="_blank" rel="noopener">docker/sm120/run-glm54-sm120.sh</a></td></tr>
         <tr><th scope="row">Hugging Face</th><td><a href="https://huggingface.co/Inferact/GLM-5.4-NVFP4" target="_blank" rel="noopener">Inferact/GLM-5.4-NVFP4</a> <span class="dim">(411 GB)</span><br><a href="https://huggingface.co/Inferact/GLM-5.4-DFlash2" target="_blank" rel="noopener">Inferact/GLM-5.4-DFlash2</a> <span class="dim">(4 GB)</span></td></tr>
