@@ -64,18 +64,19 @@ docker stop tpl-chrome
 
 ## Plates for engines outside vLLM-Moet
 
-`catalog.local.json` holds the plates that are not vLLM-Moet recipes — today one: **HeavyMetal**
+`catalog.local.json` holds the plates that are not vLLM-Moet recipes — today two Apple Silicon plates powered by **HeavyMetal**
 ([kacper-daftcode/HeavyMetal](https://github.com/kacper-daftcode/HeavyMetal)), the native Metal 4.1
-engine for Apple Silicon. Such an entry sets `engine`, `repo_url` and `install` instead of `docker`,
+engine for Apple Silicon: `nemochonk-nano-m5max` and `heavymetal-m5max`. Such an entry sets `engine`, `repo_url` and `install` instead of `docker`,
 and carries its own `agent_prompt`; the plate then links to that repo's documents and shows a host
 manifest for an engine built on the machine (memory per profile, system, licence) instead of a
 container manifest. To add one: an entry in `catalog.local.json`, its `RECIPE_META` block and its
 place in `INDEX_ORDER` in `build_site.py`, a GPU type in `HW_FILTERS` when its hardware is a new one
 ([Hardware filter](#hardware-filter)), and a topology specimen in `gen_ascii_plates.py`.
 
-The numbers on the HeavyMetal plate are the ones its README publishes for release v0.3.0
+The numbers on the HeavyMetal plates are the ones its README publishes for release v0.4.0
 (*Measured Silicon Performance*, Apple M5 Max, 128 GB), `docs/ARCHITECTURE.md` and the
-`thepiratelab/Dory2.0-4B-HMQ` / `thepiratelab/Qwen4-35B-A3B-HMQ-3b` model cards.
+`thepiratelab/NemoChonk-Nano-95B-A7B-HMQ` / `thepiratelab/Dory2.0-4B-HMQ` /
+`thepiratelab/Qwen4-35B-A3B-HMQ-3b` model cards.
 
 ## Order of the index
 

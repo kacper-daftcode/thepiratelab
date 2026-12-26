@@ -444,22 +444,40 @@ RECIPE_META: dict[str, dict[str, Any]] = {
     },
     # --- plates from catalog.local.json (engines outside vLLM-Moet); their summary and quality
     #     gate live in that file ---
-    "heavymetal-m5max": {
-        "subtitle": "Metal 4.1 · Qwen4, Dory2.0-4B & Edge0",
-        "coords": "METAL 4.1 · NAX · 40 GPU CORES\n1M CTX · HMQ V2 · DORY2 K=1–4",
+    "nemochonk-nano-m5max": {
+        "subtitle": "Mistral 5 Nano · Metal 4.1, with vision",
+        "coords": "METAL 4.1 · NAX · 1M CTX\n5B6B + MXFP4 · VISION ON",
         "topology": "m5max-unified",
-        "stats": {"one": "120.4 tok/s", "many": (8, "151.0 tok/s"), "context": "1M"},
+        "stats": {"one": "130–150 tok/s", "many": (8, "294 tok/s"), "context": "1M"},
         "hb_metrics": [
-            ("1 stream", "120.4 tok/s", "Qwen4-35B-A3B · MTP3 K=3"),
-            ("8 streams", "151.0 tok/s", "131.8 tok/s at 4 streams"),
-            ("Dory2.0-4B", "178.5 tok/s", "K=1 burst · 95.3 at K=4"),
-            ("1M context", "5.67 GiB", "4-bit trellis-kv, 22.72 dB"),
+            ("1 stream", "130–150 tok/s", "MTP K=1–3 · 106.4 no MTP"),
+            ("8 streams", "294 tok/s", "283 tok/s at 4 streams"),
+            ("Prefill", "2,047 tok/s", "1K · 1,702 at 16K WY NAX"),
+            ("1M context", "2.06 GiB", "4-bit trellis-kv · 128–142"),
         ],
         "notes": [
-            "<strong>Zero external runtime</strong>: pure C++20, Objective-C++20 and Metal 4.1 with <code>heavymetal.metallib</code> embedded directly in the <code>hm</code> binary &mdash; no Python, PyTorch or Docker. Each engine selects its kernel path by batch width: coalesced <code>uint4</code> register GEMV for <code>M&nbsp;≤&nbsp;4</code> and NAX <code>matmul2d</code> from the crossover at <code>M&nbsp;=&nbsp;8</code>, serving three model architectures on one port.",
-            "<strong>Engine 7 for Dory2.0-4B</strong> runs a 3.36 GiB calibrated <code>5b6b</code> HMQ ABI v2 pack (<code>RHT128_LM5_G128</code> mixers and inline 6-bit ReLU² sparse <code>down_proj</code> at ~87% sparsity) across 52 looped Householder-GDP layers (262K context). Per-request effort scales <code>K=1–4</code>, while lossless multi-slot <code>loop_draft</code> (1→3/4) reaches <strong>178.5</strong>, <strong>124.6</strong>, <strong>100.4</strong> and <strong>95.3 tok/s</strong> across K=1–4 with 160 ms auto-wake.",
-            "<strong>Qwen4-35B-A3B</strong> ships as progressive HMQ v2 (Full 6b/8b and Lite 4-bit share the <code>~20.8&nbsp;GiB</code> base with <code>+0&nbsp;B</code> extra RAM; <code>38.15&nbsp;GiB</code> BF16 PLE stays on CPU <code>mmap</code>) plus a <code>26.7&nbsp;GiB</code> 3-bit RHT-64 pack for 24–32 GB Macs (~15.6 GiB GPU). 4-bit L=12 <code>trellis-kv</code> holds 1M tokens in <strong>5.67 GiB</strong> (22.72 dB SQNR, 0.305 ms/tok), and the NVMe prefix cache restores 100K tokens in <strong>55.3 ms</strong>.",
-            "<strong>A laptop-native daemon</strong>: starts at <code>0&nbsp;GB</code> GPU RAM, wakes on demand and unloads after 300 s idle (60 s on battery), paired with <code>HeavyMetalBar.app</code>. One port speaks OpenAI and Anthropic Messages (<code>/v1/messages</code> with prompt caching for Claude Code), enforces JSON Schema outputs and serves <code>POST /v1/decide</code> &mdash; three decisions in <strong>36.4 ms</strong> with zero generated tokens. <code>Edge0-8B-A1B</code> (4.17 GiB) and <code>Dory2.0-4B</code> run from 16 GB.",
+            "Runs the full 95B Mistral 5 Nano model, its MTP drafter and 30-layer Pixtral vision natively on Apple Silicon via HeavyMetal Engine 8 (84 Metal 4.1 NAX kernels, zero Python or Docker). All 512 routed experts per layer stay bit-exact in Mistral's official OCP MXFP4, while routed <code>w2</code> weights use bit-exact neuron-major <code>MXFP4_G32_T</code> transpose to unlock <strong>86.85% lossless zero-skipping</strong> at zero extra RAM.",
+            "The dense trunk (32 Householder-GDP mixers, 8 DeepSeek Sparse Attention mixers, dense/shared projections and MTP) uses a Hessian-calibrated <code>5b6b</code> HMQ ABI v2 pack (<code>RHT128_LM5_G128</code> LDLQ + inline 6-bit sparse <code>down_proj</code> + 6-bit <code>lm_head</code>), hitting <strong>KL 0.00836</strong> (96.23% top-1, 100% top-5) &mdash; beating the official MXFP8 reference (0.00967). BF16 <code>embed.bin</code> (1.50 GiB) stays on CPU <code>mmap</code>.",
+            "One stream decodes at <strong>130.5–149.6 tok/s</strong> with lossless native MTP (<code>K=1–3</code>, <code>106.4 tok/s</code> without MTP; <code>91.6→132.0 tok/s</code> live HTTP at 78.3% acceptance). Multi-slot continuous batching scales to <strong>283.4 tok/s</strong> on four streams and <strong>293.7 tok/s</strong> on eight, with cold WY NAX prefill at <code>2,047</code> (1K), <code>1,935</code> (4K) and <code>1,702 tok/s</code> (16K).",
+            "Two paged KV engines ship out of the box: default <code>Q8_0</code> and 4-bit L=12 <code>trellis-kv</code> holding a native 1M context in <strong>2.06 GiB</strong> KV plus 1.16 GiB indexer (<code>128.4–141.9 tok/s</code> with MTP, KL 0.00935). Lossless BF16 <code>vision.hmq</code> (3.11 GiB) lazy-loads in 2.6 ms on the first image (<code>20.2 ms</code> at 224 px, <code>85.4 ms</code> at 448 px), leaving text-only RAM at 49.6 GiB and idle daemon RAM at <code>0 GB</code>.",
+        ],
+    },
+    "heavymetal-m5max": {
+        "subtitle": "Metal 4.1 · NemoChonk, Qwen4, Dory2, Edge0",
+        "coords": "METAL 4.1 · NAX · 40 GPU CORES\n1M CTX · 4 ENGINES · HMQ V2",
+        "topology": "m5max-unified",
+        "stats": {"one": "130–150 tok/s", "many": (8, "294 tok/s"), "context": "1M"},
+        "hb_metrics": [
+            ("1 stream", "130–150 tok/s", "NemoChonk 95B · Qwen4 120"),
+            ("8 streams", "294 tok/s", "NemoChonk 95B · Qwen4 151"),
+            ("Dory2.0-4B", "178.5 tok/s", "K=1 burst · 95.3 at K=4"),
+            ("1M context", "2.06 GiB", "NemoChonk · Qwen4 5.67 GiB"),
+        ],
+        "notes": [
+            "<strong>Zero external runtime</strong>: pure C++20, Objective-C++20 and Metal 4.1 with <code>heavymetal.metallib</code> embedded directly in the <code>hm</code> binary &mdash; no Python, PyTorch or Docker. Four native engines serve NemoChonk-Nano-95B, Qwen4-35B-A3B, Dory2.0-4B and Edge0-8B-A1B on one port, choosing coalesced <code>uint4</code> register GEMV for small batches and NAX <code>matmul2d</code> from the wide-batch crossover.",
+            "<strong>Engine 8 for NemoChonk-Nano-95B</strong> keeps all 512 native MXFP4 experts untouched (transposed <code>MXFP4_G32_T</code> for 86.85% lossless zero-skipping) with a calibrated <code>5b6b</code> trunk (<strong>KL 0.00836</strong>, beating MXFP8 0.00967) and lazy 30-layer BF16 Pixtral vision (3.11 GiB, 2.6 ms load). Native MTP hits <strong>130–150 tok/s</strong> on one stream and <strong>294 tok/s</strong> on eight, with 1M context in <code>2.06 GiB</code> 4-bit <code>trellis-kv</code>.",
+            "<strong>Engine 7 for Dory2.0-4B</strong> runs a 3.36 GiB <code>5b6b</code> pack across 52 looped GDP layers (<strong>95.3–178.5 tok/s</strong> across K=1–4 via lossless <code>loop_draft</code>, 160 ms wake). <strong>Qwen4-35B-A3B</strong> ships as progressive HMQ v2 (Full and Lite share the <code>~20.8 GiB</code> base at +0 B extra RAM; <code>120.4</code> on one stream, <code>151.0</code> on eight) plus a 26.7 GiB 3-bit pack for 24–32 GB Macs, restoring 100K NVMe prefix tokens in 55.3 ms.",
+            "<strong>A laptop-native daemon</strong>: starts at <code>0 GB</code> GPU RAM, wakes on demand and unloads after 300 s idle (60 s on battery), paired with <code>HeavyMetalBar.app</code>. One port speaks OpenAI and Anthropic Messages (<code>/v1/messages</code> with prompt caching for Claude Code), enforces JSON Schema and serves <code>POST /v1/decide</code> for text and vision triage with zero generated tokens. <code>Edge0-8B-A1B</code> (4.17 GiB) and <code>Dory2.0-4B</code> run from 16 GB.",
         ],
     },
 }
@@ -479,6 +497,7 @@ INDEX_ORDER = [
     "nemochonk-flash-1xpro6000",
     "nemochonk-nano-2x5090",
     "nemochonk-nano-1x5090",
+    "nemochonk-nano-m5max",
     "glm54-nvfp4-8xpro6000",        # the largest models: 753B/106-slot looped, then 753B, then 1T+
     "glm53-exl3-8xpro6000",
     "glm53-exl3-4xpro6000",

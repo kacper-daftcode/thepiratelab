@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HeavyMetal on Apple M5 Max — The Pirate Lab</title>
-<meta name="description" content="HeavyMetal, a native Metal 4.1 engine and macOS daemon for Apple Silicon: Qwen4-35B-A3B at 120.4 tok/s (1M context) and looped Dory2.0-4B up to 178.5 tok/s.">
+<meta name="description" content="HeavyMetal, a native Metal 4.1 engine and macOS daemon for Apple Silicon: NemoChonk-Nano 95B at 130–150 tok/s, Qwen4 at 120.4 and Dory2.0-4B at 178.5.">
 <meta name="theme-color" content="#070907">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://thepiratelab.com/recipes/heavymetal-m5max">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <meta property="og:site_name" content="The Pirate Lab">
 <meta property="og:title" content="HeavyMetal on Apple M5 Max — The Pirate Lab">
-<meta property="og:description" content="HeavyMetal, a native Metal 4.1 engine and macOS daemon for Apple Silicon: Qwen4-35B-A3B at 120.4 tok/s (1M context) and looped Dory2.0-4B up to 178.5 tok/s.">
+<meta property="og:description" content="HeavyMetal, a native Metal 4.1 engine and macOS daemon for Apple Silicon: NemoChonk-Nano 95B at 130–150 tok/s, Qwen4 at 120.4 and Dory2.0-4B at 178.5.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://thepiratelab.com/recipes/heavymetal-m5max">
 <meta property="og:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="HeavyMetal on Apple M5 Max — The Pirate Lab">
-<meta name="twitter:description" content="HeavyMetal, a native Metal 4.1 engine and macOS daemon for Apple Silicon: Qwen4-35B-A3B at 120.4 tok/s (1M context) and looped Dory2.0-4B up to 178.5 tok/s.">
+<meta name="twitter:description" content="HeavyMetal, a native Metal 4.1 engine and macOS daemon for Apple Silicon: NemoChonk-Nano 95B at 130–150 tok/s, Qwen4 at 120.4 and Dory2.0-4B at 178.5.">
 <meta name="twitter:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -48,29 +48,29 @@
 <main class="wrap" id="main">
 
   <nav class="crumb" aria-label="Breadcrumb">
-    <a href="../index.html">The Pirate Lab</a><span aria-hidden="true">/</span><a href="../index.html#plates">Plates</a><span aria-hidden="true">/</span><span aria-current="page">Plate XVIII</span>
+    <a href="../index.html">The Pirate Lab</a><span aria-hidden="true">/</span><a href="../index.html#plates">Plates</a><span aria-hidden="true">/</span><span aria-current="page">Plate XIX</span>
   </nav>
 
   <section class="monograph-plate recipe-plate" aria-labelledby="plate-title">
     <header class="plate-head">
       <div class="plate-title-group">
-        <p class="plate-kicker">Recipe Monograph <span aria-hidden="true">&middot;</span> Plate XVIII</p>
+        <p class="plate-kicker">Recipe Monograph <span aria-hidden="true">&middot;</span> Plate XIX</p>
         <h1 class="plate-title" id="plate-title">HeavyMetal</h1>
-        <p class="plate-binomial">Metal 4.1 · Qwen4, Dory2.0-4B &amp; Edge0</p>
+        <p class="plate-binomial">Metal 4.1 · NemoChonk, Qwen4, Dory2, Edge0</p>
       </div>
-      <p class="plate-coords">Apple M5 Max (128 GB unified memory)<br>METAL 4.1 · NAX · 40 GPU CORES<br>1M CTX · HMQ V2 · DORY2 K=1–4</p>
+      <p class="plate-coords">Apple M5 Max (128 GB unified memory)<br>METAL 4.1 · NAX · 40 GPU CORES<br>1M CTX · 4 ENGINES · HMQ V2</p>
     </header>
 
     <dl class="herobox-metrics">
       <div class="hb-metric">
         <dt class="hb-label">1 stream</dt>
-        <dd class="hb-value">120.4 tok/s</dd>
-        <dd class="hb-sub">Qwen4-&#8288;35B-&#8288;A3B · MTP3&nbsp;K=3</dd>
+        <dd class="hb-value">130–150 tok/s</dd>
+        <dd class="hb-sub">NemoChonk 95B · Qwen4 120</dd>
       </div>
       <div class="hb-metric">
         <dt class="hb-label">8 streams</dt>
-        <dd class="hb-value">151.0 tok/s</dd>
-        <dd class="hb-sub">131.8&nbsp;tok/s at 4&nbsp;streams</dd>
+        <dd class="hb-value">294 tok/s</dd>
+        <dd class="hb-sub">NemoChonk 95B · Qwen4 151</dd>
       </div>
       <div class="hb-metric">
         <dt class="hb-label">Dory2.0-4B</dt>
@@ -79,8 +79,8 @@
       </div>
       <div class="hb-metric">
         <dt class="hb-label">1M context</dt>
-        <dd class="hb-value">5.67 GiB</dd>
-        <dd class="hb-sub">4-&#8288;bit trellis-&#8288;kv, 22.72&nbsp;dB</dd>
+        <dd class="hb-value">2.06 GiB</dd>
+        <dd class="hb-sub">NemoChonk · Qwen4 5.67&nbsp;GiB</dd>
       </div>
     </dl>
 
@@ -89,10 +89,10 @@
         <p class="prompt-title">Agent deployment prompt <span>Paste into Cursor, Claude Code or Codex</span></p>
         <button type="button" class="copy-btn copy-btn--solid" data-copy-prompt="1" data-copy-target="agent-prompt-text"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span></button>
       </div>
-      <pre class="prompt-body" id="agent-prompt-text" tabindex="0">Install HeavyMetal on my Apple Silicon Mac following the README of https://github.com/kacper-daftcode/HeavyMetal.
-1. Check prerequisites before downloading anything: macOS 26+, an Xcode 26+ SDK that accepts `xcrun -sdk macosx metal -std=metal4.1`, CMake &gt;= 3.24, and enough unified memory and free disk for the profile I can run (dory2: 16 GB RAM, 3.36 GiB disk; edge0: 16 GB, 4.17 GiB; qwen4-3b: 24–32 GB, 26.7 GiB; qwen4-lite: 64 GB, ~59 GiB; qwen4 full: 96–128 GB, 67.59 GiB).
-2. Clone the repo (branch `main`) and run `./scripts/install.sh --test` to build `hm`, run the 22 CTest suites and install it to `~/.local/bin` (plus `HeavyMetalBar.app`).
-3. Pull the pre-packaged HMQ checkpoints that fit (each is verified against its BLAKE3 checksums): `hm pull dory2` (auto-configures `effort_scales_loops` + `loop_draft`) and `hm pull edge0`, plus `hm pull qwen4` on 96 GB+, `hm pull qwen4-lite` on 64 GB, or `hm pull qwen4-3b` on 24–32 GB.
+      <pre class="prompt-body" id="agent-prompt-text" tabindex="0">Install HeavyMetal v0.4.0 on my Apple Silicon Mac following the README of https://github.com/kacper-daftcode/HeavyMetal.
+1. Check prerequisites before downloading anything: macOS 26+, an Xcode 26+ SDK that accepts `xcrun -sdk macosx metal -std=metal4.1`, CMake &gt;= 3.24, and enough unified memory and free disk for the profile I can run (dory2: 16 GB RAM, 3.36 GiB disk; edge0: 16 GB, 4.17 GiB; qwen4-3b: 24–32 GB, 26.7 GiB; nemochonk: 64–128 GB, 53.7 GiB; qwen4-lite: 64 GB, ~59 GiB; qwen4 full: 96–128 GB, 67.59 GiB).
+2. Clone the repo (branch `main`) and run `./scripts/install.sh --test` to build `hm`, run the 26 CTest suites and install it to `~/.local/bin` (plus `HeavyMetalBar.app`).
+3. Pull the pre-packaged HMQ checkpoints that fit (each is verified against its BLAKE3 checksums): `hm pull nemochonk` on 64–128 GB, `hm pull dory2` and `hm pull edge0` on any 16 GB+ Mac, plus `hm pull qwen4` on 96 GB+, `hm pull qwen4-lite` on 64 GB, or `hm pull qwen4-3b` on 24–32 GB.
 4. Run `hm doctor`, start the daemon with `hm service install`, and verify with `hm service status` and one `&quot;model&quot;: &quot;auto&quot;` request to `http://localhost:8080/v1/chat/completions`.</pre>
       <div class="prompt-foot">
         <span><b>Build &amp; test</b> <code>./scripts/install.sh --test</code></span>
@@ -100,7 +100,7 @@
       </div>
     </div>
 
-    <p class="quality-gate"><span>Quality gate</span>Qwen4 KL 0.03210 vs BF16 (94.29% top-1, 99.87% top-5, below FP8 W8A16); Dory2 5b6b lossless loop_draft K=1–4; 22/22 CTest suites</p>
+    <p class="quality-gate"><span>Quality gate</span>NemoChonk KL 0.00836 (&lt; MXFP8 0.00967); Qwen4 KL 0.03210; Dory2 lossless loop_draft K=1–4; 26/26 CTest suites</p>
 
     <nav class="plate-links" aria-label="Source documents">
       <a href="https://github.com/kacper-daftcode/HeavyMetal/blob/main/README.md" target="_blank" rel="noopener">Quick start <svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M3 9l6-6M4.2 3H9v4.8" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -111,7 +111,7 @@
     <footer class="plate-colophon">
       <span>METAL_4.1</span>
       <span>The Pirate Lab Archive</span>
-      <span>Plate XVIII</span>
+      <span>Plate XIX</span>
     </footer>
   </section>
 
@@ -119,10 +119,10 @@
     <article class="ledger-box">
       <h2>What makes this plate fast</h2>
       <ul class="notes-list">
-        <li><strong>Zero external runtime</strong>: pure C++20, Objective-C++20 and Metal 4.1 with <code class="nw">heavymetal.metallib</code> embedded directly in the <code class="nw">hm</code> binary &mdash; no Python, PyTorch or Docker. Each engine selects its kernel path by batch width: coalesced <code class="nw">uint4</code> register GEMV for <code class="nw">M&nbsp;≤&nbsp;4</code> and NAX <code class="nw">matmul2d</code> from the crossover at <code class="nw">M&nbsp;=&nbsp;8</code>, serving three model architectures on one port.</li>
-<li><strong>Engine 7 for Dory2.0-4B</strong> runs a 3.36 GiB calibrated <code class="nw">5b6b</code> HMQ ABI v2 pack (<code class="nw">RHT128_LM5_G128</code> mixers and inline 6-bit ReLU² sparse <code class="nw">down_proj</code> at ~87% sparsity) across 52 looped Householder-GDP layers (262K context). Per-request effort scales <code class="nw">K=1–4</code>, while lossless multi-slot <code class="nw">loop_draft</code> (1→3/4) reaches <strong>178.5</strong>, <strong>124.6</strong>, <strong>100.4</strong> and <strong>95.3 tok/s</strong> across K=1–4 with 160 ms auto-wake.</li>
-<li><strong>Qwen4-35B-A3B</strong> ships as progressive HMQ v2 (Full 6b/8b and Lite 4-bit share the <code class="nw">~20.8&nbsp;GiB</code> base with <code class="nw">+0&nbsp;B</code> extra RAM; <code class="nw">38.15&nbsp;GiB</code> BF16 PLE stays on CPU <code class="nw">mmap</code>) plus a <code class="nw">26.7&nbsp;GiB</code> 3-bit RHT-64 pack for 24–32 GB Macs (~15.6 GiB GPU). 4-bit L=12 <code class="nw">trellis-kv</code> holds 1M tokens in <strong>5.67 GiB</strong> (22.72 dB SQNR, 0.305 ms/tok), and the NVMe prefix cache restores 100K tokens in <strong>55.3 ms</strong>.</li>
-<li><strong>A laptop-native daemon</strong>: starts at <code class="nw">0&nbsp;GB</code> GPU RAM, wakes on demand and unloads after 300 s idle (60 s on battery), paired with <code class="nw">HeavyMetalBar.app</code>. One port speaks OpenAI and Anthropic Messages (<code class="nw">/v1/messages</code> with prompt caching for Claude Code), enforces JSON Schema outputs and serves <code class="nw">POST /v1/decide</code> &mdash; three decisions in <strong>36.4 ms</strong> with zero generated tokens. <code class="nw">Edge0-8B-A1B</code> (4.17 GiB) and <code class="nw">Dory2.0-4B</code> run from 16 GB.</li>
+        <li><strong>Zero external runtime</strong>: pure C++20, Objective-C++20 and Metal 4.1 with <code class="nw">heavymetal.metallib</code> embedded directly in the <code class="nw">hm</code> binary &mdash; no Python, PyTorch or Docker. Four native engines serve NemoChonk-Nano-95B, Qwen4-35B-A3B, Dory2.0-4B and Edge0-8B-A1B on one port, choosing coalesced <code class="nw">uint4</code> register GEMV for small batches and NAX <code class="nw">matmul2d</code> from the wide-batch crossover.</li>
+<li><strong>Engine 8 for NemoChonk-Nano-95B</strong> keeps all 512 native MXFP4 experts untouched (transposed <code class="nw">MXFP4_G32_T</code> for 86.85% lossless zero-skipping) with a calibrated <code class="nw">5b6b</code> trunk (<strong>KL 0.00836</strong>, beating MXFP8 0.00967) and lazy 30-layer BF16 Pixtral vision (3.11 GiB, 2.6 ms load). Native MTP hits <strong>130–150 tok/s</strong> on one stream and <strong>294 tok/s</strong> on eight, with 1M context in <code class="nw">2.06 GiB</code> 4-bit <code class="nw">trellis-kv</code>.</li>
+<li><strong>Engine 7 for Dory2.0-4B</strong> runs a 3.36 GiB <code class="nw">5b6b</code> pack across 52 looped GDP layers (<strong>95.3–178.5 tok/s</strong> across K=1–4 via lossless <code class="nw">loop_draft</code>, 160 ms wake). <strong>Qwen4-35B-A3B</strong> ships as progressive HMQ v2 (Full and Lite share the <code class="nw">~20.8 GiB</code> base at +0 B extra RAM; <code class="nw">120.4</code> on one stream, <code class="nw">151.0</code> on eight) plus a 26.7 GiB 3-bit pack for 24–32 GB Macs, restoring 100K NVMe prefix tokens in 55.3 ms.</li>
+<li><strong>A laptop-native daemon</strong>: starts at <code class="nw">0 GB</code> GPU RAM, wakes on demand and unloads after 300 s idle (60 s on battery), paired with <code class="nw">HeavyMetalBar.app</code>. One port speaks OpenAI and Anthropic Messages (<code class="nw">/v1/messages</code> with prompt caching for Claude Code), enforces JSON Schema and serves <code class="nw">POST /v1/decide</code> for text and vision triage with zero generated tokens. <code class="nw">Edge0-8B-A1B</code> (4.17 GiB) and <code class="nw">Dory2.0-4B</code> run from 16 GB.</li>
       </ul>
       <figure class="specimen">
         <pre class="topo-art" aria-hidden="true"><span class="topo-block">
@@ -140,7 +140,7 @@
   <span class="w-mid">|</span><span class="s-sh">#.=.#.=.:.:.:.=.:.:.:</span><span class="w-mid">|</span>    <span class="w-mid">|</span><span class="s-sh">..=.=.#.:...=.#.:.=.:</span><span class="w-mid">|</span>
   <span class="w-hi">+</span><span class="w-mid">---------------------</span><span class="w-hi">+</span>    <span class="w-hi">+</span><span class="w-mid">---------------------</span><span class="w-hi">+</span>
 </span></pre>
-        <figcaption>Fig. XVIII &mdash; hardware topology specimen</figcaption>
+        <figcaption>Fig. XIX &mdash; hardware topology specimen</figcaption>
       </figure>
     </article>
 
@@ -148,11 +148,11 @@
       <h2>Artifact &amp; host manifest</h2>
       <table class="spec-table">
         <tr><th scope="row">Hardware</th><td>Apple M5 Max (128 GB unified memory)</td></tr>
-        <tr><th scope="row">Engine</th><td><a href="https://github.com/kacper-daftcode/HeavyMetal/releases/tag/v0.3.0" target="_blank" rel="noopener">HeavyMetal v0.3.0</a> <span class="dim">(build from <code>main</code>)</span></td></tr>
+        <tr><th scope="row">Engine</th><td><a href="https://github.com/kacper-daftcode/HeavyMetal/releases/tag/v0.4.0" target="_blank" rel="noopener">HeavyMetal v0.4.0</a> <span class="dim">(build from <code>main</code>)</span></td></tr>
         <tr><th scope="row">Install</th><td><code>./scripts/install.sh --test</code></td></tr>
-        <tr><th scope="row">Hugging Face</th><td><a href="https://huggingface.co/thepiratelab/Dory2.0-4B-HMQ" target="_blank" rel="noopener">thepiratelab/Dory2.0-4B-HMQ</a> <span class="dim">(3.36 GiB)</span><br><a href="https://huggingface.co/thepiratelab/Qwen4-35B-A3B-HMQ-v2" target="_blank" rel="noopener">thepiratelab/Qwen4-35B-A3B-HMQ-v2</a> <span class="dim">(67.6 GiB)</span><br><a href="https://huggingface.co/thepiratelab/Qwen4-35B-A3B-HMQ-3b" target="_blank" rel="noopener">thepiratelab/Qwen4-35B-A3B-HMQ-3b</a> <span class="dim">(26.7 GiB)</span><br><a href="https://huggingface.co/thepiratelab/Edge0-8B-A1B-HMQ" target="_blank" rel="noopener">thepiratelab/Edge0-8B-A1B-HMQ</a> <span class="dim">(4.17 GiB)</span></td></tr>
-        <tr><th scope="row">Memory</th><td>16 GB+ <span class="dim">(Dory2 5b6b)</span><br>16 GB+ <span class="dim">(Edge0)</span><br>24–32 GB+ <span class="dim">(Qwen4 3b)</span><br>64 GB+ <span class="dim">(Qwen4 Lite)</span><br>96–128 GB <span class="dim">(Qwen4 Full)</span></td></tr>
-        <tr><th scope="row">Free disk</th><td>3.36 GiB <span class="dim">(Dory2 5b6b)</span><br>4.17 GiB <span class="dim">(Edge0)</span><br>26.7 GiB <span class="dim">(Qwen4 3b)</span><br>~59 GiB <span class="dim">(Qwen4 Lite)</span><br>67.59 GiB <span class="dim">(Qwen4 Full)</span></td></tr>
+        <tr><th scope="row">Hugging Face</th><td><a href="https://huggingface.co/thepiratelab/NemoChonk-Nano-95B-A7B-HMQ" target="_blank" rel="noopener">thepiratelab/NemoChonk-Nano-95B-A7B-HMQ</a> <span class="dim">(53.7 GiB)</span><br><a href="https://huggingface.co/thepiratelab/Dory2.0-4B-HMQ" target="_blank" rel="noopener">thepiratelab/Dory2.0-4B-HMQ</a> <span class="dim">(3.36 GiB)</span><br><a href="https://huggingface.co/thepiratelab/Qwen4-35B-A3B-HMQ-v2" target="_blank" rel="noopener">thepiratelab/Qwen4-35B-A3B-HMQ-v2</a> <span class="dim">(67.6 GiB)</span><br><a href="https://huggingface.co/thepiratelab/Qwen4-35B-A3B-HMQ-3b" target="_blank" rel="noopener">thepiratelab/Qwen4-35B-A3B-HMQ-3b</a> <span class="dim">(26.7 GiB)</span><br><a href="https://huggingface.co/thepiratelab/Edge0-8B-A1B-HMQ" target="_blank" rel="noopener">thepiratelab/Edge0-8B-A1B-HMQ</a> <span class="dim">(4.17 GiB)</span></td></tr>
+        <tr><th scope="row">Memory</th><td>16 GB+ <span class="dim">(Dory2 5b6b)</span><br>16 GB+ <span class="dim">(Edge0)</span><br>24–32 GB+ <span class="dim">(Qwen4 3b)</span><br>64–128 GB <span class="dim">(NemoChonk 95B)</span><br>64 GB+ <span class="dim">(Qwen4 Lite)</span><br>96–128 GB <span class="dim">(Qwen4 Full)</span></td></tr>
+        <tr><th scope="row">Free disk</th><td>3.36 GiB <span class="dim">(Dory2 5b6b)</span><br>4.17 GiB <span class="dim">(Edge0)</span><br>26.7 GiB <span class="dim">(Qwen4 3b)</span><br>53.7 GiB <span class="dim">(NemoChonk 95B)</span><br>~59 GiB <span class="dim">(Qwen4 Lite)</span><br>67.59 GiB <span class="dim">(Qwen4 Full)</span></td></tr>
         <tr><th scope="row">System</th><td>macOS 26+ &middot; Xcode 26+ SDK (Metal 4.1) · CMake ≥ 3.24</td></tr>
         <tr><th scope="row">Licence</th><td>Apache-2.0</td></tr>
       </table>
@@ -160,8 +160,8 @@
   </section>
 
   <nav class="plate-nav" aria-label="Plate pagination">
-    <a href="../recipes/qwen38-flash-4xpro6000.html"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M10.5 6h-9M5 2.5 1.5 6 5 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small>Plate XVII</small>Qwen3.8-Flash-Next-FP8 · 4× RTX PRO 6000</span></a>
-    <a href="../recipes/ripple-65b-4xpro6000.html"><span><small>Plate XIX</small>Ripple-65B Preview · 4× RTX PRO 6000</span><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <a href="../recipes/qwen38-flash-4xpro6000.html"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M10.5 6h-9M5 2.5 1.5 6 5 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small>Plate XVIII</small>Qwen3.8-Flash-Next-FP8 · 4× RTX PRO 6000</span></a>
+    <a href="../recipes/ripple-65b-4xpro6000.html"><span><small>Plate XX</small>Ripple-65B Preview · 4× RTX PRO 6000</span><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   </nav>
 
 </main>
