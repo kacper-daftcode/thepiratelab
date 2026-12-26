@@ -831,7 +831,7 @@ def render_shell(
       <a href="https://github.com/kacper-daftcode" target="_blank" rel="noopener">GitHub</a>
       <a href="https://huggingface.co/thepiratelab" target="_blank" rel="noopener">Hugging Face</a>
       <a href="{prefix}catalog.json">catalog.json</a>
-      <!--email_off--><a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a><!--/email_off-->
+      {EMAIL_OFF}<a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>{EMAIL_ON}
     </nav>
     <p class="footer-colophon">Set in Cormorant Garamond, Newsreader &amp; IBM Plex Mono. Plates drawn in ASCII.</p>
   </div>
@@ -855,6 +855,45 @@ def json_ld(blocks: list[dict[str, Any]] | None) -> str:
         + "</script>"
         for block in blocks or []
     )
+
+
+EMAIL_OFF, EMAIL_ON = "<!--email_off-->", "<!--/email_off-->"
+# What the e-mail obfuscation of the CDN in front of the site (Cloudflare) takes for an address in
+# the text of a page: a word, an at sign and a dotted word. The tag of an image is one
+# ('flying-dutchman@v1.5.0-glm53'); a row of the lithograph ('%@00') is not.
+ADDRESS_LIKE = re.compile(r"[\w.%+-]+@[\w-]+(?:\.[\w-]+)+")
+# A comment, a script or a style sheet, or a tag (a '>' inside a quoted attribute does not end it)
+MARKUP = re.compile(r"""<!--.*?-->|<(script|style)\b.*?</\1\s*>|<(?:[^>"']|"[^"]*"|'[^']*')*>""", re.S)
+
+
+def shield_addresses(page: str) -> str:
+    """Keep the CDN from rewriting what reads like an e-mail address in the text of a page.
+
+    It replaces such text with '[email protected]' and adds a blocking script that puts it back: a
+    reader without JavaScript, or an agent reading the markup, gets the placeholder in place of
+    an image tag or a command. Between the two comments it rewrites nothing, and it removes them.
+    Only the text of the body is marked: the CDN leaves the head and the attributes alone (a
+    comment inside <title> would be text), and what a page already marks, its footer, stays as
+    it is. Nothing is added to the text, so what the copy button takes is unchanged."""
+    start = page.find("<body")
+    if start < 0:
+        return page
+    out, pos, marked = [page[:start]], start, False
+
+    def text(upto: int) -> str:
+        run = page[pos:upto]
+        return run if marked else ADDRESS_LIKE.sub(lambda a: EMAIL_OFF + a.group(0) + EMAIL_ON, run)
+
+    for m in MARKUP.finditer(page, start):
+        out.append(text(m.start()))
+        if m.group(0) == EMAIL_OFF:
+            marked = True
+        elif m.group(0) == EMAIL_ON:
+            marked = False
+        out.append(m.group(0))
+        pos = m.end()
+    out.append(text(len(page)))
+    return "".join(out)
 
 
 def build_agent_prompt(rec: dict[str, Any]) -> str:
@@ -1997,6 +2036,10 @@ def main() -> None:
     for old_id in REDIRECTS:
         files[f"recipes/{old_id}.html"] = build_moved_page(old_id, recipes, depth=1)
         files[f"recipes/{old_id}/index.html"] = build_moved_page(old_id, recipes, depth=2)
+    # An image tag or a remote in the text of a plate reads like an e-mail address to the CDN
+    for rel in files:
+        if rel.endswith(".html"):
+            files[rel] = shield_addresses(files[rel])
 
     # A plate that left the catalogs leaves the site with them, unless it left a signpost (REDIRECTS)
     for name in remove_stale_pages({rec["id"] for rec in catalog["recipes"]} | set(REDIRECTS) | {"index"}):

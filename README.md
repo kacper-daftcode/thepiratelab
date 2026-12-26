@@ -25,7 +25,10 @@ repo) and this repo's `catalog.local.json` for plates of engines that live elsew
   Beside the pages it writes what a static host needs: `404.html`, `recipes/index.html` (the address
   left when an id is trimmed from a plate's URL), `sitemap.xml`, `robots.txt` and `llms.txt` (the
   index in plain text, for the agents the site is written for). Every file is rendered before the
-  first one is written, so a build that stops leaves the site on disk as it was.
+  first one is written, so a build that stops leaves the site on disk as it was. What reads like an
+  e-mail address in the text of a page (the contact address, an image tag such as `name@v1.2.3`) is
+  set between `<!--email_off-->` comments (`shield_addresses()`): the CDN in front of the site
+  would otherwise replace it with a placeholder and a script that puts it back.
   The editorial part of each plate (subtitle, figures, notes, quality gate, specimen) lives in
   `RECIPE_META` there, checked by `lint_editorial()` against the [editorial rules](#editorial-rules);
   the [order of the index](#order-of-the-index) is `INDEX_ORDER`, checked by `lint_order()`. Nothing
