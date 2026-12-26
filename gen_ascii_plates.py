@@ -785,7 +785,7 @@ def render_ship_plate(cols: int = 228, rows: int = 100) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 def generate_topology_plate(kind: str, seed: int = 7) -> str:
-    """Generate compact archival ASCII specimen plates (54x15) for individual recipe pages."""
+    """Generate compact archival ASCII specimen plates (drawn on a 54x15 grid) for individual recipe pages."""
     rng = random.Random(seed)
     cols, rows = 54, 15
     grid = [[("", " ") for _ in range(cols)] for _ in range(rows)]
@@ -818,8 +818,8 @@ def generate_topology_plate(kind: str, seed: int = 7) -> str:
         draw_die(1, 33, 5, 16, "GPU1 · SM120", "s-hi")
         draw_die(9, 5, 5, 16, "GPU2 · SM120", "s-mid")
         draw_die(9, 33, 5, 16, "GPU3 · SM120", "s-mid")
-        put_str(3, 21, "<== P2P ==>", "w-hi")
-        put_str(11, 21, "<== P2P ==>", "w-hi")
+        put_str(3, 21, "<== P2P ===>", "w-hi")
+        put_str(11, 21, "<== P2P ===>", "w-hi")
         for rr in (6, 7, 8):
             put_str(rr, 12, "||", "w-mid")
             put_str(rr, 40, "||", "w-mid")
@@ -829,12 +829,12 @@ def generate_topology_plate(kind: str, seed: int = 7) -> str:
         # two cards and the one link between them: the smallest tensor-parallel machine
         draw_die(4, 5, 5, 16, "GPU0 · SM120", "s-hi")
         draw_die(4, 33, 5, 16, "GPU1 · SM120", "s-hi")
-        put_str(6, 21, "<== P2P ==>", "w-hi")
+        put_str(6, 21, "<== P2P ===>", "w-hi")
         put_str(11, 16, "PCIe P2P · FULL DUPLEX", "p-bone")
     elif kind == "8x-hypercube":
         for i, (r0, c0) in enumerate([(1, 2), (1, 15), (1, 28), (1, 41), (9, 2), (9, 15), (9, 28), (9, 41)]):
             draw_die(r0, c0, 5, 11, f"SM120·{i}", "s-hi" if i < 4 else "s-mid")
-        put_str(7, 4, "PIX(r^1)  -->  PHB(r^2)  -->  SYS(r^4) HYPERCUBE", "w-hi")
+        put_str(7, 3, "PIX(r^1)  -->  PHB(r^2)  -->  SYS(r^4) HYPERCUBE", "w-hi")
     elif kind == "1x-5090-uva":
         draw_die(2, 3, 9, 18, "RTX 5090 32G", "s-hi")
         put_str(4, 6, "EXL3 5.75-d7", "s-mid")
@@ -866,6 +866,16 @@ def generate_topology_plate(kind: str, seed: int = 7) -> str:
             put_str(rr, 40, "||", "w-mid")
         put_str(7, 16, "MISSES JOIN AT RANK 0", "p-bone")
         draw_die(9, 2, 5, 49, "AVX-512 VNNI · COLD EXPERTS · MXFP4 STORE", "s-mid")
+    elif kind == "2x-5090-hybrid":
+        # the same machine on two 32 GB cards
+        draw_die(1, 2, 5, 20, "GPU0 · 32G · HOT", "s-hi")
+        draw_die(1, 31, 5, 20, "GPU1 · 32G · HOT", "s-hi")
+        put_str(3, 23, "<=P2P=>", "w-hi")
+        for rr in (6, 7, 8):
+            put_str(rr, 11, "||", "w-mid")
+            put_str(rr, 40, "||", "w-mid")
+        put_str(7, 16, "MISSES JOIN AT RANK 0", "p-bone")
+        draw_die(9, 2, 5, 49, "AVX-512 VNNI · COLD EXPERTS · MXFP4 STORE", "s-mid")
     elif kind == "1x-pro6000-hybrid":
         # one 96 GB card holds a third of every layer's experts; the host's CPU computes the rest beside it
         draw_die(2, 3, 9, 18, "PRO 6000 96G", "s-hi")
@@ -880,15 +890,15 @@ def generate_topology_plate(kind: str, seed: int = 7) -> str:
     elif kind == "hybrid-5090":
         draw_die(1, 2, 5, 22, "4x RTX 5090 · HOT", "s-hi")
         draw_die(1, 30, 5, 22, "AVX-512 · COLD MoE", "w-hi")
-        put_str(3, 24, "<===>", "p-bone")
+        put_str(3, 24, "<====>", "p-bone")
         put_str(7, 15, "in-graph bit-exact CUDA", "s-mid")
         draw_die(9, 11, 5, 32, "io_uring NVMe · ENGRAM v2", "s-mid")
     elif kind == "8x-b300":
         for i in range(4):
             draw_die(1, 2 + i * 13, 4, 11, f"B300·{i}", "s-hi")
             draw_die(10, 2 + i * 13, 4, 11, f"B300·{i+4}", "s-mid")
-        put_str(6, 7, "=========== NVLINK 5 · NVSWITCH ===========", "w-hi")
-        put_str(8, 12, "SM_103A · 148-SM LATENCY SPECIALIZED", "p-bone")
+        put_str(6, 5, "=========== NVLINK 5 · NVSWITCH ===========", "w-hi")
+        put_str(8, 9, "SM_103A · 148-SM LATENCY SPECIALIZED", "p-bone")
     elif kind == "m5max-unified":
         # one die, one pool of memory: the weights are mapped, not copied, and the prefix cache spills to NVMe
         draw_die(1, 2, 5, 50, "M5 MAX · 40 GPU CORES · METAL 4.1 NAX", "s-hi")
@@ -900,7 +910,15 @@ def generate_topology_plate(kind: str, seed: int = 7) -> str:
         draw_die(9, 29, 5, 23, "NVMe PREFIX CACHE", "s-mid")
         put_str(11, 25, "<==>", "w-hi")
     else:
-        return generate_topology_plate("4x-ring", seed=seed)
+        raise ValueError(f"no topology specimen is drawn for {kind!r}")
+
+    # The page centres the specimen as one block in a frame of one height (.topo-art in style.css),
+    # so the block has to be the drawing and nothing else: no blank columns on its left (those on
+    # its right are trimmed below) and no blank rows above or below it.
+    inked = [(r, c) for r, row in enumerate(grid) for c, (_, ch) in enumerate(row) if ch != " "]
+    top, bottom, left = min(r for r, _ in inked), max(r for r, _ in inked), min(c for _, c in inked)
+    grid = [row[left:] for row in grid[top:bottom + 1]]
+    rows = len(grid)
 
     lines: list[str] = []
     for r in range(rows):
@@ -932,12 +950,23 @@ def main() -> None:
         "hero_sm": render_ship_plate(132, 58),
         "topologies": {
             k: generate_topology_plate(k)
-            for k in ("4x-ring", "2x-pair", "2x-pro6000-hybrid", "1x-pro6000-hybrid", "8x-hypercube", "1x-5090-uva", "1x-5090-hybrid", "hybrid-5090", "8x-b300", "m5max-unified")
+            for k in ("4x-ring", "2x-pair", "2x-pro6000-hybrid", "1x-pro6000-hybrid", "8x-hypercube", "1x-5090-uva", "1x-5090-hybrid", "hybrid-5090", "8x-b300", "m5max-unified", "2x-5090-hybrid")
         },
     }
     out_path = os.path.join(OUT_DIR, "assets", "plates.json")
+    # A PNG encoder may compress the same pixels differently from one Pillow build to the next. Keep
+    # the bytes already on disk when the picture did not change, so that a rebuild is a no-op in git.
+    if os.path.exists(out_path):
+        with open(out_path, encoding="utf-8") as fh:
+            before = json.load(fh)
+        for key in ("hero", "hero_sm"):
+            old, new = before.get(key), plates[key]
+            if old and old.get("text") == new["text"]:
+                a, b = (Image.open(io.BytesIO(base64.b64decode(p["map"]))).convert("RGB") for p in (old, new))
+                if a.size == b.size and a.tobytes() == b.tobytes():
+                    new["map"] = old["map"]
     with open(out_path, "w", encoding="utf-8") as fh:
-        json.dump(plates, fh, indent=1)
+        fh.write(json.dumps(plates, indent=2, ensure_ascii=False) + "\n")
     for key in ("hero", "hero_sm"):
         p = plates[key]
         print(f"{key}: {p['cols']}x{p['rows']} · {p['glyphs']} glyphs · text {len(p['text'])} B · map {len(p['map'])} B · {len(p['sparks'])} sparks")

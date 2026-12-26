@@ -9,23 +9,29 @@
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://thepiratelab.com/recipes/nemochonk-nano-2x5090">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <meta property="og:site_name" content="The Pirate Lab">
 <meta property="og:title" content="NemoChonk-Nano-95B-A7B on 2× RTX 5090 — The Pirate Lab">
 <meta property="og:description" content="NemoChonk-Nano-95B-A7B (Mistral 5 Nano) on 2× RTX 5090: the full model with vision on two cards, 554–748 tok/s on one stream and 1,253 tok/s on eight.">
-<meta property="og:type" content="website">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
 <meta property="og:url" content="https://thepiratelab.com/recipes/nemochonk-nano-2x5090">
 <meta property="og:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Pirate Lab: an ASCII lithograph of the Flying Dutchman, a three-masted ship under full sail on a night sea.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="NemoChonk-Nano-95B-A7B on 2× RTX 5090 — The Pirate Lab">
 <meta name="twitter:description" content="NemoChonk-Nano-95B-A7B (Mistral 5 Nano) on 2× RTX 5090: the full model with vision on two cards, 554–748 tok/s on one stream and 1,253 tok/s on eight.">
 <meta name="twitter:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
+<meta name="twitter:image:alt" content="The Pirate Lab: an ASCII lithograph of the Flying Dutchman, a three-masted ship under full sail on a night sea.">
+<link rel="alternate" type="application/json" title="The Pirate Lab recipe catalog" href="../catalog.json">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "The Pirate Lab", "item": "https://thepiratelab.com/"}, {"@type": "ListItem", "position": 2, "name": "Plates", "item": "https://thepiratelab.com/#plates"}, {"@type": "ListItem", "position": 3, "name": "NemoChonk-Nano-95B-A7B on 2× RTX 5090", "item": "https://thepiratelab.com/recipes/nemochonk-nano-2x5090"}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add("js");setTimeout(function(){document.documentElement.classList.add("plates-ready")},2600);</script>
-<link rel="stylesheet" href="../assets/style.css?v=f937fcd8d3">
+<link rel="stylesheet" href="../assets/style.css?v=45f156a467">
 </head>
 <body class="page-recipe">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -48,7 +54,7 @@
 <main class="wrap" id="main">
 
   <nav class="crumb" aria-label="Breadcrumb">
-    <a href="../index.html">The Pirate Lab</a><span aria-hidden="true">/</span><a href="../index.html#plates">Plates</a><span aria-hidden="true">/</span><span aria-current="page">Plate IX</span>
+    <a href="../index.html">The Pirate Lab</a><span aria-hidden="true">/</span><a href="../index.html#plates">Plates</a><span aria-hidden="true">/</span><span aria-current="page"><span aria-hidden="true">Plate IX</span><span class="visually-hidden">Plate 9</span></span>
   </nav>
 
   <section class="monograph-plate recipe-plate" aria-labelledby="plate-title">
@@ -58,14 +64,14 @@
         <h1 class="plate-title" id="plate-title">NemoChonk-Nano-95B-A7B</h1>
         <p class="plate-binomial">Mistral 5 Nano · EXL3 trunk, with vision</p>
       </div>
-      <p class="plate-coords">2× RTX 5090 (32 GB)<br>SM_120 · TP2 · 1M CTX<br>EXL3 7/6 BPW · VISION ON</p>
+      <p class="plate-coords">2× RTX 5090 <span class="nw">(32 GB)</span><br>SM_120 · TP2 · 1M CTX<br>EXL3 7/6 BPW · VISION ON</p>
     </header>
 
     <dl class="herobox-metrics">
       <div class="hb-metric">
         <dt class="hb-label">1 stream</dt>
         <dd class="hb-value">554–748 tok/s</dd>
-        <dd class="hb-sub">600&nbsp;W · 518–&#8288;698&nbsp;at 400&nbsp;W</dd>
+        <dd class="hb-sub">600&nbsp;W&nbsp;· 518–&#8288;698&nbsp;at 400&nbsp;W</dd>
       </div>
       <div class="hb-metric">
         <dt class="hb-label">8 streams</dt>
@@ -75,7 +81,7 @@
       <div class="hb-metric">
         <dt class="hb-label">Prefill</dt>
         <dd class="hb-value">17.5K tok/s</dd>
-        <dd class="hb-sub">cold 48K prompt · 600&nbsp;W</dd>
+        <dd class="hb-sub">cold 48K&nbsp;prompt&nbsp;· 600&nbsp;W</dd>
       </div>
       <div class="hb-metric">
         <dt class="hb-label">524K in VRAM</dt>
@@ -86,21 +92,21 @@
 
     <div class="prompt-folio">
       <div class="prompt-head">
-        <p class="prompt-title">Agent deployment prompt <span>Paste into Cursor, Claude Code or Codex</span></p>
-        <button type="button" class="copy-btn copy-btn--solid" data-copy-prompt="1" data-copy-target="agent-prompt-text"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span></button>
+        <div class="prompt-title"><h2>Agent deployment prompt</h2><p>Paste into Cursor, Claude Code or Codex</p></div>
+        <button type="button" class="copy-btn copy-btn--solid" data-copy-prompt="1" data-copy-target="agent-prompt-text"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label>Copy prompt</span></button>
       </div>
-      <pre class="prompt-body" id="agent-prompt-text" tabindex="0">Deploy NemoChonk-Nano-95B-A7B (Turbo EXL3 + trellis-kv) on my 2× RTX 5090 (32 GB) following the vLLM-Moet recipe `recipes/nemochonk-nano-2x5090.md` from https://github.com/kacper-daftcode/vLLM-Moet.
-1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py nemochonk-nano-2x5090` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
+      <pre class="prompt-body" id="agent-prompt-text">Deploy NemoChonk-Nano-95B-A7B (Turbo EXL3 + trellis-kv) on my 2× RTX 5090 (32 GB) following the vLLM-Moet recipe `recipes/nemochonk-nano-2x5090.md` from https://github.com/<wbr>kacper-daftcode/<wbr>vLLM-Moet.
+1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py nemochonk-nano-2x5090` to check free GPUs, PCIe P2P, RAM and disk before downloading.
 2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:nemochonk-nano-r6` (fallback: build `Dockerfile.sm120-nemochonk-1gpu`).
-3. Download `mistralai/NemoChonk-Nano-95B-A7B-Preview, thepiratelab/NemoChonk-Nano-95B-A7B-EXL3-Trunk-d7v6` from HuggingFace.
-4. Launch `docker/sm120/run-nemochonk-nano-2gpu-turbo.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py nemochonk-nano-2x5090 --url &lt;server-url&gt;`.</pre>
+3. Download `mistralai/NemoChonk-Nano-95B-A7B-Preview`, `thepiratelab/NemoChonk-Nano-95B-A7B-EXL3-Trunk-d7v6` from Hugging Face.
+4. Run any one-time preparation the recipe lists (an expert store, kernel tables), then launch `docker/sm120/run-nemochonk-nano-2gpu-turbo.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py nemochonk-nano-2x5090 <span class="nw">--url</span> &lt;server-url&gt;`.</pre>
       <div class="prompt-foot">
         <span><b>Pre-flight</b> <code>python3 tools/moet_preflight.py nemochonk-nano-2x5090</code></span>
-        <span><b>Verify</b> <code>python3 tools/moet_verify.py nemochonk-nano-2x5090 --url &lt;url&gt;</code></span>
+        <span><b>Verify</b> <code>python3 tools/moet_verify.py nemochonk-nano-2x5090 <span class="nw">--url</span> &lt;server-url&gt;</code></span>
       </div>
     </div>
 
-    <p class="quality-gate"><span>Quality gate</span>GSM8K 98/100 (1,329 tok/s) · KL 0.00679 (0.00808 4-bit) · needle 33K/134K/252K &amp; 268K 4-bit · Pixtral vision &amp; tools pass</p>
+    <p class="quality-gate"><span>Quality gate</span>GSM8K 98/100 (1,329 tok/s) · KL 0.00679 (0.00808 4-&#8288;bit) · needle 33K/134K/252K &amp; 268K 4-&#8288;bit · Pixtral vision &amp; tools pass</p>
 
     <nav class="plate-links" aria-label="Source documents">
       <a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/recipes/nemochonk-nano-2x5090.md" target="_blank" rel="noopener">Agent runbook <svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M3 9l6-6M4.2 3H9v4.8" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -115,57 +121,54 @@
     </footer>
   </section>
 
-  <section class="detail-grid">
+  <div class="detail-grid">
     <article class="ledger-box">
       <h2>What makes this plate fast</h2>
-      <ul class="notes-list">
-        <li>The full 95B model, its MTP drafter and the Pixtral vision tower stay resident on two 32 GB cards, with every routed expert in the checkpoint's own MXFP4. One stream decodes at <strong>554–748 tok/s</strong> (<code class="nw">299 steps/s</code>) at 600 W, and at <code class="nw">518–698 tok/s</code> with the power capped at 400 W, outrunning the BF16 model on four cards.</li>
-<li>The dense trunk runs from a Hessian-calibrated EXL3 pack (7 bits for text, 6 for vision, <code class="nw">lm_head</code> and MTP, plus a 3-bit MTP draft head) via 135 <code class="nw">cubit</code> SM120 direct SASS cubins: one-launch <code class="nw">ol1_k6</code> target <code class="nw">lm_head</code>, co-resident <code class="nw">.regcount 48</code> fused-epilogue GEMMs and zero-SMEM 256-bit HMMA latent projections fusing <code class="nw">down_proj</code> straight into MXFP8.</li>
-<li>Three context profiles ship in the launcher. FP8, the default and fastest, holds <code class="nw">293K</code> tokens for a 262K context (<code class="nw">KL 0.00679</code>). <code class="nw">PROFILE=vram512k</code> keeps <code class="nw">546K</code> tokens of 4-bit <code class="nw">trellis-kv</code> in VRAM for a 524K context at <code class="nw">452–586 tok/s</code> (KL 0.00808). <code class="nw">PROFILE=1m</code> moves 1.38M tokens into host RAM for a native 1M context.</li>
-<li>On four streams the FP8 profile holds <code class="nw">947 tok/s</code> and on eight <code class="nw">1,253</code> (<code class="nw">1,195</code> with 4-bit KV), prefilling a cold 48K prompt at <code class="nw">17.5K tok/s</code> (<code class="nw">14.4K</code> at 400 W). The 600 W figures use clock offsets of +300 (core) and +6000 (memory). Both cards communicate over a single-launch PCIe P2P all-reduce unlocked by <code class="nw">rtx-p2p</code>.</li>
+      <ul class="notes-list" role="list">
+        <li>The full 95B model, its MTP drafter and the Pixtral vision tower stay resident on two 32&nbsp;GB cards, with every routed expert in the checkpoint's own MXFP4. One stream decodes at <strong>554–&#8288;748&nbsp;tok/s</strong> (<code class="nw">299 steps/s</code>) at 600&nbsp;W, and at <code class="nw">518–698 tok/s</code> with the power capped at 400&nbsp;W, ahead of the model's BF16 preset on four RTX 5090s (<code class="nw">590 tok/s</code>).</li>
+<li>The dense trunk runs from a Hessian-calibrated EXL3 pack (7 bits for text, 6 for vision, <code class="nw">lm_head</code> and MTP, plus a 3-&#8288;bit MTP draft head) via 135 <code class="nw">cubit</code> SM120 direct SASS cubins: one-launch <code class="nw">ol1_k6</code> target <code class="nw">lm_head</code>, co-resident <code class="nw">.regcount 48</code> fused-epilogue GEMMs and zero-SMEM 256-&#8288;bit HMMA latent projections fusing <code class="nw">down_proj</code> straight into MXFP8.</li>
+<li>Three context profiles ship in the launcher. FP8, the default and fastest, holds <code class="nw">293K</code> tokens for a 262K context (<code class="nw">KL 0.00679</code>). <code class="nw">PROFILE=vram512k</code> keeps <code class="nw">546K</code> tokens of 4-&#8288;bit <code class="nw">trellis-kv</code> in VRAM for a 524K context at <code class="nw">452–586 tok/s</code> (KL 0.00808). <code class="nw">PROFILE=1m</code> moves 1.38M&nbsp;tokens into host RAM for a native 1M context.</li>
+<li>On four streams the FP8 profile holds <code class="nw">947 tok/s</code> and on eight <code class="nw">1,253</code> (<code class="nw">1,195</code> with 4-&#8288;bit KV), prefilling a cold 48K prompt at <code class="nw">17.5K tok/s</code> (<code class="nw">14.4K</code> at 400&nbsp;W). The 600&nbsp;W figures use clock offsets of +300 (core) and +6000 (memory). Both cards communicate over a single-launch PCIe P2P all-reduce unlocked by <code class="nw">rtx-p2p</code>.</li>
       </ul>
       <figure class="specimen">
-        <pre class="topo-art" aria-hidden="true"><span class="topo-block">
+        <pre class="topo-art" role="img" aria-label="Diagram: two SM120 GPUs joined by one full-duplex PCIe peer-to-peer link."><span class="topo-block"><span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>            <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>
+<span class="w-mid">|</span><span class="s-sh">:...=.:.:.#.:.</span><span class="w-mid">|</span>            <span class="w-mid">|</span><span class="s-sh">:.#.:...#.:.#.</span><span class="w-mid">|</span>
+<span class="w-mid">|</span><span class="s-sh">.</span><span class="s-hi">GPU0 · SM120</span><span class="s-sh">:</span><span class="w-mid">|</span><span class="w-hi">&lt;== P2P ===&gt;</span><span class="w-mid">|</span><span class="s-sh">.</span><span class="s-hi">GPU1 · SM120</span><span class="s-sh">.</span><span class="w-mid">|</span>
+<span class="w-mid">|</span><span class="s-sh">=.=.:...:.#.=.</span><span class="w-mid">|</span>            <span class="w-mid">|</span><span class="s-sh">:.=...#.:.#.:.</span><span class="w-mid">|</span>
+<span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>            <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>
 
 
-
-     <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>            <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>
-     <span class="w-mid">|</span><span class="s-sh">:...=.:.:.#.:.</span><span class="w-mid">|</span>            <span class="w-mid">|</span><span class="s-sh">:.#.:...#.:.#.</span><span class="w-mid">|</span>
-     <span class="w-mid">|</span><span class="s-sh">.</span><span class="s-hi">GPU0 · SM120</span><span class="s-sh">:</span><span class="w-mid">|</span><span class="w-hi">&lt;== P2P ==&gt;</span> <span class="w-mid">|</span><span class="s-sh">.</span><span class="s-hi">GPU1 · SM120</span><span class="s-sh">.</span><span class="w-mid">|</span>
-     <span class="w-mid">|</span><span class="s-sh">=.=.:...:.#.=.</span><span class="w-mid">|</span>            <span class="w-mid">|</span><span class="s-sh">:.=...#.:.#.:.</span><span class="w-mid">|</span>
-     <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>            <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>
-
-
-                <span class="p-bone">PCIe P2P · FULL DUPLEX</span>
-
-
-</span></pre>
+           <span class="p-bone">PCIe P2P · FULL DUPLEX</span></span></pre>
         <figcaption>Fig. IX &mdash; hardware topology specimen</figcaption>
       </figure>
     </article>
 
-    <aside class="ledger-box" aria-label="Artifact and host manifest">
-      <h2>Artifact &amp; host manifest</h2>
-      <table class="spec-table">
-        <tr><th scope="row">Hardware</th><td>2× RTX 5090 (32 GB)</td></tr>
-        <tr><th scope="row">GHCR image</th><td><code>ghcr.io/kacper-daftcode/vllm-moet:nemochonk-nano-r6</code></td></tr>
+    <aside class="ledger-box" aria-labelledby="manifest-title">
+      <h2 id="manifest-title">Artifact &amp; host manifest</h2>
+      <table class="spec-table" aria-labelledby="manifest-title">
+        <tr><th scope="row">Hardware</th><td>2×&nbsp;RTX 5090 <span class="ib">(32&nbsp;GB)</span></td></tr>
+        <tr><th scope="row">GHCR image</th><td><code>ghcr.io/<wbr>kacper-daftcode/<wbr>vllm-moet:<wbr>nemochonk-nano-r6</code></td></tr>
         <tr><th scope="row">Dockerfile</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/Dockerfile.sm120-nemochonk-1gpu" target="_blank" rel="noopener">Dockerfile.sm120-nemochonk-1gpu</a></td></tr>
-        <tr><th scope="row">Launcher</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/docker/sm120/run-nemochonk-nano-2gpu-turbo.sh" target="_blank" rel="noopener">docker/sm120/run-nemochonk-nano-2gpu-turbo.sh</a></td></tr>
-        <tr><th scope="row">Hugging Face</th><td><a href="https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview" target="_blank" rel="noopener">mistralai/NemoChonk-Nano-95B-A7B-Preview</a> <span class="dim">(64 GB)</span><br><a href="https://huggingface.co/thepiratelab/NemoChonk-Nano-95B-A7B-EXL3-Trunk-d7v6" target="_blank" rel="noopener">thepiratelab/NemoChonk-Nano-95B-A7B-EXL3-Trunk-d7v6</a> <span class="dim">(5 GB)</span></td></tr>
-        <tr><th scope="row">Host RAM</th><td>64 GiB min &middot; 128 GiB recommended</td></tr>
+        <tr><th scope="row">Launcher</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/docker/sm120/run-nemochonk-nano-2gpu-turbo.sh" target="_blank" rel="noopener">docker/<wbr>sm120/<wbr>run-nemochonk-nano-2gpu-turbo.sh</a></td></tr>
+        <tr><th scope="row">Hugging Face</th><td><span class="spec-item"><a href="https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview" target="_blank" rel="noopener">mistralai/<wbr>NemoChonk-Nano-95B-A7B-Preview</a> <span class="dim nw">(64 GB)</span></span>
+<span class="spec-item"><a href="https://huggingface.co/thepiratelab/NemoChonk-Nano-95B-A7B-EXL3-Trunk-d7v6" target="_blank" rel="noopener">thepiratelab/<wbr>NemoChonk-Nano-95B-A7B-EXL3-Trunk-d7v6</a> <span class="dim nw">(5 GB)</span></span>
+</td></tr>
+        <tr><th scope="row">Host RAM</th><td>64 GB min &middot; 128 GB recommended</td></tr>
         <tr><th scope="row">Free disk</th><td>&ge; 100 GB</td></tr>
         <tr><th scope="row">PCIe P2P</th><td>Required · Consumer RTX 5090 needs <a class="nw" href="https://github.com/kacper-daftcode/rtx-p2p" target="_blank" rel="noopener">rtx-p2p</a> for PCIe P2P</td></tr>
         <tr><th scope="row">Driver</th><td>590.x <span class="dim">(610.57.04 tested)</span></td></tr>
       </table>
     </aside>
-  </section>
+  </div>
 
   <nav class="plate-nav" aria-label="Plate pagination">
-    <a href="../recipes/nemochonk-flash-1xpro6000.html"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M10.5 6h-9M5 2.5 1.5 6 5 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small>Plate VIII</small>NemoChonk-Flash-422B-A24B · 1× RTX PRO 6000</span></a>
-    <a href="../recipes/nemochonk-nano-1x5090.html"><span><small>Plate X</small>NemoChonk-Nano-95B-A7B · 1× RTX 5090</span><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <a href="../recipes/nemochonk-flash-1xpro6000.html" rel="prev"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M10.5 6h-9M5 2.5 1.5 6 5 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small><span class="visually-hidden">Previous: plate 8, </span><span aria-hidden="true">Plate VIII</span></small><span>NemoChonk-Flash-422B-A24B · <span class="nw">1× RTX PRO 6000</span></span></span></a>
+    <a href="../recipes/nemochonk-nano-1x5090.html" rel="next"><span><small><span class="visually-hidden">Next: plate 10, </span><span aria-hidden="true">Plate X</span></small><span>NemoChonk-Nano-95B-A7B · <span class="nw">1× RTX 5090</span></span></span><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   </nav>
 
 </main>
+
+<p class="visually-hidden" role="status" id="copy-status"></p>
 
 <footer class="site-footer">
   <div class="footer-inner">
@@ -174,12 +177,12 @@
       <a href="https://github.com/kacper-daftcode" target="_blank" rel="noopener">GitHub</a>
       <a href="https://huggingface.co/thepiratelab" target="_blank" rel="noopener">Hugging Face</a>
       <a href="../catalog.json">catalog.json</a>
-      <a href="mailto:captain@piratelab.ai">captain@piratelab.ai</a>
+      <!--email_off--><a href="mailto:captain@piratelab.ai">captain@piratelab.ai</a><!--/email_off-->
     </nav>
     <p class="footer-colophon">Set in Cormorant Garamond, Newsreader &amp; IBM Plex Mono. Plates drawn in ASCII.</p>
   </div>
 </footer>
 
-<script src="../assets/app.js?v=82bda89425" defer></script>
+<script src="../assets/app.js?v=5c78b07503" defer onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://thepiratelab.com/</loc></url>
+  <url><loc>https://thepiratelab.com/recipes/deepseek-v41-4xpro6000</loc></url>
+  <url><loc>https://thepiratelab.com/recipes/deepseek-v41-hybrid-5090</loc></url>
+  <url><loc>https://thepiratelab.com/recipes/nemochonk-flash-4xpro6000</loc></url>
+  <url><loc>https://thepiratelab.com/recipes/nemochonk-flash-bf16-4xpro6000</loc></url>
+  <url><loc>https://thepiratelab.com/recipes/nemochonk-flash-2xpro6000</loc></url>
+  <url><loc>https://thepiratelab.com/recipes/nemochonk-flash-4x5090</loc></url>
+  <url><loc>https://thepiratelab.com/recipes/nemochonk-flash-2x5090</loc></url>
+  <url><loc>https://thepiratelab.com/recipes/nemochonk-flash-1xpro6000</loc></url>
+  <url><loc>https://thepiratelab.com/recipes/nemochonk-nano-2x5090</loc></url>
+  <url><loc>https://thepiratelab.com/recipes/nemochonk-nano-1x5090</loc></url>
+  <url><loc>https://thepiratelab.com/recipes/nemochonk-nano-m5max</loc></url>
+  <url><loc>https://thepiratelab.com/recipes/glm54-nvfp4-8xpro6000</loc></url>
+  <url><loc>https://thepiratelab.com/recipes/glm53-exl3-8xpro6000</loc></url>
+  <url><loc>https://thepiratelab.com/recipes/glm53-exl3-4xpro6000</loc></url>
+  <url><loc>https://thepiratelab.com/recipes/kimi-k31-8xb300</loc></url>
+  <url><loc>https://thepiratelab.com/recipes/kimi-k31-hybrid-8xpro6000</loc></url>
+  <url><loc>https://thepiratelab.com/recipes/qwen4-35b-exl3-1x5090</loc></url>
+  <url><loc>https://thepiratelab.com/recipes/qwen4-35b-hmq-m5max</loc></url>
+  <url><loc>https://thepiratelab.com/recipes/qwen38-flash-4xpro6000</loc></url>
+  <url><loc>https://thepiratelab.com/recipes/dory2-4b-hmq-m5max</loc></url>
+  <url><loc>https://thepiratelab.com/recipes/edge0-8b-hmq-m5max</loc></url>
+  <url><loc>https://thepiratelab.com/recipes/ripple-65b-4xpro6000</loc></url>
+  <url><loc>https://thepiratelab.com/recipes/inkling2-4xpro6000</loc></url>
+</urlset>

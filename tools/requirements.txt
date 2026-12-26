@@ -1,0 +1,8 @@
+# What the scripts of this repo import beyond the standard library.
+#   build_site.py           nothing
+#   gen_ascii_plates.py     numpy, Pillow
+#   tools/audit_layout.py   websockets
+#   tools/render_previews.py  websockets, Pillow
+numpy>=2.0
+Pillow>=11.0
+websockets>=13.0

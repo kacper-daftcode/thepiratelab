@@ -1,0 +1,34 @@
+# The Pirate Lab
+
+> Bare-metal inference recipes for frontier models on your own silicon. Every plate is one model on one machine: a measured, reproducible stack with a self-contained prompt that a coding agent can follow to preflight, deploy and verify it.
+
+## Plates
+
+- [Plate I: DeepSeek-V4.1-Flash-1214 on 4× RTX PRO 6000](https://thepiratelab.com/recipes/deepseek-v41-4xpro6000): DeepSeek-V4.1-Flash on 4× RTX PRO 6000: 859 tok/s on one stream, 2,184 tok/s on eight and 512K context. One prompt deploys the native sm_120 stack.
+- [Plate II: DeepSeek-V4.1-Flash-1214 on 1–4× RTX 5090](https://thepiratelab.com/recipes/deepseek-v41-hybrid-5090): DeepSeek-V4.1-Flash on 1–4× RTX 5090: a bit-exact GPU + CPU hybrid MoE that serves 512K context from 32 GB cards at up to 147 tok/s. One-prompt agent deployment.
+- [Plate III: NemoChonk-Flash-422B-A24B on 4× RTX PRO 6000 (EXL3)](https://thepiratelab.com/recipes/nemochonk-flash-4xpro6000): NemoChonk-Flash-422B-A24B (Mistral 5 Flash) on 4× RTX PRO 6000: 348–488 tok/s on one stream and 770 tok/s on eight, with vision and a 1M context in a 3.61M-token KV pool.
+- [Plate IV: NemoChonk-Flash-422B-A24B on 4× RTX PRO 6000 (BF16)](https://thepiratelab.com/recipes/nemochonk-flash-bf16-4xpro6000): NemoChonk-Flash-422B-A24B on 4× RTX PRO 6000 with the official untouched BF16 checkpoint: 242–355 tok/s on one stream, 772 tok/s on eight and 1M context.
+- [Plate V: NemoChonk-Flash-422B-A24B on 2× RTX PRO 6000](https://thepiratelab.com/recipes/nemochonk-flash-2xpro6000): NemoChonk-Flash-422B-A24B (Mistral 5 Flash) on 2× RTX PRO 6000: the 422B model with vision on two cards and a CPU tier, 172–237 tok/s on one stream and 379 on eight.
+- [Plate VI: NemoChonk-Flash-422B-A24B on 4× RTX 5090](https://thepiratelab.com/recipes/nemochonk-flash-4x5090): NemoChonk-Flash-422B-A24B (Mistral 5 Flash) on 4× RTX 5090: a 422B GPU + CPU hybrid with vision, 97–196 tok/s on one stream (196 on eight) and up to 1M context.
+- [Plate VII: NemoChonk-Flash-422B-A24B on 2× RTX 5090](https://thepiratelab.com/recipes/nemochonk-flash-2x5090): NemoChonk-Flash-422B-A24B (Mistral 5 Flash) on 2× RTX 5090: a 422B GPU + CPU hybrid with vision, 71–117 tok/s on one stream (107 on eight) and up to 1M context.
+- [Plate VIII: NemoChonk-Flash-422B-A24B on 1× RTX PRO 6000](https://thepiratelab.com/recipes/nemochonk-flash-1xpro6000): NemoChonk-Flash-422B-A24B (Mistral 5 Flash) on one RTX PRO 6000: a 422B GPU + CPU hybrid with vision, 55–88 tok/s (92 FP8) and up to a native 1M context.
+- [Plate IX: NemoChonk-Nano-95B-A7B on 2× RTX 5090](https://thepiratelab.com/recipes/nemochonk-nano-2x5090): NemoChonk-Nano-95B-A7B (Mistral 5 Nano) on 2× RTX 5090: the full model with vision on two cards, 554–748 tok/s on one stream and 1,253 tok/s on eight.
+- [Plate X: NemoChonk-Nano-95B-A7B on 1× RTX 5090](https://thepiratelab.com/recipes/nemochonk-nano-1x5090): NemoChonk-Nano-95B-A7B (Mistral 5 Nano) on one RTX 5090: a GPU + CPU hybrid with vision, 278–367 tok/s on one stream and 531K context in VRAM (1M in host RAM).
+- [Plate XI: NemoChonk-Nano-95B-A7B on Apple M5 Max](https://thepiratelab.com/recipes/nemochonk-nano-m5max): NemoChonk-Nano-95B-A7B (Mistral 5 Nano) on Apple M5 Max with HeavyMetal Metal 4.1: 130–150 tok/s on one stream, 294 tok/s on eight, 1M context and Pixtral vision.
+- [Plate XII: GLM-5.4 on 8× RTX PRO 6000](https://thepiratelab.com/recipes/glm54-nvfp4-8xpro6000): GLM-5.4 (753B, 106 slots) on 8× RTX PRO 6000: 1.08M–2.11M pure-VRAM KV, 111–150 tok/s on one stream (171 at K=7), 1,010 tok/s on 32, 6.54K prefill.
+- [Plate XIII: GLM-5.3 on 8× RTX PRO 6000](https://thepiratelab.com/recipes/glm53-exl3-8xpro6000): GLM-5.3 (753B) on 8× RTX PRO 6000: 1M context, 166 tok/s on one stream and 1,087 tok/s on 32, with 7.44M tokens of GPU + host KV cache. One-prompt agent deployment.
+- [Plate XIV: GLM-5.3 on 4× RTX PRO 6000](https://thepiratelab.com/recipes/glm53-exl3-4xpro6000): GLM-5.3 (753B) on 4× RTX PRO 6000: an EXL3 3.08 bpw pack with 750K context, 118 tok/s on one stream and 646 tok/s on 32. One-prompt agent deployment.
+- [Plate XV: Kimi-K3.1-Pro on 8× B300 HGX](https://thepiratelab.com/recipes/kimi-k31-8xb300): Kimi-K3.1-Pro on 8× B300 HGX: 252 tok/s on one stream (+77% over stock vLLM), 2,715 tok/s on 64 and 1M context. One-prompt agent deployment.
+- [Plate XVI: Kimi-K3.1-Pro on 8× RTX PRO 6000](https://thepiratelab.com/recipes/kimi-k31-hybrid-8xpro6000): Kimi-K3.1-Pro (1T+ parameters) on 8× RTX PRO 6000 over plain PCIe: a GPU + CPU hybrid MoE with 1.45M tokens of GPU KV cache and 60.6 tok/s. One-prompt agent deployment.
+- [Plate XVII: Qwen4-35B-A3B on 1× RTX 5090](https://thepiratelab.com/recipes/qwen4-35b-exl3-1x5090): Qwen4-35B-A3B on one RTX 5090: 392 tok/s on one stream, 1,308 tok/s on eight, and a native 1M-token context on a 32 GB card with 4-bit trellis-kv.
+- [Plate XVIII: Qwen4-35B-A3B on Apple M5 Max](https://thepiratelab.com/recipes/qwen4-35b-hmq-m5max): Qwen4-35B-A3B on an Apple M5 Max with HeavyMetal, a native Metal 4.1 engine: 120.4 tok/s on one stream, 151.0 tok/s on eight and a 1M context held in 5.67 GiB.
+- [Plate XIX: Qwen3.8-Flash-Next-FP8 on 4× RTX PRO 6000](https://thepiratelab.com/recipes/qwen38-flash-4xpro6000): Qwen3.8-Flash-Next-FP8 on 4× RTX PRO 6000: bit-exact sm_120 decode at 98.5 steps/s (65 on stock vLLM), 243–346 tok/s on one stream and 256K context.
+- [Plate XX: Dory2.0-4B on Apple M5 Max](https://thepiratelab.com/recipes/dory2-4b-hmq-m5max): Dory2.0-4B on an Apple M5 Max with HeavyMetal, a native Metal 4.1 engine: a looped 4B model, 124.6 tok/s on one greedy stream and 287.5 tok/s on four; 262K context.
+- [Plate XXI: Edge0-8B-A1B on Apple M5 Max](https://thepiratelab.com/recipes/edge0-8b-hmq-m5max): Edge0-8B-A1B on an Apple M5 Max with HeavyMetal, a native Metal 4.1 engine: a 4.17 GiB 4-bit MoE with 1B active parameters, 447 tok/s on one stream, 1,405 on sixteen.
+- [Plate XXII: Ripple-65B Preview on 4× RTX PRO 6000](https://thepiratelab.com/recipes/ripple-65b-4xpro6000): Ripple-65B Preview with its DFlash2 drafter on 4× RTX PRO 6000: 740 tok/s on one stream, 5,800 tok/s on 32 and 512K context. One-prompt agent deployment.
+- [Plate XXIII: Inkling-2-Small on 4× RTX PRO 6000](https://thepiratelab.com/recipes/inkling2-4xpro6000): Inkling-2-Small (594B MoE) on 4× RTX PRO 6000: a day-0 sm_100 to sm_120 port at 490 tok/s on one stream and 4,200 tok/s on 32. One-prompt agent deployment.
+
+## Machine-readable
+
+- [catalog.json](https://thepiratelab.com/catalog.json): every recipe with its hardware, images, checkpoints, host requirements and documents
+- [sitemap.xml](https://thepiratelab.com/sitemap.xml)

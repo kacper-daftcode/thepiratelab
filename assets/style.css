@@ -14,7 +14,7 @@
   --ink: #ece6d8;      /* bone: titles, data */
   --ink-2: #c9c2b1;    /* parchment: body copy */
   --ink-3: #a0a796;    /* secondary copy */
-  --ink-4: #7c8377;    /* tracked labels (4.9:1 on paper) */
+  --ink-4: #7c8377;    /* tracked labels on the page (5.1:1 on --bg); a plate lifts it, see .monograph-plate */
   --ink-5: #565d53;    /* decoration only */
 
   --sage: #9ba88e;
@@ -24,11 +24,12 @@
   --rule: rgba(236, 230, 216, 0.09);
   --rule-2: rgba(236, 230, 216, 0.16);
   --rule-3: rgba(236, 230, 216, 0.30);
+  --rule-link: rgba(236, 230, 216, 0.46);   /* the underline that marks a link among plain values (3:1) */
   --brass-rule: rgba(205, 181, 131, 0.38);
   --brass-wash: rgba(205, 181, 131, 0.10);
 
-  --font-display: "Cormorant Garamond", "Cormorant", "EB Garamond", Georgia, "Times New Roman", serif;
-  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-display: "Cormorant Garamond", "Cormorant", "EB Garamond", "Cormorant Fallback", Georgia, "Times New Roman", serif;
+  --font-serif: "Cormorant Garamond", "Cormorant Fallback", Georgia, "Times New Roman", serif;
   --font-body: "Newsreader", Georgia, "Times New Roman", serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
 
@@ -42,6 +43,27 @@
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.93  0 0 0 0 0.9  0 0 0 0 0.84  0 0 0 0.075 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
+/* Until Cormorant Garamond arrives (or where it never does), Georgia stands in for it at the same
+   width: unadjusted it is 8-25% wider, which re-flows every heading when the web font lands. */
+@font-face {
+  font-family: "Cormorant Fallback";
+  src: local("Georgia");
+  size-adjust: 86.5%;
+  ascent-override: 106%;
+  descent-override: 33%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Cormorant Fallback";
+  font-style: italic;
+  src: local("Georgia Italic"), local("Georgia-Italic");
+  size-adjust: 80%;
+  ascent-override: 115%;
+  descent-override: 36%;
+  line-gap-override: 0%;
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 
 html {
@@ -52,6 +74,7 @@ html {
   text-size-adjust: 100%;
   scroll-behavior: smooth;
   scroll-padding-top: 76px;
+  scroll-padding-bottom: 28px;   /* a link reached with Tab keeps its focus ring clear of the window's edge */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-variant-numeric: lining-nums;   /* model names and metrics: no old-style figures */
@@ -67,6 +90,8 @@ body {
   font-size: 1rem;
   line-height: 1.6;
   color: var(--ink-2);
+  display: flex;             /* a column: the main part takes the height a short page leaves over */
+  flex-direction: column;
 }
 
 a {
@@ -100,6 +125,13 @@ code { font-family: var(--font-mono); font-size: 0.86em; }
 
 /* a short phrase or identifier that moves to the next line in one piece */
 .nw { white-space: nowrap; }
+
+/* a long identifier: it moves to the next line in one piece where it fits there, and breaks inside
+   (at its <wbr>) only where it is wider than the line */
+.ib { display: inline-block; }
+
+/* a unit or a name whose case is part of its meaning ("GiB", "PCIe"), inside an upper-cased label */
+.tt-none { text-transform: none; }
 
 .skip-link {
   position: absolute;
@@ -189,7 +221,8 @@ code { font-family: var(--font-mono); font-size: 0.86em; }
   transition: opacity 320ms ease, transform 320ms var(--ease);
 }
 
-.js.past-hero .page-home .brand-mark { opacity: 1; transform: none; }
+.js.past-hero .page-home .brand-mark,
+.js .page-home .brand:focus-visible .brand-mark { opacity: 1; transform: none; }
 
 .nav-links {
   display: flex;
@@ -211,6 +244,8 @@ code { font-family: var(--font-mono); font-size: 0.86em; }
 
 /* ---------- Page container ---------- */
 .wrap {
+  flex: 1 0 auto;
+  width: 100%;
   max-width: var(--max-w);
   margin: 0 auto;
   padding: clamp(18px, 3vw, 34px) var(--gutter) clamp(72px, 9vw, 112px);
@@ -218,6 +253,9 @@ code { font-family: var(--font-mono); font-size: 0.86em; }
 
 /* ---------- The monograph plate ---------- */
 .monograph-plate {
+  /* A plate is lighter than the page (its gradient, its grain, the brass wash of the prompt), so the
+     label ink is lifted to keep the smallest text of the site at 4.5:1 or better on it. */
+  --ink-4: #8d9485;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -281,6 +319,7 @@ code { font-family: var(--font-mono); font-size: 0.86em; }
   line-height: 1.2;
   letter-spacing: 0.01em;
   color: var(--brass);
+  text-wrap: balance;
 }
 
 .plate-coords {
@@ -296,6 +335,7 @@ code { font-family: var(--font-mono); font-size: 0.86em; }
   position: relative;
   container-type: inline-size;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);   /* the track never grows with a frame that is too wide */
   justify-items: center;
   margin: clamp(10px, 2vw, 24px) 0 clamp(14px, 2vw, 24px);
 }
@@ -311,8 +351,12 @@ code { font-family: var(--font-mono); font-size: 0.86em; }
   letter-spacing: 0;
   font-variant-ligatures: none;
   text-rendering: geometricPrecision;   /* exact 0.6em advances on every platform */
+  /* The frame is the text it holds: as wide as its longest row (the build pads one to the full
+     width) and as high as its rows. Sized in ch and em it came apart wherever a browser enforces a
+     minimum font size (ch follows the size really drawn, em the size asked for), and it kept a
+     fallback font's width when the typeface arrived during the fade-in. */
   width: calc(var(--cols) * 1ch);
-  height: calc(var(--rows) * 1em);
+  width: max-content;
   transform-origin: top center;
 }
 
@@ -328,12 +372,12 @@ code { font-family: var(--font-mono); font-size: 0.86em; }
     radial-gradient(ellipse 9% 8% at 21% 64%, rgba(205, 181, 131, 0.11), transparent 74%);
 }
 
-.ascii-frame--lg { --art-max: clamp(5.2px, calc((100vh - 340px) / 86), 7.6px); }   /* whole ship above the fold */
+.ascii-frame--lg { --art-max: clamp(4.4px, calc((100vh - 340px) / 86), 7.6px); }   /* whole ship above the fold */
 .ascii-frame--sm { --art-max: 6.4px; display: none; }
 
 .ascii-art {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  display: block;
   margin: 0;
   overflow: hidden;
   font: inherit;
@@ -345,6 +389,9 @@ code { font-family: var(--font-mono); font-size: 0.86em; }
   background-size: 100% 100%;
   image-rendering: pixelated;
 }
+
+/* the last row gets its line box even when it is blank (trailing blanks are trimmed) */
+.ascii-art::after { content: "\A"; }
 
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   .ascii-art {
@@ -367,12 +414,12 @@ code { font-family: var(--font-mono); font-size: 0.86em; }
   }
 }
 
-.ascii-sparks { position: absolute; inset: 0; pointer-events: none; }
+.ascii-sparks { position: absolute; inset: 0; pointer-events: none; -webkit-user-select: none; user-select: none; }
 
 .spark {
   position: absolute;
-  left: calc(var(--c) * 1ch);
-  top: calc(var(--r) * 1em);
+  left: calc(var(--c) / var(--cols) * 100%);   /* a cell of the frame, whatever size its text is drawn at */
+  top: calc(var(--r) / var(--rows) * 100%);
   font: inherit;
   font-style: normal;
   line-height: 1;
@@ -418,6 +465,7 @@ code { font-family: var(--font-mono); font-size: 0.86em; }
   font-size: clamp(16px, 1.3vw, 18px);
   line-height: 1.55;
   color: var(--ink-2);
+  text-wrap: balance;   /* for the browsers without "pretty": no one-word last line there either */
   text-wrap: pretty;
 }
 
@@ -506,6 +554,7 @@ code { font-family: var(--font-mono); font-size: 0.86em; }
   font-size: clamp(17px, 1.5vw, 20px);
   line-height: 1.4;
   color: var(--ink-3);
+  text-wrap: balance;
   text-wrap: pretty;
 }
 
@@ -567,14 +616,14 @@ html:not(.js) .copy-btn { display: none; }
 .plate-row {
   position: relative;
   display: grid;
-  /* the name column holds the longest model name on one line; the three figures are short by rule */
-  grid-template-columns: 52px minmax(0, 1.58fr) minmax(0, 0.9fr) minmax(0, 1.52fr) auto;
+  /* the numeral column is as wide as the widest numeral of the index (see .row-num::after); the name
+     column holds the longest model name on one line; the three figures are short by rule */
+  grid-template-columns: auto minmax(0, 1.64fr) minmax(auto, 0.86fr) minmax(0, 1.5fr) auto;
   grid-template-areas: "num name hw stats actions";
   align-items: center;
   column-gap: clamp(14px, 2vw, 24px);
   padding: 22px 14px 22px 10px;
   border-bottom: 1px solid var(--rule);
-  transition: background-color 200ms ease;
 }
 
 .plate-row[hidden] { display: none; }
@@ -591,13 +640,33 @@ html:not(.js) .copy-btn { display: none; }
   transition: opacity 200ms ease;
 }
 
-.plate-row:hover,
-.plate-row:focus-within {
+/* A row lights up under the pointer, and while the keyboard is inside it. Not after a mouse click
+   on its button (:focus-within would keep it lit until the next click elsewhere), and not after a
+   tap on a touch screen, where a hover state has no end. */
+.plate-row:has(:focus-visible) {
   background: linear-gradient(90deg, rgba(205, 181, 131, 0.06), rgba(205, 181, 131, 0) 72%);
 }
 
-.plate-row:hover::before,
-.plate-row:focus-within::before { opacity: 1; }
+.plate-row:has(:focus-visible)::before { opacity: 1; }
+
+/* where :has() is unknown the row still lights up for the keyboard, as it always did */
+@supports not selector(:has(a)) {
+  .plate-row:focus-within {
+    background: linear-gradient(90deg, rgba(205, 181, 131, 0.06), rgba(205, 181, 131, 0) 72%);
+  }
+
+  .plate-row:focus-within::before { opacity: 1; }
+}
+
+@media (hover: hover) {
+  .plate-row:hover {
+    background: linear-gradient(90deg, rgba(205, 181, 131, 0.06), rgba(205, 181, 131, 0) 72%);
+  }
+
+  .plate-row:hover::before { opacity: 1; }
+  .plate-row:hover .row-title a { color: var(--brass-hi); }
+  .plate-row:hover .row-arrow { color: var(--brass-hi); transform: translateX(4px); }
+}
 
 .row-num {
   grid-area: num;
@@ -606,7 +675,20 @@ html:not(.js) .copy-btn { display: none; }
   font-size: 30px;
   line-height: 1;
   letter-spacing: 0.02em;
+  white-space: nowrap;
   color: var(--brass);
+}
+
+/* An invisible ruler: the widest numeral of the whole index (data-fit, set by the build) sits under
+   every numeral at zero height, so each row sizes its numeral column to the same width and no
+   numeral can run into the name beside it, however long the index grows. */
+.row-num::after {
+  content: attr(data-fit);   /* one candidate per line: which is widest depends on the typeface */
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  white-space: pre;
 }
 
 .row-name { grid-area: name; min-width: 0; }
@@ -623,7 +705,6 @@ html:not(.js) .copy-btn { display: none; }
 
 .row-title a { color: var(--ink); }
 .row-title a::after { content: ""; position: absolute; inset: 0; z-index: 1; }   /* whole row is the link */
-.plate-row:hover .row-title a { color: var(--brass-hi); }
 
 .row-sub {
   margin: 4px 0 0;
@@ -632,6 +713,7 @@ html:not(.js) .copy-btn { display: none; }
   font-size: 16.5px;
   line-height: 1.25;
   color: var(--ink-3);
+  text-wrap: balance;
 }
 
 .row-hw {
@@ -643,7 +725,21 @@ html:not(.js) .copy-btn { display: none; }
   color: var(--sage);
 }
 
-.row-hw span { display: block; white-space: nowrap; }
+.row-hw > span { display: block; white-space: nowrap; }
+
+/* The same ruler for the hardware column where it stands beside the name: as wide as a hardware
+   line may be (21 characters, written by the build), in the size the browser really draws. A
+   minimum font size then widens the column instead of pushing the line into the next cell. */
+@media (min-width: 821px) {
+  .row-hw::after {
+    content: attr(data-fit);
+    display: block;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    white-space: nowrap;
+  }
+}
 .row-hw .dim { color: var(--ink-4); }
 
 .row-stats {
@@ -673,6 +769,17 @@ html:not(.js) .copy-btn { display: none; }
   color: var(--ink);
 }
 
+.row-stat .row-stat-none { color: var(--ink-4); }   /* a dash: the plate's documents publish no such figure yet */
+
+/* what the dash means, once, where the rows end */
+.ledger-key {
+  margin: 14px 0 0;
+  padding-left: 10px;
+  font: 400 10.5px/1.6 var(--font-mono);
+  letter-spacing: 0.06em;
+  color: var(--ink-4);
+}
+
 .row-actions {
   grid-area: actions;
   justify-self: end;
@@ -700,6 +807,21 @@ html:not(.js) .copy-btn { display: none; }
   cursor: pointer;
   transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease;
 }
+
+/* A near miss still copies: the button answers a little beyond its border, where a click would
+   otherwise land on the row's link and open the plate. */
+.copy-btn::before { content: ""; position: absolute; inset: -11px -9px; }
+
+/* pressed: the content of the copy button moves, not its box, or the press would slip off the
+   edge of the enlarged target and be lost */
+.copy-btn:active > *,
+.filter-btn:active,
+.plate-links .link-cta:active { transform: translateY(1px); }
+
+/* The label keeps the width of its longest wording ("Copy prompt"), so a row of the index does not
+   shift when the button turns to "Copied". */
+.copy-btn [data-copy-label] { display: inline-grid; text-align: left; }
+.copy-btn [data-copy-label]::after { content: "Copy prompt"; height: 0; visibility: hidden; }
 
 .copy-btn:hover {
   color: var(--brass-hi);
@@ -732,8 +854,6 @@ html:not(.js) .copy-btn { display: none; }
   color: var(--ink-5);
   transition: transform 220ms var(--ease), color 200ms ease;
 }
-
-.plate-row:hover .row-arrow { color: var(--brass-hi); transform: translateX(4px); }
 
 /* ---------- Method ("Black Magic") ---------- */
 .principles {
@@ -779,6 +899,7 @@ html:not(.js) .copy-btn { display: none; }
   font-size: 16px;
   line-height: 1.6;
   color: var(--ink-3);
+  text-wrap: pretty;
 }
 
 .principle code,
@@ -878,6 +999,7 @@ html:not(.js) .copy-btn { display: none; }
   margin: 7px 0 0;
   font: 400 11px/1.45 var(--font-mono);
   color: var(--ink-3);
+  text-wrap: balance;
 }
 
 /* The one-click agent prompt: the working centre of every recipe plate */
@@ -899,30 +1021,53 @@ html:not(.js) .copy-btn { display: none; }
   border-bottom: 1px solid rgba(205, 181, 131, 0.2);
 }
 
-.prompt-title { margin: 0; color: var(--brass); }
-.prompt-title span { margin-left: 14px; letter-spacing: 0.14em; color: var(--ink-4); }
+/* the hint drops under the title where the two do not fit beside the button; the button stays right */
+.prompt-title {
+  flex: 1 1 200px;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin: 0;
+  color: var(--brass);
+}
+
+.prompt-title h2,
+.prompt-title p { margin: 0; font: inherit; letter-spacing: inherit; }
+
+.prompt-title p { letter-spacing: 0.14em; color: var(--ink-4); text-wrap: balance; }
 
 .prompt-body {
   margin: 0;
-  padding: 20px 22px 22px;
+  padding: 20px 20px 22px;   /* one left edge for the head, the prompt and the commands under it */
   font: 400 13.5px/1.7 var(--font-mono);
   color: var(--ink);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
+/* a URL of the prompt may break after a slash only where it cannot fit a line (phones) */
+@media (min-width: 481px) {
+  .prompt-body wbr { display: none; }
+}
+
+/* The commands under the prompt: one per row, labels in one column and commands in the next, on
+   every plate. (Side by side they fitted on some plates and wrapped raggedly on those with a long id.) */
 .prompt-foot {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 30px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 6px 16px;
   padding: 12px 20px;
   border-top: 1px solid var(--rule);
   font: 400 11px/1.5 var(--font-mono);
   color: var(--ink-3);
 }
 
+.prompt-foot > span { display: contents; }
+
 .prompt-foot b {
-  margin-right: 8px;
   font-weight: 500;
   font-size: 10px;
   letter-spacing: 0.18em;
@@ -943,11 +1088,19 @@ html:not(.js) .copy-btn { display: none; }
   font-size: clamp(17px, 1.5vw, 19px);
   line-height: 1.4;
   color: var(--ink-2);
+  text-wrap: balance;
+  text-wrap: pretty;
 }
 
 .quality-gate span { font-style: normal; color: var(--brass); }
 
 .recipe-plate .plate-links { margin-top: 18px; }
+
+/* A signpost (a plate that moved, an address that holds no page): a head, a sentence, ways onward */
+.moved-plate .plate-caption { margin-top: clamp(18px, 2.6vw, 30px); }
+.moved-plate .plate-links { flex-direction: column; align-items: flex-start; margin-top: 20px; gap: 4px; }
+.moved-plate .plate-links a { max-width: 100%; white-space: normal; line-height: 1.5; }
+.moved-plate .plate-links .link-cta { margin-top: 14px; }
 
 .detail-grid {
   display: grid;
@@ -978,6 +1131,7 @@ html:not(.js) .copy-btn { display: none; }
   line-height: 1.6;
   color: var(--ink-2);
   counter-increment: note;
+  text-wrap: pretty;   /* no one-word last line */
 }
 
 .notes-list li:first-child { border-top: 0; }
@@ -1005,7 +1159,7 @@ html:not(.js) .copy-btn { display: none; }
 .spec-table tr + tr { border-top: 1px solid var(--rule); }
 
 .spec-table th {
-  width: 34%;
+  width: 7rem;   /* the longest label and its gutter: the rest of the row is the value's */
   padding: 11px 12px 11px 0;
   font-size: 10px;
   letter-spacing: 0.16em;
@@ -1016,13 +1170,23 @@ html:not(.js) .copy-btn { display: none; }
 
 .spec-table td { padding: 11px 0; color: var(--ink); overflow-wrap: anywhere; }
 .spec-table code { font-size: inherit; }
-.spec-table a { border-bottom: 1px solid var(--rule-2); }
+.spec-table a { border-bottom: 1px solid var(--rule-link); }
+
+/* one repository, one profile: an entry of a cell that lists several */
+.spec-item { display: block; padding-left: 1.4ch; text-indent: -1.4ch; }
+.spec-item + .spec-item { margin-top: 5px; }
 .spec-table a:hover { border-bottom-color: var(--brass-rule); }
 .dim { color: var(--ink-4); }
 
 .specimen { margin: 26px 0 0; }
 
 .topo-art {
+  /* Every specimen is cropped to its ink (gen_ascii_plates.py) and set in the middle of a frame that
+     is as high as the tallest of them, so no drawing sits off-centre and every plate has one frame. */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(15 * 1.22em + 38px);
   margin: 0;
   padding: 18px 12px;
   overflow-x: auto;
@@ -1036,7 +1200,7 @@ html:not(.js) .copy-btn { display: none; }
 
 /* The specimen is centred as one block. Centring each line on its own shifts a row that ends
    early (trailing blanks are trimmed) against the rows above and below it. */
-.topo-block { display: inline-block; text-align: left; }
+.topo-block { display: block; margin-inline: auto; text-align: left; }
 
 .specimen figcaption {
   margin-top: 10px;
@@ -1073,9 +1237,10 @@ html:not(.js) .copy-btn { display: none; }
   color: var(--ink-2);
 }
 
+.plate-nav a:first-child { justify-self: start; }
 .plate-nav a:last-child { justify-self: end; text-align: right; }
 
-.plate-nav span {
+.plate-nav a > span {
   display: grid;
   gap: 4px;
   font-family: var(--font-display);
@@ -1112,7 +1277,7 @@ html:not(.js) .copy-btn { display: none; }
   color: var(--ink-2);
 }
 
-.footer-brand span { margin-left: 14px; }
+.footer-brand { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
 
 .footer-links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 .footer-links a:hover { color: var(--brass-hi); }
@@ -1159,13 +1324,15 @@ html:not(.js) .copy-btn { display: none; }
   .js .hero-plate .ascii-frame { opacity: 1; transition: none; }
   .spark--gold { animation: none; opacity: 0.85; }
   .spark--bone { animation: none; opacity: 0; }
-  * { transition-duration: 0.01ms !important; }
+  *, *::before, *::after { transition: none !important; }
 }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1180px) {
   .plate-row {
-    grid-template-columns: 60px minmax(0, 1.2fr) minmax(0, 1fr) auto;
+    /* the hardware column is as wide as a hardware line may be (21 characters, LIMITS in
+       build_site.py); the name gets everything else */
+    grid-template-columns: auto minmax(0, 1fr) minmax(156px, auto) auto;
     grid-template-areas:
       "num name  hw    actions"
       ".   stats stats stats";
@@ -1173,25 +1340,25 @@ html:not(.js) .copy-btn { display: none; }
   }
 
   .row-num { font-size: 26px; }
-  .row-stats { max-width: 600px; }
 
-  /* line the three figures up with the name / hardware / action columns above them */
-  @supports (grid-template-columns: subgrid) {
-    .row-stats {
-      grid-column: 2 / -1;
-      grid-template-columns: subgrid;
-      column-gap: normal;
-      max-width: none;
-    }
+  /* the three figures stand together, from the left edge of the name */
+  .row-stats {
+    grid-column: 2 / -1;
+    grid-template-columns: repeat(3, minmax(0, 190px));
+    column-gap: 28px;
+    max-width: none;
   }
 }
 
 @media (max-width: 1060px) {
   .resources { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* the lead under the lithograph gets the full measure before its links squeeze it into a column */
+  .plate-caption { grid-template-columns: minmax(0, 1fr); align-items: start; }
 }
 
-@media (max-width: 960px) {
-  /* the four figures go 2 × 2 before a cell gets too narrow for its value on one line */
+@media (max-width: 1000px) {
+  /* the four figures go 2 × 2 before a cell gets too narrow for its value, or for an annotation of
+     the full budget (26 characters), on one line */
   .herobox-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hb-metric { padding: 16px 14px 16px 0; }
   .hb-metric + .hb-metric { padding-left: 0; border-left: 0; }
@@ -1201,28 +1368,21 @@ html:not(.js) .copy-btn { display: none; }
   .hb-value { font-size: min(26px, calc((50cqw - 34px) / 5.8)); }
 }
 
+
 @media (max-width: 900px) {
-  .plate-head { grid-template-columns: 1fr; gap: 14px; }
+  .plate-head { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .plate-coords { text-align: left; line-height: 1.9; white-space: normal; }
 }
 
 @media (max-width: 860px) {
-  .section-head { grid-template-columns: 1fr; align-items: start; }
-  .plate-caption { grid-template-columns: 1fr; align-items: start; }
-  .principles { grid-template-columns: 1fr; }
-  .detail-grid { grid-template-columns: 1fr; }
+  .section-head { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .principles { grid-template-columns: minmax(0, 1fr); }
+  .detail-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
-@media (max-width: 720px) {
-  .nav-links a[href*="#architecture"],
-  .nav-links a[href*="huggingface"] { display: none; }
-
-  .ascii-frame--lg { display: none; }
-  .ascii-frame--sm { display: block; }
-
-  .plate-colophon { grid-template-columns: 1fr; gap: 4px; text-align: center; }
-  .plate-colophon > :nth-child(3) { text-align: center; }
-
+@media (max-width: 820px) {
+  /* Below this width the name column of the row is narrower than the longest model name: the row
+     stacks (numeral and hardware, name, figures, actions), as it does on a phone. */
   .plate-row {
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-areas:
@@ -1238,7 +1398,7 @@ html:not(.js) .copy-btn { display: none; }
   .row-num { font-size: 24px; }
   .row-hw { justify-self: end; text-align: right; }
   .row-stats {
-    grid-area: stats;
+    grid-area: stats;   /* (the shorthand also undoes the column span of the wider layout) */
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.15fr) minmax(0, 0.7fr);
     column-gap: 12px;
     max-width: none;
@@ -1247,31 +1407,69 @@ html:not(.js) .copy-btn { display: none; }
 
   .row-stat dd { white-space: normal; }
   .row-actions { justify-self: stretch; justify-content: space-between; padding-top: 4px; }
+  .row-arrow { margin-left: auto; }   /* stays at the right edge when the copy button is not shown */
+  .ledger-key { padding-left: 12px; }   /* the left edge of the stacked rows */
+  .footer-inner { grid-template-columns: minmax(0, 1fr); }   /* before the brand line has to wrap beside the links */
+}
+
+@media (max-width: 720px) {
+  .nav-links a[href*="#architecture"],
+  .nav-links a[href*="huggingface"] { display: none; }
+
+  .ascii-frame--lg { display: none; }
+  .ascii-frame--sm { display: block; }
+
+  .plate-colophon { grid-template-columns: minmax(0, 1fr); gap: 4px; text-align: center; }
+  .plate-colophon > :nth-child(3) { text-align: center; }
 
   .principle { padding: 26px 0 28px 52px; }
   .principle-num { font-size: 28px; top: 25px; }
 
-  .quality-gate { grid-template-columns: 1fr; }
-  .prompt-title span { display: block; margin: 4px 0 0; }
+  .quality-gate { grid-template-columns: minmax(0, 1fr); }
+  .prompt-head { padding-left: 16px; }
   .prompt-body { padding: 16px 16px 18px; font-size: 12.5px; }
-  .plate-nav { grid-template-columns: 1fr; }
+  .prompt-foot { padding-inline: 16px; }
+  .plate-nav { grid-template-columns: minmax(0, 1fr); }
   .plate-nav a:last-child { justify-self: start; text-align: left; flex-direction: row-reverse; }
-  .footer-inner { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 720px), (pointer: coarse) {
+  /* touch: the small tracked links get a taller target without moving a line of the layout */
+  .nav-links a { padding: 12px 0; margin: -5px 0; }
+  .crumb a { padding-block: 10px; margin-block: -10px; }
+  .footer-links { gap: 0 24px; }
+  .footer-links a { padding-block: 9px; }
+  .filter-btn { padding-block: 10px; }
 }
 
 @media (max-width: 480px) {
   .brand-mark { font-size: 15px; letter-spacing: 0.16em; }
-  .filter-btn { padding: 7px 10px; letter-spacing: 0.12em; }
+  .filter-btn { padding-inline: 10px; letter-spacing: 0.12em; }
   .nav-links { gap: 14px; }
-  .resources { grid-template-columns: 1fr; }
+  .resources { grid-template-columns: minmax(0, 1fr); }
   .row-stat dd { font-size: 12px; }
-  .spec-table th { width: 38%; white-space: normal; }
+  .spec-table th { width: 104px; }
+  .prompt-foot { grid-template-columns: minmax(0, 1fr); gap: 2px; }   /* label over its command */
+  .prompt-foot code { margin-bottom: 6px; }
 
   /* phones: tighter cells, so the four figures keep their labels and values on one line each */
   .hb-metric { padding: 14px 10px 14px 0; }
-  .hb-metric:nth-child(even) { padding-left: 14px; }
+  .hb-metric:nth-child(even) { padding-left: 14px; padding-right: 0; }   /* nothing stands to its right */
   .hb-label { font-size: 9.5px; letter-spacing: 0.12em; }
   .hb-value { font-size: min(26px, calc((50cqw - 26px) / 5.8)); }
+}
+
+/* a short, wide window (a 768-pixel laptop, a zoomed desktop): the title gives way so that the whole
+   ship still stands above the fold */
+@media (max-height: 760px) and (min-width: 901px) {
+  .hero-plate .plate-title { font-size: clamp(40px, min(6.7vw, 9vh), 90px); }
+}
+
+@media (forced-colors: active) {
+  /* the pressed filter is told apart by more than a colour the mode overrides */
+  .filter-btn.is-active { forced-color-adjust: none; background: Highlight; border-color: Highlight; color: HighlightText; }
+  .filter-btn.is-active sup { color: HighlightText; }
+  .monograph-plate { background-image: none; }   /* no backplates behind every run of text */
 }
 
 @media (max-width: 359px) {
@@ -1281,4 +1479,35 @@ html:not(.js) .copy-btn { display: none; }
   .nav-links { gap: 10px; }
   .nav-links a { letter-spacing: 0.12em; }
   .plate-kicker { letter-spacing: 0.1em; }   /* "Recipe Monograph · Plate VIII" on one line */
+  .plate-coords { letter-spacing: 0.14em; }  /* a coords line of the full budget (30 characters) on one line */
+}
+
+/* ---------- Print ----------
+   A plate on paper: dark inks on white, and nothing that only works on a screen. */
+@media print {
+  :root {
+    --bg: #fff;
+    --paper: #fff;
+    --ink: #111;
+    --ink-2: #222;
+    --ink-3: #333;
+    --ink-4: #555;
+    --ink-5: #888;
+    --sage: #3d4a35;
+    --brass: #6b5a2e;
+    --brass-hi: #6b5a2e;
+    --rule: rgba(0, 0, 0, 0.14);
+    --rule-2: rgba(0, 0, 0, 0.22);
+    --rule-3: rgba(0, 0, 0, 0.32);
+    --brass-rule: rgba(107, 90, 46, 0.5);
+    --rule-link: rgba(0, 0, 0, 0.46);
+  }
+
+  html, body, .monograph-plate, .prompt-folio, .topo-art { background: #fff !important; box-shadow: none !important; }
+  .monograph-plate { --ink-4: #555; }
+  .monograph-plate::after,
+  .topbar, .skip-link, .copy-btn, .filter-row, .plate-nav, .row-arrow, .ascii-stage, .site-footer nav { display: none !important; }
+  .s-hi, .s-mid, .s-lo, .s-sh, .w-hi, .w-mid, .w-lo, .p-bone { color: #333; }
+  .plate-row, .principle, .notes-list li, .spec-table tr, .hb-metric { break-inside: avoid; }
+  a { color: inherit; }
 }

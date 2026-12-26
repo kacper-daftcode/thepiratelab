@@ -3,29 +3,35 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NemoChonk-Flash-422B-A24B on 4× RTX PRO 6000 — The Pirate Lab</title>
+<title>NemoChonk-Flash-422B-A24B on 4× RTX PRO 6000 (BF16) — The Pirate Lab</title>
 <meta name="description" content="NemoChonk-Flash-422B-A24B on 4× RTX PRO 6000 with the official untouched BF16 checkpoint: 242–355 tok/s on one stream, 772 tok/s on eight and 1M context.">
 <meta name="theme-color" content="#070907">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://thepiratelab.com/recipes/nemochonk-flash-bf16-4xpro6000">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
 <meta property="og:site_name" content="The Pirate Lab">
-<meta property="og:title" content="NemoChonk-Flash-422B-A24B on 4× RTX PRO 6000 — The Pirate Lab">
+<meta property="og:title" content="NemoChonk-Flash-422B-A24B on 4× RTX PRO 6000 (BF16) — The Pirate Lab">
 <meta property="og:description" content="NemoChonk-Flash-422B-A24B on 4× RTX PRO 6000 with the official untouched BF16 checkpoint: 242–355 tok/s on one stream, 772 tok/s on eight and 1M context.">
-<meta property="og:type" content="website">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
 <meta property="og:url" content="https://thepiratelab.com/recipes/nemochonk-flash-bf16-4xpro6000">
 <meta property="og:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Pirate Lab: an ASCII lithograph of the Flying Dutchman, a three-masted ship under full sail on a night sea.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="NemoChonk-Flash-422B-A24B on 4× RTX PRO 6000 — The Pirate Lab">
+<meta name="twitter:title" content="NemoChonk-Flash-422B-A24B on 4× RTX PRO 6000 (BF16) — The Pirate Lab">
 <meta name="twitter:description" content="NemoChonk-Flash-422B-A24B on 4× RTX PRO 6000 with the official untouched BF16 checkpoint: 242–355 tok/s on one stream, 772 tok/s on eight and 1M context.">
 <meta name="twitter:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
+<meta name="twitter:image:alt" content="The Pirate Lab: an ASCII lithograph of the Flying Dutchman, a three-masted ship under full sail on a night sea.">
+<link rel="alternate" type="application/json" title="The Pirate Lab recipe catalog" href="../../catalog.json">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "The Pirate Lab", "item": "https://thepiratelab.com/"}, {"@type": "ListItem", "position": 2, "name": "Plates", "item": "https://thepiratelab.com/#plates"}, {"@type": "ListItem", "position": 3, "name": "NemoChonk-Flash-422B-A24B on 4× RTX PRO 6000 (BF16)", "item": "https://thepiratelab.com/recipes/nemochonk-flash-bf16-4xpro6000"}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add("js");setTimeout(function(){document.documentElement.classList.add("plates-ready")},2600);</script>
-<link rel="stylesheet" href="../../assets/style.css?v=f937fcd8d3">
+<link rel="stylesheet" href="../../assets/style.css?v=45f156a467">
 </head>
 <body class="page-recipe">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -48,7 +54,7 @@
 <main class="wrap" id="main">
 
   <nav class="crumb" aria-label="Breadcrumb">
-    <a href="../../index.html">The Pirate Lab</a><span aria-hidden="true">/</span><a href="../../index.html#plates">Plates</a><span aria-hidden="true">/</span><span aria-current="page">Plate IV</span>
+    <a href="../../index.html">The Pirate Lab</a><span aria-hidden="true">/</span><a href="../../index.html#plates">Plates</a><span aria-hidden="true">/</span><span aria-current="page"><span aria-hidden="true">Plate IV</span><span class="visually-hidden">Plate 4</span></span>
   </nav>
 
   <section class="monograph-plate recipe-plate" aria-labelledby="plate-title">
@@ -58,45 +64,45 @@
         <h1 class="plate-title" id="plate-title">NemoChonk-Flash-422B-A24B</h1>
         <p class="plate-binomial">Mistral 5 Flash · official BF16 checkpoint</p>
       </div>
-      <p class="plate-coords">4× RTX PRO 6000 (96 GB)<br>SM_120 · TP4 · 1M CTX<br>OFFICIAL BF16 · NO EXL3</p>
+      <p class="plate-coords">4× RTX PRO 6000 <span class="nw">(96 GB)</span><br>SM_120 · TP4 · 1M CTX<br>OFFICIAL BF16 · NO EXL3</p>
     </header>
 
     <dl class="herobox-metrics">
       <div class="hb-metric">
         <dt class="hb-label">1 stream</dt>
         <dd class="hb-value">242–355 tok/s</dd>
-        <dd class="hb-sub">400&nbsp;W cap · 116.2&nbsp;steps/s</dd>
+        <dd class="hb-sub">400&nbsp;W cap&nbsp;· 116.2&nbsp;steps/s</dd>
       </div>
       <div class="hb-metric">
         <dt class="hb-label">8 streams</dt>
         <dd class="hb-value">772 tok/s</dd>
-        <dd class="hb-sub">571&nbsp;at 4 · 825&nbsp;on GSM8K</dd>
+        <dd class="hb-sub">571&nbsp;at 4&nbsp;· 825&nbsp;on GSM8K</dd>
       </div>
       <div class="hb-metric">
         <dt class="hb-label">Prefill</dt>
         <dd class="hb-value">8.62K tok/s</dd>
-        <dd class="hb-sub">cold 47K · 7.41K at 187K</dd>
+        <dd class="hb-sub">cold 47K&nbsp;· 7.41K&nbsp;at 187K</dd>
       </div>
       <div class="hb-metric">
         <dt class="hb-label">GPU KV cache</dt>
         <dd class="hb-value">1.75M tok</dd>
-        <dd class="hb-sub">1.67× a full 1M context</dd>
+        <dd class="hb-sub">1.67×&nbsp;a full 1M&nbsp;context</dd>
       </div>
     </dl>
 
     <div class="prompt-folio">
       <div class="prompt-head">
-        <p class="prompt-title">Agent deployment prompt <span>Paste into Cursor, Claude Code or Codex</span></p>
-        <button type="button" class="copy-btn copy-btn--solid" data-copy-prompt="1" data-copy-target="agent-prompt-text"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span></button>
+        <div class="prompt-title"><h2>Agent deployment prompt</h2><p>Paste into Cursor, Claude Code or Codex</p></div>
+        <button type="button" class="copy-btn copy-btn--solid" data-copy-prompt="1" data-copy-target="agent-prompt-text"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label>Copy prompt</span></button>
       </div>
-      <pre class="prompt-body" id="agent-prompt-text" tabindex="0">Deploy NemoChonk-Flash-422B-A24B (Official BF16 checkpoint) on my 4× RTX PRO 6000 (96 GB) following the vLLM-Moet recipe `recipes/nemochonk-flash-bf16-4xpro6000.md` from https://github.com/kacper-daftcode/vLLM-Moet.
-1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py nemochonk-flash-bf16-4xpro6000` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
+      <pre class="prompt-body" id="agent-prompt-text">Deploy NemoChonk-Flash-422B-A24B (Official BF16 checkpoint) on my 4× RTX PRO 6000 (96 GB) following the vLLM-Moet recipe `recipes/nemochonk-flash-bf16-4xpro6000.md` from https://github.com/<wbr>kacper-daftcode/<wbr>vLLM-Moet.
+1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py nemochonk-flash-bf16-4xpro6000` to check free GPUs, PCIe P2P, RAM and disk before downloading.
 2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:nemochonk-flash-r13` (fallback: build `Dockerfile.sm120-nemochonk-flash-pro6000`).
-3. Download `mistralai/NemoChonk-Flash-422B-A24B-Preview` from HuggingFace.
-4. Launch `docker/sm120/run-nemochonk.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py nemochonk-flash-bf16-4xpro6000 --url &lt;server-url&gt;`.</pre>
+3. Download `mistralai/NemoChonk-Flash-422B-A24B-Preview` from Hugging Face.
+4. Run any one-time preparation the recipe lists (an expert store, kernel tables), then launch `docker/sm120/run-nemochonk.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py nemochonk-flash-bf16-4xpro6000 <span class="nw">--url</span> &lt;server-url&gt;`.</pre>
       <div class="prompt-foot">
         <span><b>Pre-flight</b> <code>python3 tools/moet_preflight.py nemochonk-flash-bf16-4xpro6000</code></span>
-        <span><b>Verify</b> <code>python3 tools/moet_verify.py nemochonk-flash-bf16-4xpro6000 --url &lt;url&gt;</code></span>
+        <span><b>Verify</b> <code>python3 tools/moet_verify.py nemochonk-flash-bf16-4xpro6000 <span class="nw">--url</span> &lt;server-url&gt;</code></span>
       </div>
     </div>
 
@@ -115,57 +121,59 @@
     </footer>
   </section>
 
-  <section class="detail-grid">
+  <div class="detail-grid">
     <article class="ledger-box">
       <h2>What makes this plate fast</h2>
-      <ul class="notes-list">
-        <li>Serves the official <code>mistralai/NemoChonk-Flash-422B-A24B-Preview</code> checkpoint untouched — no EXL3 sidecar download required — on four 96 GB cards at <code class="nw">68.19 GiB</code> each with Pixtral vision and MTP drafting. Decode hits <strong>116.2 steps/s</strong> (+81% over stock): <code class="nw">242–355 tok/s</code> on one stream (<code class="nw">244</code> sampled), <code class="nw">571</code> on four and <code class="nw">772</code> on eight.</li>
+      <ul class="notes-list" role="list">
+        <li>Serves the official <code>mistralai/NemoChonk-Flash-422B-A24B-Preview</code> checkpoint untouched&nbsp;— no EXL3 sidecar download required&nbsp;— on four 96&nbsp;GB cards at <code class="nw">68.19 GiB</code> each with Pixtral vision and MTP drafting. Decode hits <strong>116.2&nbsp;steps/s</strong> (+81% over stock): <code class="nw">242–355 tok/s</code> on one stream (<code class="nw">244</code> sampled), <code class="nw">571</code> on four and <code class="nw">772</code> on eight.</li>
 <li>All 484 dense trunk, vision and target <code class="nw">lm_head</code> projections run in unquantized BF16, paired with bit-exact Zero-Plane 12+4 compression on hot decode projections and native MXFP4 routed experts. The drafter proposes from an on-the-fly NVFP4 copy of <code class="nw">lm_head</code> while the target verifies against the exact BF16 head, keeping target verification mathematically lossless.</li>
-<li>Shares the full SM120 kernel stack of the EXL3 Turbo plate: barrier-free W4A8 MoE, fused rank-3 Householder GDP pre/post launches, fused sparse indexer with remap, native FP8 sparse attention, one-launch sampling, <code class="nw">sasskit</code>-patched libraries and a fused PCIe P2P all-reduce + wide-residual update.</li>
-<li>Pinned host-RAM token embeddings (exact BF16) leave a <code class="nw">1.75M</code>-token FP8 KV pool in VRAM (1.67 full 1M contexts), and the topology-aware zero-SM copy-engine all-reduce (<code class="nw">CE-ALT</code>) drives cold prefill to <strong>8.62K tok/s</strong> at 47K tokens (<code class="nw">7.41K</code> at 187K). Measured at a 400 W cap with a memory clock offset of +5000.</li>
+<li>Shares the full SM120 kernel stack of the EXL3 Turbo plate: barrier-free W4A8 MoE, fused rank-&#8288;3 Householder GDP pre/post launches, fused sparse indexer with remap, native FP8 sparse attention, one-launch sampling, <code class="nw">sasskit</code>-patched libraries and a fused PCIe P2P all-reduce + wide-residual update.</li>
+<li>Pinned host-RAM token embeddings (exact BF16) leave a <code class="nw">1.75M</code>-token FP8 KV pool in VRAM (1.67 full 1M contexts), and the topology-aware zero-SM copy-engine all-reduce (<code class="nw">CE-ALT</code>) drives cold prefill to <strong>8.62K&nbsp;tok/s</strong> at 47K&nbsp;tokens (<code class="nw">7.41K</code> at 187K). Measured at a 400&nbsp;W cap with a memory clock offset of +5000.</li>
       </ul>
       <figure class="specimen">
-        <pre class="topo-art" aria-hidden="true"><span class="topo-block">
-     <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>            <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>
-     <span class="w-mid">|</span><span class="s-sh">:...=.:.:.#.:.</span><span class="w-mid">|</span>            <span class="w-mid">|</span><span class="s-sh">:.#.:...#.:.#.</span><span class="w-mid">|</span>
-     <span class="w-mid">|</span><span class="s-sh">.</span><span class="s-hi">GPU0 · SM120</span><span class="s-sh">:</span><span class="w-mid">|</span><span class="w-hi">&lt;== P2P ==&gt;</span> <span class="w-mid">|</span><span class="s-sh">.</span><span class="s-hi">GPU1 · SM120</span><span class="s-sh">.</span><span class="w-mid">|</span>
-     <span class="w-mid">|</span><span class="s-sh">=.=.:...:.#.=.</span><span class="w-mid">|</span>            <span class="w-mid">|</span><span class="s-sh">:.=...#.:.#.:.</span><span class="w-mid">|</span>
-     <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>            <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>
-            <span class="w-mid">||</span>                          <span class="w-mid">||</span>
-            <span class="w-mid">||</span>       <span class="p-bone">PCIe P2P RING</span>      <span class="w-mid">||</span>
-            <span class="w-mid">||</span>                          <span class="w-mid">||</span>
-     <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>            <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>
-     <span class="w-mid">|</span><span class="s-sh">#...:.#.#...:.</span><span class="w-mid">|</span>            <span class="w-mid">|</span><span class="s-sh">:.:.......:.#.</span><span class="w-mid">|</span>
-     <span class="w-mid">|</span><span class="s-sh">.</span><span class="s-mid">GPU2 · SM120</span><span class="s-sh">.</span><span class="w-mid">|</span><span class="w-hi">&lt;== P2P ==&gt;</span> <span class="w-mid">|</span><span class="s-sh">.</span><span class="s-mid">GPU3 · SM120</span><span class="s-sh">#</span><span class="w-mid">|</span>
-     <span class="w-mid">|</span><span class="s-sh">=.#.=.:.=.#.=.</span><span class="w-mid">|</span>            <span class="w-mid">|</span><span class="s-sh">:.:.#.=...:...</span><span class="w-mid">|</span>
-     <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>            <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>
-</span></pre>
+        <pre class="topo-art" role="img" aria-label="Diagram: four SM120 GPUs joined in a ring by PCIe peer-to-peer links."><span class="topo-block"><span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>            <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>
+<span class="w-mid">|</span><span class="s-sh">:...=.:.:.#.:.</span><span class="w-mid">|</span>            <span class="w-mid">|</span><span class="s-sh">:.#.:...#.:.#.</span><span class="w-mid">|</span>
+<span class="w-mid">|</span><span class="s-sh">.</span><span class="s-hi">GPU0 · SM120</span><span class="s-sh">:</span><span class="w-mid">|</span><span class="w-hi">&lt;== P2P ===&gt;</span><span class="w-mid">|</span><span class="s-sh">.</span><span class="s-hi">GPU1 · SM120</span><span class="s-sh">.</span><span class="w-mid">|</span>
+<span class="w-mid">|</span><span class="s-sh">=.=.:...:.#.=.</span><span class="w-mid">|</span>            <span class="w-mid">|</span><span class="s-sh">:.=...#.:.#.:.</span><span class="w-mid">|</span>
+<span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>            <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>
+       <span class="w-mid">||</span>                          <span class="w-mid">||</span>
+       <span class="w-mid">||</span>       <span class="p-bone">PCIe P2P RING</span>      <span class="w-mid">||</span>
+       <span class="w-mid">||</span>                          <span class="w-mid">||</span>
+<span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>            <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>
+<span class="w-mid">|</span><span class="s-sh">#...:.#.#...:.</span><span class="w-mid">|</span>            <span class="w-mid">|</span><span class="s-sh">:.:.......:.#.</span><span class="w-mid">|</span>
+<span class="w-mid">|</span><span class="s-sh">.</span><span class="s-mid">GPU2 · SM120</span><span class="s-sh">.</span><span class="w-mid">|</span><span class="w-hi">&lt;== P2P ===&gt;</span><span class="w-mid">|</span><span class="s-sh">.</span><span class="s-mid">GPU3 · SM120</span><span class="s-sh">#</span><span class="w-mid">|</span>
+<span class="w-mid">|</span><span class="s-sh">=.#.=.:.=.#.=.</span><span class="w-mid">|</span>            <span class="w-mid">|</span><span class="s-sh">:.:.#.=...:...</span><span class="w-mid">|</span>
+<span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span>            <span class="w-hi">+</span><span class="w-mid">--------------</span><span class="w-hi">+</span></span></pre>
         <figcaption>Fig. IV &mdash; hardware topology specimen</figcaption>
       </figure>
     </article>
 
-    <aside class="ledger-box" aria-label="Artifact and host manifest">
-      <h2>Artifact &amp; host manifest</h2>
-      <table class="spec-table">
-        <tr><th scope="row">Hardware</th><td>4× RTX PRO 6000 (96 GB)</td></tr>
-        <tr><th scope="row">GHCR image</th><td><code>ghcr.io/kacper-daftcode/vllm-moet:nemochonk-flash-r13</code></td></tr>
+    <aside class="ledger-box" aria-labelledby="manifest-title">
+      <h2 id="manifest-title">Artifact &amp; host manifest</h2>
+      <table class="spec-table" aria-labelledby="manifest-title">
+        <tr><th scope="row">Hardware</th><td>4×&nbsp;RTX PRO 6000 <span class="ib">(96&nbsp;GB)</span></td></tr>
+        <tr><th scope="row">GHCR image</th><td><code>ghcr.io/<wbr>kacper-daftcode/<wbr>vllm-moet:<wbr>nemochonk-flash-r13</code></td></tr>
         <tr><th scope="row">Dockerfile</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/Dockerfile.sm120-nemochonk-flash-pro6000" target="_blank" rel="noopener">Dockerfile.sm120-nemochonk-flash-pro6000</a></td></tr>
-        <tr><th scope="row">Launcher</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/docker/sm120/run-nemochonk.sh" target="_blank" rel="noopener">docker/sm120/run-nemochonk.sh</a></td></tr>
-        <tr><th scope="row">Hugging Face</th><td><a href="https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview" target="_blank" rel="noopener">mistralai/NemoChonk-Flash-422B-A24B-Preview</a> <span class="dim">(241 GB)</span></td></tr>
-        <tr><th scope="row">Host RAM</th><td>128 GiB min &middot; 256 GiB recommended</td></tr>
+        <tr><th scope="row">Launcher</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/docker/sm120/run-nemochonk.sh" target="_blank" rel="noopener">docker/<wbr>sm120/<wbr>run-nemochonk.sh</a></td></tr>
+        <tr><th scope="row">Hugging Face</th><td><span class="spec-item"><a href="https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview" target="_blank" rel="noopener">mistralai/<wbr>NemoChonk-Flash-422B-A24B-Preview</a> <span class="dim nw">(241 GB)</span></span>
+</td></tr>
+        <tr><th scope="row">Host RAM</th><td>128 GB min &middot; 256 GB recommended</td></tr>
         <tr><th scope="row">Free disk</th><td>&ge; 300 GB</td></tr>
         <tr><th scope="row">PCIe P2P</th><td>Required</td></tr>
         <tr><th scope="row">Driver</th><td>590.x <span class="dim">(610.43.02 tested)</span></td></tr>
+        <tr><th scope="row">Resizable BAR</th><td>128 GiB BAR1</td></tr>
       </table>
     </aside>
-  </section>
+  </div>
 
   <nav class="plate-nav" aria-label="Plate pagination">
-    <a href="../../recipes/nemochonk-flash-4xpro6000.html"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M10.5 6h-9M5 2.5 1.5 6 5 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small>Plate III</small>NemoChonk-Flash-422B-A24B · 4× RTX PRO 6000 (EXL3)</span></a>
-    <a href="../../recipes/nemochonk-flash-2xpro6000.html"><span><small>Plate V</small>NemoChonk-Flash-422B-A24B · 2× RTX PRO 6000</span><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <a href="../../recipes/nemochonk-flash-4xpro6000.html" rel="prev"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M10.5 6h-9M5 2.5 1.5 6 5 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small><span class="visually-hidden">Previous: plate 3, </span><span aria-hidden="true">Plate III</span></small><span>NemoChonk-Flash-422B-A24B · <span class="nw">4× RTX PRO 6000 (EXL3)</span></span></span></a>
+    <a href="../../recipes/nemochonk-flash-2xpro6000.html" rel="next"><span><small><span class="visually-hidden">Next: plate 5, </span><span aria-hidden="true">Plate V</span></small><span>NemoChonk-Flash-422B-A24B · <span class="nw">2× RTX PRO 6000</span></span></span><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   </nav>
 
 </main>
+
+<p class="visually-hidden" role="status" id="copy-status"></p>
 
 <footer class="site-footer">
   <div class="footer-inner">
@@ -174,12 +182,12 @@
       <a href="https://github.com/kacper-daftcode" target="_blank" rel="noopener">GitHub</a>
       <a href="https://huggingface.co/thepiratelab" target="_blank" rel="noopener">Hugging Face</a>
       <a href="../../catalog.json">catalog.json</a>
-      <a href="mailto:captain@piratelab.ai">captain@piratelab.ai</a>
+      <!--email_off--><a href="mailto:captain@piratelab.ai">captain@piratelab.ai</a><!--/email_off-->
     </nav>
     <p class="footer-colophon">Set in Cormorant Garamond, Newsreader &amp; IBM Plex Mono. Plates drawn in ASCII.</p>
   </div>
 </footer>
 
-<script src="../../assets/app.js?v=82bda89425" defer></script>
+<script src="../../assets/app.js?v=5c78b07503" defer onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>

@@ -9,23 +9,29 @@
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://thepiratelab.com/recipes/deepseek-v41-hybrid-5090">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
 <meta property="og:site_name" content="The Pirate Lab">
 <meta property="og:title" content="DeepSeek-V4.1-Flash-1214 on 1–4× RTX 5090 — The Pirate Lab">
 <meta property="og:description" content="DeepSeek-V4.1-Flash on 1–4× RTX 5090: a bit-exact GPU + CPU hybrid MoE that serves 512K context from 32 GB cards at up to 147 tok/s. One-prompt agent deployment.">
-<meta property="og:type" content="website">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
 <meta property="og:url" content="https://thepiratelab.com/recipes/deepseek-v41-hybrid-5090">
 <meta property="og:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Pirate Lab: an ASCII lithograph of the Flying Dutchman, a three-masted ship under full sail on a night sea.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="DeepSeek-V4.1-Flash-1214 on 1–4× RTX 5090 — The Pirate Lab">
 <meta name="twitter:description" content="DeepSeek-V4.1-Flash on 1–4× RTX 5090: a bit-exact GPU + CPU hybrid MoE that serves 512K context from 32 GB cards at up to 147 tok/s. One-prompt agent deployment.">
 <meta name="twitter:image" content="https://thepiratelab.com/previews/hero_plate_preview.png">
+<meta name="twitter:image:alt" content="The Pirate Lab: an ASCII lithograph of the Flying Dutchman, a three-masted ship under full sail on a night sea.">
+<link rel="alternate" type="application/json" title="The Pirate Lab recipe catalog" href="../../catalog.json">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "The Pirate Lab", "item": "https://thepiratelab.com/"}, {"@type": "ListItem", "position": 2, "name": "Plates", "item": "https://thepiratelab.com/#plates"}, {"@type": "ListItem", "position": 3, "name": "DeepSeek-V4.1-Flash-1214 on 1–4× RTX 5090", "item": "https://thepiratelab.com/recipes/deepseek-v41-hybrid-5090"}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add("js");setTimeout(function(){document.documentElement.classList.add("plates-ready")},2600);</script>
-<link rel="stylesheet" href="../../assets/style.css?v=f937fcd8d3">
+<link rel="stylesheet" href="../../assets/style.css?v=45f156a467">
 </head>
 <body class="page-recipe">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -48,7 +54,7 @@
 <main class="wrap" id="main">
 
   <nav class="crumb" aria-label="Breadcrumb">
-    <a href="../../index.html">The Pirate Lab</a><span aria-hidden="true">/</span><a href="../../index.html#plates">Plates</a><span aria-hidden="true">/</span><span aria-current="page">Plate II</span>
+    <a href="../../index.html">The Pirate Lab</a><span aria-hidden="true">/</span><a href="../../index.html#plates">Plates</a><span aria-hidden="true">/</span><span aria-current="page"><span aria-hidden="true">Plate II</span><span class="visually-hidden">Plate 2</span></span>
   </nav>
 
   <section class="monograph-plate recipe-plate" aria-labelledby="plate-title">
@@ -58,14 +64,14 @@
         <h1 class="plate-title" id="plate-title">DeepSeek-V4.1-Flash-1214</h1>
         <p class="plate-binomial">MoET GPU + CPU hybrid</p>
       </div>
-      <p class="plate-coords">1–4× RTX 5090 (32 GB)<br>1–2× PRO 6000<br>SM_120 · AVX-512 · 512K CTX<br>128–512 GB RAM · NVME TIERS</p>
+      <p class="plate-coords">1–4× RTX 5090 <span class="nw">(32 GB)</span><br>1–2× PRO 6000<br>SM_120 · AVX-512 · 512K CTX<br>128–512 GB RAM · NVME TIERS</p>
     </header>
 
     <dl class="herobox-metrics">
       <div class="hb-metric">
         <dt class="hb-label">1 stream</dt>
         <dd class="hb-value">94–147 tok/s</dd>
-        <dd class="hb-sub">code bench – short prompts</dd>
+        <dd class="hb-sub">code bench&nbsp;– short prompts</dd>
       </div>
       <div class="hb-metric">
         <dt class="hb-label">8 streams</dt>
@@ -75,7 +81,7 @@
       <div class="hb-metric">
         <dt class="hb-label">Prefill</dt>
         <dd class="hb-value">4.7K tok/s</dd>
-        <dd class="hb-sub">flat from 8K to 512K</dd>
+        <dd class="hb-sub">flat from 8K&nbsp;to 512K</dd>
       </div>
       <div class="hb-metric">
         <dt class="hb-label">Host RAM</dt>
@@ -86,21 +92,21 @@
 
     <div class="prompt-folio">
       <div class="prompt-head">
-        <p class="prompt-title">Agent deployment prompt <span>Paste into Cursor, Claude Code or Codex</span></p>
-        <button type="button" class="copy-btn copy-btn--solid" data-copy-prompt="1" data-copy-target="agent-prompt-text"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label aria-live="polite">Copy prompt</span></button>
+        <div class="prompt-title"><h2>Agent deployment prompt</h2><p>Paste into Cursor, Claude Code or Codex</p></div>
+        <button type="button" class="copy-btn copy-btn--solid" data-copy-prompt="1" data-copy-target="agent-prompt-text"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.2 4.2h6.3v6.3H4.2zM1.5 7.8V1.5h6.3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-copy-label>Copy prompt</span></button>
       </div>
-      <pre class="prompt-body" id="agent-prompt-text" tabindex="0">Deploy DeepSeek-V4.1-Flash-1214 (MoET Hybrid) on my 1–4× RTX 5090 (32 GB) / 1–2× PRO 6000 following the vLLM-Moet recipe `recipes/deepseek-v41-hybrid-5090.md` from https://github.com/kacper-daftcode/vLLM-Moet.
-1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py deepseek-v41-hybrid-5090` to check free GPUs, PCIe P2P, RAM, and disk before downloading.
+      <pre class="prompt-body" id="agent-prompt-text">Deploy DeepSeek-V4.1-Flash-1214 (MoET Hybrid) on my 1–4× RTX 5090 (32 GB) / 1–2× PRO 6000 following the vLLM-Moet recipe `recipes/deepseek-v41-hybrid-5090.md` from https://github.com/<wbr>kacper-daftcode/<wbr>vLLM-Moet.
+1. Clone or pull the latest vLLM-Moet repo and run `python3 tools/moet_preflight.py deepseek-v41-hybrid-5090` to check free GPUs, PCIe P2P, RAM and disk before downloading.
 2. Pull the pre-built image `ghcr.io/kacper-daftcode/vllm-moet:dsv41-hybrid-znver4-r39` (fallback: build `Dockerfile.sm120-dsv41-nightly`).
-3. Download `deepseek-ai/DeepSeek-V4.1-Flash-1214` from HuggingFace.
-4. Launch `docker/sm120/run-dsv41-5090.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py deepseek-v41-hybrid-5090 --url &lt;server-url&gt;`.</pre>
+3. Download `deepseek-ai/DeepSeek-V4.1-Flash-1214` from Hugging Face.
+4. Run any one-time preparation the recipe lists (an expert store, kernel tables), then launch `docker/sm120/run-dsv41-5090.sh` with the recipe&#x27;s verified flags and pass `python3 tools/moet_verify.py deepseek-v41-hybrid-5090 <span class="nw">--url</span> &lt;server-url&gt;`.</pre>
       <div class="prompt-foot">
         <span><b>Pre-flight</b> <code>python3 tools/moet_preflight.py deepseek-v41-hybrid-5090</code></span>
-        <span><b>Verify</b> <code>python3 tools/moet_verify.py deepseek-v41-hybrid-5090 --url &lt;url&gt;</code></span>
+        <span><b>Verify</b> <code>python3 tools/moet_verify.py deepseek-v41-hybrid-5090 <span class="nw">--url</span> &lt;server-url&gt;</code></span>
       </div>
     </div>
 
-    <p class="quality-gate"><span>Quality gate</span>Bit-exact against the all-GPU path (0 mismatches) · HumanEval 160/164 · MATH-500 level 5 55/60</p>
+    <p class="quality-gate"><span>Quality gate</span>Bit-exact against the all-GPU path (0 mismatches) · HumanEval 160/164 · MATH-&#8288;500 level 5 55/60</p>
 
     <nav class="plate-links" aria-label="Source documents">
       <a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/recipes/deepseek-v41-hybrid-5090.md" target="_blank" rel="noopener">Agent runbook <svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M3 9l6-6M4.2 3H9v4.8" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -115,57 +121,59 @@
     </footer>
   </section>
 
-  <section class="detail-grid">
+  <div class="detail-grid">
     <article class="ledger-box">
       <h2>What makes this plate fast</h2>
-      <ul class="notes-list">
-        <li>Dense weights, KV cache, and hot/LRU experts stay in 32 GB VRAM while every routed miss executes on <strong>AVX-512 MXFP4 CPU kernels inside the captured CUDA graph</strong>.</li>
-<li><strong>Bit-identical</strong> to the all-resident GPU path: 0 mismatches across ~19K MoE calls per rank; HumanEval <code class="nw">160/164</code> and MATH-500 L5 <code class="nw">55/60</code> match native.</li>
-<li><code class="nw">ENGRAM_MODE=nvme</code> streams Engram and cold experts via <code class="nw">io_uring</code>, scaling gracefully from 512 GB down to 128 GB hosts and 1–4× RTX 5090 or 1–2× PRO 6000.</li>
+      <ul class="notes-list" role="list">
+        <li>Dense weights, KV cache, and hot/LRU experts stay in 32&nbsp;GB VRAM while every routed miss executes on <strong>AVX-&#8288;512 MXFP4 CPU kernels inside the captured CUDA graph</strong>.</li>
+<li><strong>Bit-identical</strong> to the all-resident GPU path: 0 mismatches across ~19K MoE calls per rank; HumanEval <code class="nw">160/164</code> and MATH-&#8288;500 level 5 <code class="nw">55/60</code> match native.</li>
+<li><code class="nw">ENGRAM_MODE=nvme</code> streams Engram and cold experts via <code class="nw">io_uring</code>, scaling gracefully from 512&nbsp;GB down to 128&nbsp;GB hosts and 1–&#8288;4× RTX 5090 or 1–&#8288;2× PRO 6000.</li>
 <li>Built on the native DeepSeek stack and measured on the <code class="nw">Flash-1017</code> release (<code class="nw">Flash-1214</code> is a drop-in checkpoint with the identical weight layout); consumer RTX 5090 PCIe P2P is unlocked without driver patches by <code class="nw">rtx-p2p</code>.</li>
       </ul>
       <figure class="specimen">
-        <pre class="topo-art" aria-hidden="true"><span class="topo-block">
-  <span class="w-hi">+</span><span class="w-mid">--------------------</span><span class="w-hi">+</span>      <span class="w-hi">+</span><span class="w-mid">--------------------</span><span class="w-hi">+</span>
-  <span class="w-mid">|</span><span class="s-sh">:...=.:.:.#.:.:.#.:.</span><span class="w-mid">|</span>      <span class="w-mid">|</span><span class="s-sh">:...:.#...:.=...#.:.</span><span class="w-mid">|</span>
-  <span class="w-mid">|</span><span class="s-sh">.</span><span class="s-hi">4x RTX 5090 · HOT</span><span class="s-sh">.#</span><span class="w-mid">|</span><span class="p-bone">&lt;===&gt;</span> <span class="w-mid">|</span><span class="s-sh">.</span><span class="w-hi">AVX-512 · COLD MoE</span><span class="s-sh">:</span><span class="w-mid">|</span>
-  <span class="w-mid">|</span><span class="s-sh">=.:.#.:...#.:.#.#.=.</span><span class="w-mid">|</span>      <span class="w-mid">|</span><span class="s-sh">#.:.#.:.#...=.#.=.:.</span><span class="w-mid">|</span>
-  <span class="w-hi">+</span><span class="w-mid">--------------------</span><span class="w-hi">+</span>      <span class="w-hi">+</span><span class="w-mid">--------------------</span><span class="w-hi">+</span>
+        <pre class="topo-art" role="img" aria-label="Diagram: RTX 5090 cards hold the hot experts beside an AVX-512 CPU tier that computes the cold ones inside the same bit-exact CUDA graph, over an NVMe store read with io_uring."><span class="topo-block"><span class="w-hi">+</span><span class="w-mid">--------------------</span><span class="w-hi">+</span>      <span class="w-hi">+</span><span class="w-mid">--------------------</span><span class="w-hi">+</span>
+<span class="w-mid">|</span><span class="s-sh">:...=.:.:.#.:.:.#.:.</span><span class="w-mid">|</span>      <span class="w-mid">|</span><span class="s-sh">:...:.#...:.=...#.:.</span><span class="w-mid">|</span>
+<span class="w-mid">|</span><span class="s-sh">.</span><span class="s-hi">4x RTX 5090 · HOT</span><span class="s-sh">.#</span><span class="w-mid">|</span><span class="p-bone">&lt;====&gt;</span><span class="w-mid">|</span><span class="s-sh">.</span><span class="w-hi">AVX-512 · COLD MoE</span><span class="s-sh">:</span><span class="w-mid">|</span>
+<span class="w-mid">|</span><span class="s-sh">=.:.#.:...#.:.#.#.=.</span><span class="w-mid">|</span>      <span class="w-mid">|</span><span class="s-sh">#.:.#.:.#...=.#.=.:.</span><span class="w-mid">|</span>
+<span class="w-hi">+</span><span class="w-mid">--------------------</span><span class="w-hi">+</span>      <span class="w-hi">+</span><span class="w-mid">--------------------</span><span class="w-hi">+</span>
 
-               <span class="s-mid">in-graph bit-exact CUDA</span>
+             <span class="s-mid">in-graph bit-exact CUDA</span>
 
-           <span class="w-hi">+</span><span class="w-mid">------------------------------</span><span class="w-hi">+</span>
-           <span class="w-mid">|</span><span class="s-sh">=.#.=.:.:.......:.#.:.#.=.:.=.</span><span class="w-mid">|</span>
-           <span class="w-mid">|</span><span class="s-sh">.:</span><span class="s-mid">io_uring NVMe · ENGRAM v2</span><span class="s-sh">#.#</span><span class="w-mid">|</span>
-           <span class="w-mid">|</span><span class="s-sh">:.:.:.#.=.#.=.:.:.:.=.:.:.:.#.</span><span class="w-mid">|</span>
-           <span class="w-hi">+</span><span class="w-mid">------------------------------</span><span class="w-hi">+</span>
-</span></pre>
+         <span class="w-hi">+</span><span class="w-mid">------------------------------</span><span class="w-hi">+</span>
+         <span class="w-mid">|</span><span class="s-sh">=.#.=.:.:.......:.#.:.#.=.:.=.</span><span class="w-mid">|</span>
+         <span class="w-mid">|</span><span class="s-sh">.:</span><span class="s-mid">io_uring NVMe · ENGRAM v2</span><span class="s-sh">#.#</span><span class="w-mid">|</span>
+         <span class="w-mid">|</span><span class="s-sh">:.:.:.#.=.#.=.:.:.:.=.:.:.:.#.</span><span class="w-mid">|</span>
+         <span class="w-hi">+</span><span class="w-mid">------------------------------</span><span class="w-hi">+</span></span></pre>
         <figcaption>Fig. II &mdash; hardware topology specimen</figcaption>
       </figure>
     </article>
 
-    <aside class="ledger-box" aria-label="Artifact and host manifest">
-      <h2>Artifact &amp; host manifest</h2>
-      <table class="spec-table">
-        <tr><th scope="row">Hardware</th><td>1–4× RTX 5090 (32 GB) / 1–2× PRO 6000</td></tr>
-        <tr><th scope="row">GHCR image</th><td><code>ghcr.io/kacper-daftcode/vllm-moet:dsv41-hybrid-znver4-r39</code></td></tr>
+    <aside class="ledger-box" aria-labelledby="manifest-title">
+      <h2 id="manifest-title">Artifact &amp; host manifest</h2>
+      <table class="spec-table" aria-labelledby="manifest-title">
+        <tr><th scope="row">Hardware</th><td><span class="nw">1–&#8288;4×&nbsp;RTX 5090 (32&nbsp;GB)</span> / <span class="nw">1–&#8288;2×&nbsp;PRO 6000</span></td></tr>
+        <tr><th scope="row">GHCR image</th><td><code>ghcr.io/<wbr>kacper-daftcode/<wbr>vllm-moet:<wbr>dsv41-hybrid-znver4-r39</code></td></tr>
         <tr><th scope="row">Dockerfile</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/Dockerfile.sm120-dsv41-nightly" target="_blank" rel="noopener">Dockerfile.sm120-dsv41-nightly</a></td></tr>
-        <tr><th scope="row">Launcher</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/docker/sm120/run-dsv41-5090.sh" target="_blank" rel="noopener">docker/sm120/run-dsv41-5090.sh</a></td></tr>
-        <tr><th scope="row">Hugging Face</th><td><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214" target="_blank" rel="noopener">deepseek-ai/DeepSeek-V4.1-Flash-1214</a> <span class="dim">(510 GB)</span></td></tr>
-        <tr><th scope="row">Host RAM</th><td>128 GiB min &middot; 512 GiB recommended</td></tr>
+        <tr><th scope="row">Launcher</th><td><a href="https://github.com/kacper-daftcode/vLLM-Moet/blob/main/docker/sm120/run-dsv41-5090.sh" target="_blank" rel="noopener">docker/<wbr>sm120/<wbr>run-dsv41-5090.sh</a></td></tr>
+        <tr><th scope="row">Hugging Face</th><td><span class="spec-item"><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214" target="_blank" rel="noopener">deepseek-ai/<wbr>DeepSeek-V4.1-Flash-1214</a> <span class="dim nw">(510 GB)</span></span>
+</td></tr>
+        <tr><th scope="row">Host RAM</th><td>128 GB min &middot; 512 GB recommended</td></tr>
         <tr><th scope="row">Free disk</th><td>&ge; 900 GB</td></tr>
         <tr><th scope="row">PCIe P2P</th><td>Required · Consumer RTX 5090 needs <a class="nw" href="https://github.com/kacper-daftcode/rtx-p2p" target="_blank" rel="noopener">rtx-p2p</a> for PCIe P2P</td></tr>
         <tr><th scope="row">Driver</th><td>590.x <span class="dim">(610.43.02 tested)</span></td></tr>
+        <tr><th scope="row">Host notes</th><td>AVX-512 (BF16/VNNI/VBMI), 4&nbsp;CCDs or 4×6&nbsp;free cores, fast NVMe for 269&nbsp;GB expert store</td></tr>
       </table>
     </aside>
-  </section>
+  </div>
 
   <nav class="plate-nav" aria-label="Plate pagination">
-    <a href="../../recipes/deepseek-v41-4xpro6000.html"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M10.5 6h-9M5 2.5 1.5 6 5 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small>Plate I</small>DeepSeek-V4.1-Flash-1214 · 4× RTX PRO 6000</span></a>
-    <a href="../../recipes/nemochonk-flash-4xpro6000.html"><span><small>Plate III</small>NemoChonk-Flash-422B-A24B · 4× RTX PRO 6000 (EXL3)</span><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <a href="../../recipes/deepseek-v41-4xpro6000.html" rel="prev"><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M10.5 6h-9M5 2.5 1.5 6 5 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small><span class="visually-hidden">Previous: plate 1, </span><span aria-hidden="true">Plate I</span></small><span>DeepSeek-V4.1-Flash-1214 · <span class="nw">4× RTX PRO 6000</span></span></span></a>
+    <a href="../../recipes/nemochonk-flash-4xpro6000.html" rel="next"><span><small><span class="visually-hidden">Next: plate 3, </span><span aria-hidden="true">Plate III</span></small><span>NemoChonk-Flash-422B-A24B · <span class="nw">4× RTX PRO 6000 (EXL3)</span></span></span><svg class="ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9M7 2.5 10.5 6 7 9.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   </nav>
 
 </main>
+
+<p class="visually-hidden" role="status" id="copy-status"></p>
 
 <footer class="site-footer">
   <div class="footer-inner">
@@ -174,12 +182,12 @@
       <a href="https://github.com/kacper-daftcode" target="_blank" rel="noopener">GitHub</a>
       <a href="https://huggingface.co/thepiratelab" target="_blank" rel="noopener">Hugging Face</a>
       <a href="../../catalog.json">catalog.json</a>
-      <a href="mailto:captain@piratelab.ai">captain@piratelab.ai</a>
+      <!--email_off--><a href="mailto:captain@piratelab.ai">captain@piratelab.ai</a><!--/email_off-->
     </nav>
     <p class="footer-colophon">Set in Cormorant Garamond, Newsreader &amp; IBM Plex Mono. Plates drawn in ASCII.</p>
   </div>
 </footer>
 
-<script src="../../assets/app.js?v=82bda89425" defer></script>
+<script src="../../assets/app.js?v=5c78b07503" defer onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>

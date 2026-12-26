@@ -915,26 +915,41 @@
       "engine_version": "v0.4.0",
       "repo_url": "https://github.com/kacper-daftcode/HeavyMetal",
       "release_url": "https://github.com/kacper-daftcode/HeavyMetal/releases/tag/v0.4.0",
-      "license": "Mistral 5 Ecosystem Open-Weight License",
+      "license": "Apache-2.0",
+      "weights_license": "Mistral 5 Ecosystem Open-Weight License",
       "model": "thepiratelab/NemoChonk-Nano-95B-A7B-HMQ",
       "hardware": "Apple M5 Max (128 GB unified memory)",
       "arch": "metal_4.1",
       "status": "active",
       "blog_url": "https://thepiratelab.com/recipes/nemochonk-nano-m5max",
       "recipe_doc": "README.md",
-      "reference_doc": "docs/ARCHITECTURE.md",
+      "reference_doc": "https://huggingface.co/thepiratelab/NemoChonk-Nano-95B-A7B-HMQ",
       "latest_benchmark": "README.md",
+      "documents": [
+        [
+          "Quick start",
+          "README.md"
+        ],
+        [
+          "Model card",
+          "https://huggingface.co/thepiratelab/NemoChonk-Nano-95B-A7B-HMQ"
+        ],
+        [
+          "Release notes",
+          "https://github.com/kacper-daftcode/HeavyMetal/releases/tag/v0.4.0"
+        ]
+      ],
       "install": {
         "branch": "main",
-        "command": "./scripts/install.sh --test && hm pull nemochonk",
+        "command": "./scripts/install.sh --test",
         "checks": [
           [
-            "Build & test",
-            "./scripts/install.sh --test"
+            "Pull",
+            "hm pull nemochonk"
           ],
           [
-            "Pull & verify",
-            "hm pull nemochonk && hm doctor"
+            "Verify",
+            "hm doctor"
           ]
         ],
         "os": "macOS 26+",
@@ -958,57 +973,78 @@
         "disk_gb": 60,
         "profiles": [
           {
-            "id": "nemochonk-nano-text",
-            "label": "Text (1 slot, Q8/4b)",
-            "disk": "53.7 GiB",
+            "id": "nemochonk-nano",
+            "label": "text, 1 slot, tight context",
+            "pull": "hm pull nemochonk",
+            "disk": "≥ 60 GB",
             "active_ram": "49.6 GiB GPU",
             "mac_ram": "64 GB+"
           },
           {
-            "id": "nemochonk-nano-full",
-            "label": "Multi-slot + Vision",
-            "disk": "53.7 GiB",
+            "id": "nemochonk-nano",
+            "label": "multi-slot + vision",
+            "pull": "hm pull nemochonk",
+            "disk": "≥ 60 GB",
             "active_ram": "51.8–54.9 GiB GPU",
             "mac_ram": "96–128 GB"
           }
         ],
-        "extra": "Pixtral 30L vision.hmq (3.11 GiB) lazy-loads in 2.6 ms on the first image; the daemon starts at 0 GB GPU RAM and unloads when idle"
+        "extra": "Pixtral 30L vision.hmq (3.11 GiB) lazy-loads in 2.6 ms on the first image; the daemon starts at 0 GB GPU RAM and unloads when idle · the NVMe prefix cache may take up to 32 GiB more disk · hm pull registers 4 slots and a 262,144-token window on every Mac; the 64 GB profile (one slot, tight context) is set by hand in the model's config entry"
       },
       "headline": {
         "decode_c1": "130.5–149.6 tok/s on 1 stream (native MTP K=1–3, Q8_0 KV; 106.4 tok/s without MTP; 128.4–141.9 tok/s with 4-bit trellis-kv)",
-        "decode_multi": "283.4 tok/s at 4 streams · 293.7 tok/s at 8 streams (continuous batching, aggregate)",
+        "decode_multi": "283.4 tok/s at 4 streams, the default slot count · 293.7 tok/s at 8 streams with max_slots 8 (continuous batching, aggregate)",
         "prefill": "2,046.9 tok/s (1K) · 1,934.6 tok/s (4K) · 1,702.0 tok/s (16K) cold WY NAX prefill",
-        "kv_context": "1M context in 2.06 GiB KV + 1.16 GiB indexer (4-bit L=12 trellis-kv) · default paged Q8_0",
-        "quality_gate": "KL 0.00836 vs BF16 (below official MXFP8 0.00967), 96.23% top-1, 100% top-5; bit-exact MTP K=0–3; Pixtral vision cos 0.99989",
+        "kv_context": "1M context in 2.06 GiB KV + 1.16 GiB indexer (4-bit L=12 trellis-kv) · default paged Q8_0, registered by hm pull with a 262,144-token window",
+        "quality_gate": "KL 0.00836 vs BF16 (below official MXFP8 0.00967), 96.23% top-1, 100% top-5; lossless MTP K=1–3; Pixtral vision cos 0.99989",
         "short_summary": "**130–150** 1-stream / **294** 8-stream tok/s (**1M** ctx, Pixtral vision) on Apple M5 Max (Metal 4.1)",
         "measured_in": "README.md, Measured Silicon Performance (Apple M5 Max, 128 GB) · thepiratelab/NemoChonk-Nano-95B-A7B-HMQ"
       },
-      "agent_prompt": "Install HeavyMetal v0.4.0 and NemoChonk-Nano-95B-A7B (Mistral 5 Nano) on my Apple Silicon Mac following https://github.com/kacper-daftcode/HeavyMetal.\n1. Check prerequisites first: macOS 26+, an Xcode 26+ SDK that accepts `xcrun -sdk macosx metal -std=metal4.1`, CMake >= 3.24, at least 64 GB unified memory (96–128 GB recommended for multi-slot + vision + long context), and 60 GB free disk.\n2. Clone `https://github.com/kacper-daftcode/HeavyMetal` (branch `main`) and run `./scripts/install.sh --test` to build `hm`, run the 26 CTest suites and install `~/.local/bin/hm` + `HeavyMetalBar.app`.\n3. Pull and verify the pre-packaged 53.7 GiB HMQ ABI v2 checkpoint (BLAKE3 checksums checked automatically): `hm pull nemochonk`.\n4. Run `hm doctor`, start the daemon with `hm service install` (or `hm service restart`), and verify with `hm service status` and a request to `http://localhost:8080/v1/chat/completions` (`model: \"nemochonk-nano\"`)."
+      "agent_prompt": "Install HeavyMetal v0.4.0 and NemoChonk-Nano-95B-A7B (Mistral 5 Nano) on my Apple Silicon Mac following https://github.com/kacper-daftcode/HeavyMetal.\n1. Check prerequisites first: macOS 26+, an Xcode 26+ SDK that accepts `xcrun -sdk macosx metal -std=metal4.1`, CMake >= 3.24, at least 64 GB unified memory (96–128 GB recommended for multi-slot + vision + long context), and 60 GB free disk.\n2. Clone `https://github.com/kacper-daftcode/HeavyMetal` (branch `main`) and run `./scripts/install.sh --test` to build `hm`, run the 26 CTest suites and install `~/.local/bin/hm` + `HeavyMetalBar.app`; if the shell cannot find `hm` afterwards, add `~/.local/bin` to `PATH`.\n3. Pull and verify the pre-packaged 53.7 GiB HMQ ABI v2 checkpoint (BLAKE3 checksums checked automatically): `hm pull nemochonk`. It registers 4 slots and a 262,144-token window on every Mac; on a Mac with less than 96 GB, stop here and tell me: the 64 GB profile (one slot, a tight context) has to be set by hand in the `nemochonk-nano` entry of `~/.config/heavymetal/config.json`.\n4. Run `hm doctor`, start the daemon with `hm service install` (or `hm service restart`), and verify with `hm service status` and a request to `http://localhost:8080/v1/chat/completions` (`model: \"nemochonk-nano\"`)."
     },
     {
-      "id": "heavymetal-m5max",
-      "name": "HeavyMetal (NemoChonk-Nano + Qwen4 + Dory2.0-4B + Edge0)",
-      "summary": "HeavyMetal, a native Metal 4.1 engine and macOS daemon for Apple Silicon: NemoChonk-Nano 95B at 130–150 tok/s, Qwen4 at 120.4 and Dory2.0-4B at 178.5.",
+      "id": "qwen4-35b-hmq-m5max",
+      "name": "Qwen4-35B-A3B (HeavyMetal, HMQ v2)",
+      "summary": "Qwen4-35B-A3B on an Apple M5 Max with HeavyMetal, a native Metal 4.1 engine: 120.4 tok/s on one stream, 151.0 tok/s on eight and a 1M context held in 5.67 GiB.",
       "engine": "HeavyMetal",
       "engine_version": "v0.4.0",
       "repo_url": "https://github.com/kacper-daftcode/HeavyMetal",
       "release_url": "https://github.com/kacper-daftcode/HeavyMetal/releases/tag/v0.4.0",
       "license": "Apache-2.0",
-      "model": "thepiratelab/NemoChonk-Nano-95B-A7B-HMQ",
+      "weights_license": "Apache-2.0",
+      "model": "thepiratelab/Qwen4-35B-A3B-HMQ-v2",
       "hardware": "Apple M5 Max (128 GB unified memory)",
       "arch": "metal_4.1",
       "status": "active",
-      "blog_url": "https://thepiratelab.com/recipes/heavymetal-m5max",
+      "blog_url": "https://thepiratelab.com/recipes/qwen4-35b-hmq-m5max",
       "recipe_doc": "README.md",
       "reference_doc": "docs/ARCHITECTURE.md",
-      "latest_benchmark": "docs/HeavyMetal-Qwen4-35B-A3B-M5Max-Metal41-Report.pdf",
+      "latest_benchmark": "docs/PERFORMANCE_REVIEW.md",
+      "documents": [
+        [
+          "Quick start",
+          "README.md"
+        ],
+        [
+          "Architecture",
+          "docs/ARCHITECTURE.md"
+        ],
+        [
+          "Engineering report",
+          "docs/HeavyMetal-Qwen4-35B-A3B-M5Max-Metal41-Report.pdf"
+        ],
+        [
+          "Performance review",
+          "docs/PERFORMANCE_REVIEW.md"
+        ]
+      ],
       "install": {
         "branch": "main",
         "command": "./scripts/install.sh --test",
         "checks": [
           [
-            "Build & test",
-            "./scripts/install.sh --test"
+            "Pull",
+            "hm pull qwen4"
           ],
           [
             "Verify",
@@ -1020,15 +1056,114 @@
       },
       "hf_models": [
         {
-          "repo": "thepiratelab/NemoChonk-Nano-95B-A7B-HMQ",
-          "role": "hmq_v2_5b6b_mxfp4_pack",
-          "size_gb": 57.66,
-          "size": "53.7 GiB",
-          "pull": "hm pull nemochonk",
-          "base_model": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
-          "license": "Mistral 5 Ecosystem Open-Weight License",
-          "unified_layout": "weights.hmq (49.06 GiB: untouched native MXFP4 + MXFP4_G32_T + calibrated 5b6b trunk) + vision.hmq (3.11 GiB lazy BF16 Pixtral 30L) + embed.bin (1.50 GiB CPU-mmap BF16) + BLAKE3-256 checksums"
+          "repo": "thepiratelab/Qwen4-35B-A3B-HMQ-v2",
+          "role": "hmq_v2_progressive_pack",
+          "size_gb": 72.6,
+          "size": "67.6 GiB",
+          "pull": "hm pull qwen4",
+          "base_model": "Qwen/Qwen4-35B-A3B",
+          "license": "Apache-2.0",
+          "unified_layout": "weights_base.hmq (4-bit base, 20.83 GiB) + weights_delta.hmq (low-bit refinement, 8.61 GiB) + ple.bin (lossless BF16 PLE, 38.15 GiB)"
         },
+        {
+          "repo": "thepiratelab/Qwen4-35B-A3B-HMQ-3b",
+          "role": "hmq_v1_3bit_lowram_pack",
+          "size_gb": 28.7,
+          "size": "26.7 GiB",
+          "pull": "hm pull qwen4-3b",
+          "base_model": "Qwen/Qwen4-35B-A3B",
+          "license": "Apache-2.0",
+          "unified_layout": "weights.hmq (3-bit RHT-64 Lloyd-Max MoE + 8-bit dense + BF16 ViT, 15.63 GiB) + 4-bit ple.bin (10.13 GiB) + BF16 embed.bin (0.95 GiB)"
+        }
+      ],
+      "host_requirements": {
+        "min_ram_gb": 24,
+        "recommended_ram_gb": 128,
+        "disk_gb": 74,
+        "profiles": [
+          {
+            "id": "qwen4-35b-a3b",
+            "label": "Full",
+            "pull": "hm pull qwen4",
+            "disk": "≥ 74 GB",
+            "active_ram": "~44–87 GiB",
+            "mac_ram": "96–128 GB"
+          },
+          {
+            "id": "qwen4-35b-a3b-3b",
+            "label": "3-bit",
+            "pull": "hm pull qwen4-3b",
+            "disk": "≥ 30 GB",
+            "active_ram": "~16.3 GiB",
+            "mac_ram": "24–32 GB+"
+          }
+        ],
+        "extra": "The daemon starts at 0 GB of GPU RAM; a model loads on the first request and unloads after 300 s idle on AC power · four slots and the 1M window are its defaults from 96 GiB of Metal working set (WorkingSet in hm doctor; 117.19 GiB on this Mac, whose GPU wired limit is raised above the macOS default): below that it starts with two slots and 65,536 tokens of context, which is also the longest window the 3-bit pack opens after hm pull · the NVMe prefix cache may take up to 64 GiB more disk"
+      },
+      "headline": {
+        "decode_c1": "120.4 tok/s at C=1 (native MTP3 K=3, 62% of drafts accepted, 1.49× the rate without drafting)",
+        "decode_multi": "131.8 @ C=4 · 151.0 @ C=8 (continuous batching, aggregate) · the daemon opens 4 slots from 96 GiB of Metal working set, 8 with max_slots 8",
+        "prefill": "100K-token prefix restored from NVMe in 55.3 ms (11.24 GiB/s)",
+        "kv_context": "1M context in 5.67 GiB (4-bit L=12 Trellis-KV, 22.72 dB SQNR)",
+        "quality_gate": "KL 0.03210 against BF16 over six domains (94.29% top-1, 99.87% top-5) · vision tower cosine 0.999854",
+        "short_summary": "**120.4** C=1 · **151.0** C=8 · **1M ctx** in 5.67 GiB on Apple M5 Max (Metal 4.1)",
+        "measured_in": "README, Measured Silicon Performance (Apple M5 Max, 128 GB) · docs/ARCHITECTURE.md: weight format and kernels · 3-bit model card: that pack · the performance review and the engineering report measure later builds, at higher speeds"
+      },
+      "agent_prompt": "Install HeavyMetal on my Apple Silicon Mac and serve Qwen4-35B-A3B with it, following the README of https://github.com/kacper-daftcode/HeavyMetal.\n1. Check prerequisites before downloading anything: macOS 26+, an Xcode 26+ SDK that accepts `xcrun -sdk macosx metal -std=metal4.1`, CMake >= 3.24, and enough unified memory and free disk for the pack I can run (full pack: 96 GB of RAM or more and 74 GB of free disk; 3-bit pack: 24 GB of RAM or more and 30 GB).\n2. Clone the repo (branch `main`) and run `./scripts/install.sh --test` to build `hm`, run its CTest suites and install it to `~/.local/bin` (plus `HeavyMetalBar.app`); if the shell cannot find `hm` afterwards, add `~/.local/bin` to `PATH`.\n3. Pull the pre-packaged HMQ checkpoint that fits (each is verified against its BLAKE3 checksums): `hm pull qwen4` on 96 GB or more, otherwise `hm pull qwen4-3b` (24 GB or more).\n4. Run `hm doctor`, start the daemon with `hm service install`, and verify with `hm service status` and one request to `http://localhost:8080/v1/chat/completions` with `\"model\": \"qwen4-35b-a3b\"` (`qwen4-35b-a3b-3b` for the 3-bit pack). Tell me the `WorkingSet` that `hm doctor` prints: below 96 GiB the daemon starts with no more than two slots and 65,536 tokens of context."
+    },
+    {
+      "id": "dory2-4b-hmq-m5max",
+      "name": "Dory2.0-4B (HeavyMetal, HMQ 5b6b)",
+      "summary": "Dory2.0-4B on an Apple M5 Max with HeavyMetal, a native Metal 4.1 engine: a looped 4B model, 124.6 tok/s on one greedy stream and 287.5 tok/s on four; 262K context.",
+      "engine": "HeavyMetal",
+      "engine_version": "v0.4.0",
+      "repo_url": "https://github.com/kacper-daftcode/HeavyMetal",
+      "release_url": "https://github.com/kacper-daftcode/HeavyMetal/releases/tag/v0.4.0",
+      "license": "Apache-2.0",
+      "weights_license": "OpenMDW-1.1",
+      "model": "thepiratelab/Dory2.0-4B-HMQ",
+      "hardware": "Apple M5 Max (128 GB unified memory)",
+      "arch": "metal_4.1",
+      "status": "active",
+      "blog_url": "https://thepiratelab.com/recipes/dory2-4b-hmq-m5max",
+      "recipe_doc": "README.md",
+      "reference_doc": "https://huggingface.co/thepiratelab/Dory2.0-4B-HMQ",
+      "latest_benchmark": "https://huggingface.co/thepiratelab/Dory2.0-4B-HMQ",
+      "documents": [
+        [
+          "Quick start",
+          "README.md"
+        ],
+        [
+          "Model card",
+          "https://huggingface.co/thepiratelab/Dory2.0-4B-HMQ"
+        ],
+        [
+          "Release notes",
+          "https://github.com/kacper-daftcode/HeavyMetal/releases/tag/v0.3.0"
+        ],
+        [
+          "Benchmark",
+          "https://github.com/kacper-daftcode/thepiratelab/blob/main/benchmarks/heavymetal-m5max-2026-12-26.md"
+        ]
+      ],
+      "install": {
+        "branch": "main",
+        "command": "./scripts/install.sh --test",
+        "checks": [
+          [
+            "Pull",
+            "hm pull dory2"
+          ],
+          [
+            "Verify",
+            "hm doctor"
+          ]
+        ],
+        "os": "macOS 26+",
+        "toolchain": "Xcode 26+ SDK (Metal 4.1) · CMake ≥ 3.24"
+      },
+      "hf_models": [
         {
           "repo": "thepiratelab/Dory2.0-4B-HMQ",
           "role": "hmq_v2_5b6b_looped_pack",
@@ -1038,95 +1173,127 @@
           "base_model": "nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16",
           "license": "OpenMDW-1.1",
           "unified_layout": "weights.hmq (HMQ ABI v2 calibrated 5b6b: RHT128_LM5_G128 + AFFINE6_G64_T_INLINE sparse MLP, 3.36 GiB) + tokenizer + manifest.json with BLAKE3-256 checksums"
-        },
-        {
-          "repo": "thepiratelab/Qwen4-35B-A3B-HMQ-v2",
-          "role": "hmq_v2_progressive_pack",
-          "size_gb": 72.6,
-          "size": "67.6 GiB",
-          "pull": "hm pull qwen4",
-          "pull_lite": "hm pull qwen4-lite",
-          "unified_layout": "weights_base.hmq (4-bit base, ~20.8 GiB) + weights_delta.hmq (low-bit refinement, ~8.6 GiB) + ple.bin (lossless BF16 PLE, 38.15 GiB)"
-        },
-        {
-          "repo": "thepiratelab/Qwen4-35B-A3B-HMQ-3b",
-          "role": "hmq_v1_3bit_lowram_pack",
-          "size_gb": 28.7,
-          "size": "26.7 GiB",
-          "pull": "hm pull qwen4-3b",
-          "base_model": "Qwen/Qwen4-35B-A3B",
-          "unified_layout": "weights.hmq (3-bit RHT-64 Lloyd-Max MoE + 8-bit dense + BF16 ViT, 15.63 GiB) + 4-bit ple.bin (10.13 GiB) + BF16 embed.bin (0.95 GiB)"
-        },
+        }
+      ],
+      "host_requirements": {
+        "min_ram_gb": 32,
+        "disk_gb": 5,
+        "profiles": [
+          {
+            "id": "dory2-4b",
+            "label": "5b6b",
+            "pull": "hm pull dory2",
+            "disk": "≥ 5 GB",
+            "active_ram": "13.8 GiB",
+            "mac_ram": "32 GB+"
+          }
+        ],
+        "extra": "The daemon starts at 0 GB of GPU RAM; a model loads on the first request and unloads after 300 s idle on AC power · the NVMe prefix cache may take up to 64 GiB more disk"
+      },
+      "headline": {
+        "decode_c1": "124.6 tok/s at the default depth (K=2, greedy burst) · 178.5 at K=1 · 100.4 at K=3 · 95.3 at K=4 (live HTTP, short replies) · 63.7 tok/s at K=2 with default sampling · over 512-token replies: 175.7 at K=1, 90.7 at K=3, 79.2 at K=4",
+        "decode_multi": "287.5 tok/s at 4 streams, greedy (186.9 at 2) · 98.2 tok/s at 4 streams with default sampling (82.5 at 2) · live HTTP, K=2, 512-token replies, aggregate, median of five rounds",
+        "prefill": "No prefill figure published yet (auto-wake in 160 ms from 0.00 GiB of idle GPU RAM)",
+        "kv_context": "262K context in a paged Q8_0 KV cache (13.79 GiB active with 4,096 KV pages and the draft pool)",
+        "quality_gate": "loop_draft is lossless by construction: the full depth verifies every drafted token · no quantization-quality figure against BF16 is published yet",
+        "short_summary": "**124.6** 1-stream / **287.5** 4-stream tok/s (greedy, K=2) · **178.5** K=1 · 262K ctx on Apple M5 Max (Metal 4.1)",
+        "measured_in": "thepiratelab/Dory2.0-4B-HMQ model card and the v0.3.0 release notes: one stream, live HTTP · four streams, the sampled rates and the 512-token rates: benchmark of 26 December 2026 (on battery, median of five rounds)"
+      },
+      "agent_prompt": "Install HeavyMetal on my Apple Silicon Mac and serve Dory2.0-4B with it, following the README of https://github.com/kacper-daftcode/HeavyMetal.\n1. Check prerequisites before downloading anything: macOS 26+, an Xcode 26+ SDK that accepts `xcrun -sdk macosx metal -std=metal4.1`, CMake >= 3.24, at least 32 GB of unified memory and 5 GB of free disk.\n2. Clone the repo (branch `main`) and run `./scripts/install.sh --test` to build `hm`, run its CTest suites and install it to `~/.local/bin` (plus `HeavyMetalBar.app`); if the shell cannot find `hm` afterwards, add `~/.local/bin` to `PATH`.\n3. Pull the pre-packaged checkpoint with `hm pull dory2`: it is verified against its BLAKE3 checksums and registered as `dory2-4b` with `effort_scales_loops` and `loop_draft` configured.\n4. Run `hm doctor`, start the daemon with `hm service install`, and verify with `hm service status` and two requests to `http://localhost:8080/v1/chat/completions` with `\"model\": \"dory2-4b\"` and `\"temperature\": 0`: one with `\"reasoning_effort\": \"low\"`, one with `\"high\"`."
+    },
+    {
+      "id": "edge0-8b-hmq-m5max",
+      "name": "Edge0-8B-A1B (HeavyMetal, HMQ 4-bit)",
+      "summary": "Edge0-8B-A1B on an Apple M5 Max with HeavyMetal, a native Metal 4.1 engine: a 4.17 GiB 4-bit MoE with 1B active parameters, 447 tok/s on one stream, 1,405 on sixteen.",
+      "engine": "HeavyMetal",
+      "engine_version": "v0.4.0",
+      "repo_url": "https://github.com/kacper-daftcode/HeavyMetal",
+      "release_url": "https://github.com/kacper-daftcode/HeavyMetal/releases/tag/v0.4.0",
+      "license": "Apache-2.0",
+      "weights_license": "Apache-2.0",
+      "model": "thepiratelab/Edge0-8B-A1B-HMQ",
+      "hardware": "Apple M5 Max (128 GB unified memory)",
+      "arch": "metal_4.1",
+      "status": "active",
+      "blog_url": "https://thepiratelab.com/recipes/edge0-8b-hmq-m5max",
+      "recipe_doc": "README.md",
+      "reference_doc": "docs/ARCHITECTURE.md",
+      "latest_benchmark": "docs/PERFORMANCE_REVIEW.md",
+      "documents": [
+        [
+          "Quick start",
+          "README.md"
+        ],
+        [
+          "Architecture",
+          "docs/ARCHITECTURE.md"
+        ],
+        [
+          "Performance review",
+          "docs/PERFORMANCE_REVIEW.md"
+        ],
+        [
+          "Model card",
+          "https://huggingface.co/thepiratelab/Edge0-8B-A1B-HMQ"
+        ],
+        [
+          "Benchmark",
+          "https://github.com/kacper-daftcode/thepiratelab/blob/main/benchmarks/heavymetal-m5max-2026-12-26.md"
+        ]
+      ],
+      "install": {
+        "branch": "main",
+        "command": "./scripts/install.sh --test",
+        "checks": [
+          [
+            "Pull",
+            "hm pull edge0"
+          ],
+          [
+            "Verify",
+            "hm doctor"
+          ]
+        ],
+        "os": "macOS 26+",
+        "toolchain": "Xcode 26+ SDK (Metal 4.1) · CMake ≥ 3.24"
+      },
+      "hf_models": [
         {
           "repo": "thepiratelab/Edge0-8B-A1B-HMQ",
           "role": "hmq_v1_4bit_pack",
           "size_gb": 4.5,
           "size": "4.17 GiB",
           "pull": "hm pull edge0",
-          "base_model": "inclusionAI/Edge0-8B-A1B-preview",
+          "base_model": "Edge0/Edge0-8B-A1B-preview",
+          "license": "Apache-2.0",
           "unified_layout": "weights.hmq (HMQ v1 AFFINE4_G64, 4.17 GiB) + tokenizer + manifest.json with BLAKE3-256 checksums"
         }
       ],
       "host_requirements": {
         "min_ram_gb": 16,
-        "recommended_ram_gb": 128,
-        "disk_gb": 135,
+        "disk_gb": 6,
         "profiles": [
           {
-            "id": "dory2-4b",
-            "label": "Dory2 5b6b",
-            "disk": "3.36 GiB",
-            "active_ram": "~6–13.8 GiB",
-            "mac_ram": "16 GB+"
-          },
-          {
             "id": "edge0-8b-a1b",
-            "label": "Edge0",
-            "disk": "4.17 GiB",
+            "label": "4-bit",
+            "pull": "hm pull edge0",
+            "disk": "≥ 6 GB",
             "active_ram": "~5–6 GiB",
             "mac_ram": "16 GB+"
-          },
-          {
-            "id": "qwen4-35b-a3b-3b",
-            "label": "Qwen4 3b",
-            "disk": "26.7 GiB",
-            "active_ram": "~15.6 GiB",
-            "mac_ram": "24–32 GB+"
-          },
-          {
-            "id": "nemochonk-nano",
-            "label": "NemoChonk 95B",
-            "disk": "53.7 GiB",
-            "active_ram": "49.6–54.9 GiB",
-            "mac_ram": "64–128 GB"
-          },
-          {
-            "id": "qwen4-35b-a3b-lite",
-            "label": "Qwen4 Lite",
-            "disk": "~59 GiB",
-            "active_ram": "~26–35 GiB",
-            "mac_ram": "64 GB+"
-          },
-          {
-            "id": "qwen4-35b-a3b",
-            "label": "Qwen4 Full",
-            "disk": "67.59 GiB",
-            "active_ram": "~44–87 GiB",
-            "mac_ram": "96–128 GB"
           }
         ],
-        "extra": "The daemon starts at 0 GB GPU RAM; models load on the first request and unload after 300 s idle (60 s on battery)"
+        "extra": "The daemon starts at 0 GB of GPU RAM; a model loads on the first request and unloads after 300 s idle on AC power · the NVMe prefix cache may take up to 64 GiB more disk"
       },
       "headline": {
-        "decode_c1": "130.5–149.6 tok/s (NemoChonk-Nano 95B, native MTP K=1–3) · 120.4 tok/s (Qwen4-35B-A3B, MTP3 K=3) · 95.3–178.5 tok/s (Dory2.0-4B K=1–4)",
-        "decode_multi": "293.7 tok/s @ 8 streams (NemoChonk-Nano 95B; 283.4 @ 4) · 151.0 tok/s @ 8 streams (Qwen4-35B-A3B; 131.8 @ 4)",
-        "prefill": "NemoChonk 2,047 tok/s cold WY NAX (1K) · 100K NVMe prefix restore in 55.3 ms (11.24 GiB/s) · Dory2 auto-wake in 160 ms",
-        "kv_context": "1M context in 2.06 GiB (NemoChonk 4-bit L=12 trellis-kv) · 5.67 GiB (Qwen4) · 262K Q8_0 KV (Dory2.0-4B)",
-        "quality_gate": "NemoChonk KL 0.00836 (< MXFP8 0.00967); Qwen4 KL 0.03210; Dory2 lossless loop_draft K=1–4; 26/26 CTest suites",
-        "short_summary": "**130–150** 1-stream / **294** 8-stream (NemoChonk 95B) · **120.4** (Qwen4) · **95.3–178.5** (Dory2 K=1–4) on Apple M5 Max",
-        "measured_in": "README.md, Measured Silicon Performance (Apple M5 Max, 128 GB) · docs/ARCHITECTURE.md · thepiratelab/NemoChonk-Nano-95B-A7B-HMQ"
+        "decode_c1": "447.4 tok/s on 1 stream with default sampling · 450.1 greedy (live HTTP, 1,024-token replies, median of five rounds)",
+        "decode_multi": "1,405.2 tok/s at 16 streams, the slot count the daemon opens on this Mac (785.9 at 4 · 1,135.6 at 8), default sampling · greedy: 815.3 at 4 · 1,059.0 at 8 · 1,490.6 at 16 (continuous batching up to 32 slots, aggregate)",
+        "prefill": "No prefill figure published yet (POST /v1/messages in 25.9 ms sync / 21.5 ms SSE)",
+        "kv_context": "131,072-token context (max_position_embeddings in the pack's config.json) · paged Q8_0 MLA KV cache, 246 KiB per 64-token page across 6 MLA layers",
+        "quality_gate": "Burst decoding matches synchronous greedy decoding in all four 128-token comparisons · L1 and L2 cache restores reproduce the cold result",
+        "short_summary": "**447** 1-stream / **1,405** 16-stream tok/s · 4.17 GiB 4-bit MoE (1B active) on Apple M5 Max (Metal 4.1)",
+        "measured_in": "Decode speed: benchmark of 26 December 2026 (live HTTP, on battery, median of five rounds) · README, Measured Silicon Performance · docs/ARCHITECTURE.md · docs/PERFORMANCE_REVIEW.md · config.json of the pack for the context"
       },
-      "agent_prompt": "Install HeavyMetal v0.4.0 on my Apple Silicon Mac following the README of https://github.com/kacper-daftcode/HeavyMetal.\n1. Check prerequisites before downloading anything: macOS 26+, an Xcode 26+ SDK that accepts `xcrun -sdk macosx metal -std=metal4.1`, CMake >= 3.24, and enough unified memory and free disk for the profile I can run (dory2: 16 GB RAM, 3.36 GiB disk; edge0: 16 GB, 4.17 GiB; qwen4-3b: 24–32 GB, 26.7 GiB; nemochonk: 64–128 GB, 53.7 GiB; qwen4-lite: 64 GB, ~59 GiB; qwen4 full: 96–128 GB, 67.59 GiB).\n2. Clone the repo (branch `main`) and run `./scripts/install.sh --test` to build `hm`, run the 26 CTest suites and install it to `~/.local/bin` (plus `HeavyMetalBar.app`).\n3. Pull the pre-packaged HMQ checkpoints that fit (each is verified against its BLAKE3 checksums): `hm pull nemochonk` on 64–128 GB, `hm pull dory2` and `hm pull edge0` on any 16 GB+ Mac, plus `hm pull qwen4` on 96 GB+, `hm pull qwen4-lite` on 64 GB, or `hm pull qwen4-3b` on 24–32 GB.\n4. Run `hm doctor`, start the daemon with `hm service install`, and verify with `hm service status` and one `\"model\": \"auto\"` request to `http://localhost:8080/v1/chat/completions`."
+      "agent_prompt": "Install HeavyMetal on my Apple Silicon Mac and serve Edge0-8B-A1B with it, following the README of https://github.com/kacper-daftcode/HeavyMetal.\n1. Check prerequisites before downloading anything: macOS 26+, an Xcode 26+ SDK that accepts `xcrun -sdk macosx metal -std=metal4.1`, CMake >= 3.24, at least 16 GB of unified memory and 6 GB of free disk.\n2. Clone the repo (branch `main`) and run `./scripts/install.sh --test` to build `hm`, run its CTest suites and install it to `~/.local/bin` (plus `HeavyMetalBar.app`); if the shell cannot find `hm` afterwards, add `~/.local/bin` to `PATH`.\n3. Pull the pre-packaged checkpoint with `hm pull edge0`: it is verified against its BLAKE3 checksums and registered as `edge0-8b-a1b`.\n4. Run `hm doctor`, start the daemon with `hm service install`, and verify with `hm service status` and one request to `http://localhost:8080/v1/chat/completions` with `\"model\": \"edge0-8b-a1b\"`."
     }
   ],
   "archived": [
